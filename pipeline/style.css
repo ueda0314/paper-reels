@@ -1,0 +1,31 @@
+@font-face { font-family: "NotoJPLocal"; src: url('assets/fonts/NotoSansJP.ttf'); font-weight: 100 900; }
+:root { --ground:#fffaf0; --ink:#111; --hl:#ffe14d; }
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
+#root{position:relative;width:100%;height:100%;font-family:"NotoJPLocal";color:var(--ink)}
+#bgdots{position:absolute;inset:0;background-image:radial-gradient(#e8dcc0 3px,transparent 3px);background-size:48px 48px}
+.series{position:absolute;top:292px;left:120px;right:192px;text-align:center;font-size:30px;font-weight:800;color:#8a7b5c}
+.scene{position:absolute;left:120px;right:192px;top:345px;height:650px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.tag{font-size:40px;font-weight:900;background:#111;color:#fff;padding:10px 28px;border-radius:999px;margin-bottom:20px}
+.line{display:flex;justify-content:center}
+.w{display:inline-block;font-size:76px;font-weight:900;line-height:1.2}
+.w.big{font-size:88px}
+.w.mid{font-size:52px}
+.hl{position:relative;z-index:0}
+.hl::after{content:"";position:absolute;left:-6px;right:-6px;bottom:6px;height:38%;background:var(--hl);z-index:-1}
+.kicker{white-space:nowrap;font-size:44px;font-weight:800;color:#fff;background:#0f7a70;padding:6px 26px;border-radius:14px;transform:rotate(-3deg);margin-bottom:16px}
+.kicker.gray{background:#555}
+.stamp{margin-top:24px;font-size:84px;font-weight:900;color:#e63946;border:10px solid #e63946;border-radius:20px;padding:0 30px;transform:rotate(-12deg)}
+.stat{font-size:170px;font-weight:900;color:#0f7a70;line-height:1;white-space:nowrap}
+.stat small{font-size:70px;color:#111}
+.bars{display:flex;gap:80px;align-items:flex-end;height:400px;margin-top:20px}
+.bar{display:flex;flex-direction:column;align-items:center;width:200px}
+.bf{width:170px;border:8px solid #111;border-radius:16px 16px 0 0;transform-origin:bottom}
+.bv{font-size:64px;font-weight:900;margin-bottom:8px}
+.bl{font-size:52px;font-weight:900;margin-top:10px}
+.foot{font-size:30px;color:#555;font-weight:700;margin-top:6px}
+.card{width:768px;background:#fff;border:8px solid #111;border-radius:30px;box-shadow:14px 14px 0 #111;padding:36px;font-size:30px;line-height:1.5;text-align:left}
+.card .ch{font-size:58px;font-weight:900;margin-bottom:10px}
+.card .warn{font-size:32px;font-weight:800;color:#c1121f;margin-top:18px}
+.card .small{font-size:28px;color:#666;margin-top:12px}
+.cap{position:absolute;left:120px;right:192px;top:1010px;font-size:40px;font-weight:700;line-height:1.5;background:#111;color:#fff;padding:20px 28px;border-radius:20px}

@@ -1,0 +1,85 @@
+name: render
+
+# 台本(scripts/queue/*.json) から動画を作る。
+# - main への push で、変更された台本だけを動画にする
+# - 手動実行(Actions タブ → render → Run workflow)では slug を指定 (空なら全部)
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/queue/*.json", "pipeline/**", "template/**"]
+  pull_request:
+    paths: ["scripts/queue/*.json", "pipeline/**", "template/**", ".github/workflows/render.yml"]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "動画にする台本の slug (例: peanut)。空欄なら全部"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      voicevox:
+        # バージョン固定 (勝手に更新されないように)
+        image: voicevox/voicevox_engine:cpu-0.26.2
+        ports: ["50021:50021"]
+    env:
+      HYPERFRAMES_NO_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: Pick scripts
+        id: pick
+        run: |
+          if [ -n "${{ github.event.inputs.slug }}" ]; then
+            files="scripts/queue/${{ github.event.inputs.slug }}.json"
+          elif [ "${{ github.event_name }}" = "push" ] && git rev-parse -q --verify HEAD~1 >/dev/null \
+               && ! git diff --name-only HEAD~1 HEAD | grep -qE '^(pipeline|template)/'; then
+            files=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'scripts/queue/*.json' | tr '\n' ' ')
+          else
+            files=$(ls scripts/queue/*.json | tr '\n' ' ')
+          fi
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "対象: $files"
+
+      - name: Validate scripts
+        run: |
+          for f in ${{ steps.pick.outputs.files }}; do
+            python3 -I -c "import json,sys; sys.path.insert(0,'pipeline'); import make_video as m; e=m.validate(json.load(open('$f'))); print('$f', 'OK' if not e else e); sys.exit(1 if e else 0)"
+          done
+
+      - name: Wait for VOICEVOX
+        run: |
+          for i in $(seq 1 60); do curl -sf localhost:50021/version && exit 0; sleep 2; done; exit 1
+
+      - name: Render
+        run: |
+          for f in ${{ steps.pick.outputs.files }}; do
+            python3 -I pipeline/make_video.py "$f" --out out
+          done
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reels-${{ github.run_number }}
+          path: out/
+          retention-days: 14

@@ -1,0 +1,74 @@
+{
+ "slug": "sleep",
+ "series": "健康の常識、くつがえった論文",
+ "citation": {
+  "text": "Van Dongen H.P.A. et al. (2003).<br><i>The Cumulative Cost of Additional Wakefulness: Dose-Response Effects on Neurobehavioral Functions and Sleep Physiology From Chronic Sleep Restriction and Total Sleep Deprivation.</i><br>Sleep 26(2), 117–126.<br>doi:10.1093/sleep/26.2.117",
+  "say": "出典は、ヴァン・ドンゲンほか、スリープ、2003年です。",
+  "note": "※健康な成人48人を対象にした実験室での研究です。",
+  "doi": "10.1093/sleep/26.2.117"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "kicker": "健康の常識、くつがえった",
+   "lines": [
+    "毎日6時間寝てれば",
+    "大丈夫？"
+   ],
+   "hl": 0,
+   "say": "毎日6時間寝ていれば大丈夫。そう思っていませんか？"
+  },
+  {
+   "type": "point",
+   "kicker": "アメリカの実験",
+   "lines": [
+    "睡眠を",
+    "4・6・8時間に制限して",
+    "2週間"
+   ],
+   "hl": 1,
+   "say": "ある実験で、48人の睡眠時間を、4時間、6時間、8時間に制限して、2週間すごしてもらいました。"
+  },
+  {
+   "type": "point",
+   "kicker": "すると",
+   "lines": [
+    "6時間でも",
+    "日ごとに",
+    "注意力が低下"
+   ],
+   "hl": 2,
+   "say": "すると、6時間のグループでも、日を追うごとに注意力がどんどん落ちていきました。"
+  },
+  {
+   "type": "stat",
+   "kicker": "睡眠不足が2週間つづくと",
+   "value": 2,
+   "suffix": "晩",
+   "label": "徹夜したのと同じくらいの低下も",
+   "say": "睡眠不足が2週間つづくと、最大で2晩徹夜したのと同じくらいまで、成績が下がりました。"
+  },
+  {
+   "type": "myth",
+   "label": "なのに本人は",
+   "lines": [
+    "「そこまで",
+    "眠くない」"
+   ],
+   "stamp": "自覚なし",
+   "say": "なのに、本人たちは、その変化をあまり自覚していなかったのです。"
+  },
+  {
+   "type": "cite",
+   "say": "自分は大丈夫、と思っている人ほど要注意かもしれません。"
+  }
+ ],
+ "caption": "6時間寝てるから大丈夫…は本当？ 2週間の睡眠制限実験でわかったこと。",
+ "hashtags": [
+  "論文",
+  "健康",
+  "睡眠",
+  "睡眠不足",
+  "科学"
+ ]
+}
