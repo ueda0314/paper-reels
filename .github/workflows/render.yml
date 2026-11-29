@@ -6,7 +6,7 @@ name: render
 on:
   push:
     branches: [main]
-    paths: ["scripts/queue/*.json", "pipeline/**", "template/**"]
+    paths: ["scripts/queue/*.json"]   # 台本の追加・変更だけで動く（仕組みの変更では確認Issueを作り直さない）
   pull_request:
     paths: ["scripts/queue/*.json", "pipeline/**", "template/**", ".github/workflows/render.yml"]
   workflow_dispatch:
@@ -17,7 +17,8 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write   # 動画を Releases に置く
+  issues: write     # 確認用 Issue を作る
 
 concurrency:
   group: render-${{ github.ref }}
@@ -52,8 +53,7 @@ jobs:
         run: |
           if [ -n "${{ github.event.inputs.slug }}" ]; then
             files="scripts/queue/${{ github.event.inputs.slug }}.json"
-          elif [ "${{ github.event_name }}" = "push" ] && git rev-parse -q --verify HEAD~1 >/dev/null \
-               && ! git diff --name-only HEAD~1 HEAD | grep -qE '^(pipeline|template)/'; then
+          elif [ "${{ github.event_name }}" = "push" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
             files=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'scripts/queue/*.json' | tr '\n' ' ')
           else
             files=$(ls scripts/queue/*.json | tr '\n' ' ')
@@ -83,3 +83,20 @@ jobs:
           name: reels-${{ github.run_number }}
           path: out/
           retention-days: 14
+
+      # main への push / 手動実行のときだけ: 動画を Releases に置き、確認用 Issue を作る（PR では作らない）
+      - name: Open review issues
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          gh label create review --color FBCA04 --description "投稿前の確認待ち" --force
+          for f in ${{ steps.pick.outputs.files }}; do
+            slug=$(basename "$f" .json)
+            tag="reel-$slug-$RUN"
+            gh release create "$tag" "out/$slug.mp4" "out/$slug.caption.txt" \
+              --title "$slug (#$RUN)" --notes "確認用の動画です。投稿は確認 Issue で /approve したときだけ行われます。" --prerelease
+            python3 -I pipeline/review_issue.py "$f" "$tag" > body.md
+            gh issue create --title "【確認】$slug" --label review --body-file body.md
+          done

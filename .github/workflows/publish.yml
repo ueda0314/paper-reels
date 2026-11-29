@@ -1,0 +1,73 @@
+name: publish
+
+# 確認 Issue に /approve とコメントすると、その動画を Instagram リールとして投稿する。
+# /reject なら投稿せずに閉じる。リポジトリのオーナーのコメントだけに反応する。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: publish-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.issue.labels.*.name, 'review') &&
+      !contains(github.event.issue.labels.*.name, 'posted') &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      COMMENT: ${{ github.event.comment.body }}
+      BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read issue
+        id: meta
+        run: |
+          meta=$(printf '%s' "$BODY" | grep -oE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' | head -1)
+          slug=$(printf '%s' "$meta" | sed -E 's/.*slug=([^ ]+).*/\1/')
+          tag=$(printf '%s' "$meta" | sed -E 's/.*tag=([^ ]+) .*/\1/')
+          [ -n "$slug" ] && [ -n "$tag" ] || { echo "Issue から動画情報を読めません"; exit 1; }
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          case "$COMMENT" in /approve*) echo "action=approve" ;; *) echo "action=reject" ;; esac >> "$GITHUB_OUTPUT"
+
+      - name: Reject
+        if: steps.meta.outputs.action == 'reject'
+        run: |
+          gh issue edit "$ISSUE" --remove-label review --add-label rejected 2>/dev/null || { gh label create rejected --color CCCCCC --force; gh issue edit "$ISSUE" --remove-label review --add-label rejected; }
+          gh issue close "$ISSUE" --comment "見送りました（投稿していません）。"
+
+      - name: Publish to Instagram
+        if: steps.meta.outputs.action == 'approve'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SLUG: ${{ steps.meta.outputs.slug }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          gh issue comment "$ISSUE" --body "⏳ 投稿を始めました（動画の処理に数分かかります）"
+          gh release download "$TAG" --pattern "$SLUG.caption.txt" --dir dl
+          # Instagram には公開URLを渡す（GitHub のリダイレクト先をそのまま渡す）
+          url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$SLUG.mp4")
+          python3 -I pipeline/ig.py publish "$url" "dl/$SLUG.caption.txt" | tee result.txt
+          link=$(sed -n 's/^published: [^ ]* //p' result.txt)
+          gh label create posted --color 0E8A16 --description "投稿済み" --force
+          gh issue edit "$ISSUE" --remove-label review --add-label posted
+          gh issue close "$ISSUE" --comment "✅ 投稿しました: $link"
+
+      - name: Report failure
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "❌ 投稿に失敗しました（Issue は開いたままです。直して再度 /approve できます）。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
