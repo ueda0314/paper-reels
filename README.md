@@ -15,20 +15,26 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 - **フォント**: Noto Sans JP（SIL Open Font License, `template/assets/fonts/OFL.txt`）
 - **費用**: 0円（Public リポジトリの GitHub Actions は無料）
 
-## 動画の作り方
+## 動画を作って投稿する流れ
 
-1. `scripts/queue/` に台本 JSON を追加して main に入れる → **render** ワークフローが自動で動画にする
-2. Actions タブの実行結果 → 下の **Artifacts** から `reels-◯◯` をダウンロード（MP4 とキャプション）
-3. 手動で作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力
+1. `scripts/queue/` に台本 JSON を追加して main に入れる → **render** ワークフローが動画を作る
+2. 動画とキャプションが **Releases** に置かれ、**【確認】◯◯** という Issue が届く
+3. Issue のリンクから動画を見て、チェックリストを確認
+4. Issue に `/approve` とコメント → **publish** ワークフローが Instagram にリール投稿し、リンクを返して Issue を閉じる
+   （`/reject` なら投稿せずに閉じる。反応するのはリポジトリのオーナーのコメントだけ）
+
+- 作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力（空欄なら全部）
+- 接続確認: Actions → ig-check → **Run workflow**（投稿はしない）
 
 台本の書き方は [docs/script-format.md](docs/script-format.md) を参照。
 
 ## ロードマップ
 
 - [x] ステップ1: 台本 → 動画 の自動化（このリポジトリ）
-- [ ] ステップ2: Instagram API の準備（プロアカウント、Meta アプリ、トークンを Secrets へ）
-- [ ] ステップ3: 動画ができたら Issue で確認 → `/approve` で承認
-- [ ] ステップ4: 承認された動画を自動でリール投稿（予約投稿）
+- [x] ステップ2: Instagram API の準備（Secrets: `IG_USER_ID`, `IG_ACCESS_TOKEN`）
+- [x] ステップ3: 動画ができたら Issue で確認 → `/approve` で承認
+- [x] ステップ4: 承認された動画をリール投稿
+- [ ] 予約投稿（決まった時間に1日◯本）
 - [ ] ステップ5: 台本作りの自動化
 
 ## ローカルで動かす場合
