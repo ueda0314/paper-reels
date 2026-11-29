@@ -25,7 +25,7 @@ jobs:
       - name: Build report
         run: |
           python3 -I pipeline/research.py research/accounts.txt > report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Open report issue
         if: github.event_name != 'pull_request'
         run: |
