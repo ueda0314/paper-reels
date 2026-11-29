@@ -1,0 +1,119 @@
+name: series-post
+
+# 一括確認 Issue の /approve・/reject を受けて、シリーズを毎日1話ずつ Instagram に投稿する。
+# - /approve: すぐに第1話を投稿し、以後は毎日 18:00（日本時間）に次の話を投稿
+# - /reject : 投稿せずに閉じる（投稿中なら、そこで止まる）
+# リポジトリのオーナーのコメントだけに反応する。
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "0 9 * * *"   # 毎日 18:00 (日本時間)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: series-post
+  cancel-in-progress: false
+
+jobs:
+  command:
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      (contains(github.event.issue.labels.*.name, 'series-review') || contains(github.event.issue.labels.*.name, 'series-approved')) &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+    runs-on: ubuntu-24.04
+    outputs:
+      post: ${{ steps.cmd.outputs.post }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      COMMENT: ${{ github.event.comment.body }}
+    steps:
+      - id: cmd
+        run: |
+          gh label create series-approved --color 1D76DB --description "シリーズ毎日投稿中" --force -R "$GITHUB_REPOSITORY"
+          case "$COMMENT" in
+            /approve*)
+              gh issue edit "$ISSUE" -R "$GITHUB_REPOSITORY" --remove-label series-review --add-label series-approved
+              gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "👍 承認しました。今から第1話を投稿し、以後は毎日18:00に1話ずつ投稿します。止めたいときは /reject とコメントしてください。"
+              echo "post=yes" >> "$GITHUB_OUTPUT" ;;
+            *)
+              gh label create rejected --color CCCCCC --force -R "$GITHUB_REPOSITORY"
+              gh issue edit "$ISSUE" -R "$GITHUB_REPOSITORY" --remove-label series-review --remove-label series-approved --add-label rejected
+              gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY" --comment "⏹ 止めました（これ以降は投稿しません）。" ;;
+          esac
+
+  post:
+    needs: [command]
+    if: >-
+      always() &&
+      (github.event_name != 'issue_comment' || needs.command.outputs.post == 'yes')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick next episode
+        id: pick
+        run: |
+          issue=$(gh issue list --label series-approved --state open --json number --jq 'sort_by(.number) | .[0].number // empty')
+          [ -n "$issue" ] || { echo "毎日投稿中のシリーズはありません"; exit 0; }
+          body=$(gh issue view "$issue" --json body --jq .body)
+          meta=$(printf '%s' "$body" | grep -oE '<!-- series: name=[A-Za-z0-9_-]+ tag=[A-Za-z0-9._-]+ slugs=[a-z0-9_,-]+ -->' | head -1)
+          tag=$(printf '%s' "$meta" | sed -E 's/.*tag=([^ ]+) .*/\1/')
+          slugs=$(printf '%s' "$meta" | sed -E 's/.*slugs=([^ ]+) .*/\1/' | tr ',' ' ')
+          [ -n "$tag" ] && [ -n "$slugs" ] || { echo "Issue からシリーズ情報を読めません"; exit 1; }
+          comments=$(gh issue view "$issue" --json comments --jq '.comments[].body')
+          # 1日1話: 最後の投稿から20時間たっていなければ待つ
+          last=$(gh issue view "$issue" --json comments --jq '[.comments[] | select(.body | contains("<!-- posted:"))] | last | .createdAt // empty')
+          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -lt 72000 ]; then
+            echo "今日はもう投稿済みです"; exit 0
+          fi
+          n=0
+          for s in $slugs; do
+            n=$((n+1))
+            if ! printf '%s' "$comments" | grep -q "<!-- posted: $s -->"; then
+              echo "issue=$issue" >> "$GITHUB_OUTPUT"; echo "tag=$tag" >> "$GITHUB_OUTPUT"
+              echo "slug=$s" >> "$GITHUB_OUTPUT"; echo "n=$n" >> "$GITHUB_OUTPUT"
+              echo "total=$(echo $slugs | wc -w)" >> "$GITHUB_OUTPUT"
+              echo "次: 第${n}話 $s"; exit 0
+            fi
+          done
+          gh label create posted --color 0E8A16 --description "投稿済み" --force
+          gh issue edit "$issue" --remove-label series-approved --add-label posted
+          gh issue close "$issue" --comment "🎉 全話の投稿が終わりました。"
+
+      - name: Publish to Instagram
+        if: steps.pick.outputs.slug != ''
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          ISSUE: ${{ steps.pick.outputs.issue }}
+          TAG: ${{ steps.pick.outputs.tag }}
+          SLUG: ${{ steps.pick.outputs.slug }}
+          N: ${{ steps.pick.outputs.n }}
+          TOTAL: ${{ steps.pick.outputs.total }}
+        run: |
+          gh release download "$TAG" --pattern "$SLUG.caption.txt" --dir dl
+          url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$SLUG.mp4")
+          python3 -I pipeline/ig.py publish "$url" "dl/$SLUG.caption.txt" | tee result.txt
+          link=$(sed -n 's/^published: [^ ]* //p' result.txt)
+          gh issue comment "$ISSUE" --body "✅ 第${N}話（${N}/${TOTAL}）を投稿しました: $link <!-- posted: $SLUG -->"
+          if [ "$N" = "$TOTAL" ]; then
+            gh label create posted --color 0E8A16 --description "投稿済み" --force
+            gh issue edit "$ISSUE" --remove-label series-approved --add-label posted
+            gh issue close "$ISSUE" --comment "🎉 全話の投稿が終わりました。"
+          fi
+
+      - name: Report failure
+        if: failure() && steps.pick.outputs.issue != ''
+        run: |
+          gh issue comment "${{ steps.pick.outputs.issue }}" --body "❌ 第${{ steps.pick.outputs.n }}話の投稿に失敗しました。次の18:00にもう一度試します（すぐ試すなら Actions → series-post → Run workflow）。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

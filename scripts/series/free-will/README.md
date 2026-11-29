@@ -3,8 +3,8 @@
 自由意志をめぐる議論の流れを、流れを変えた論文1本ずつでたどるシリーズ。
 構成案: https://claude.ai/artifact/CyffZaTy5ZqZznargffseB
 
-- 毎日 18:00（日本時間）に **series-daily** ワークフローが、次の回を `scripts/queue/` に移して動画にする
-- いつもどおり【確認】Issue が届くので、`/approve` で投稿（前の回の Issue が開いている日は進まない）
+- Actions → **series-batch** → Run workflow で全20話を動画にして自動チェックし、【一括確認】Issue が1つ届く（台本を直して main に入れたときも自動で作り直す）
+- その Issue に `/approve` → 第1話をすぐ投稿し、以後は毎日 18:00（日本時間）に1話ずつ **series-post** が自動投稿。`/reject` で停止
 - 既に出た概念は「復習 ▶ 第◯話」の場面で前の回へ案内する
 - 各話の最後は「次回」予告と「続きは明日投稿します。気になる人は、フォローして待っててね。」
 

@@ -1,0 +1,73 @@
+name: series-batch
+
+# シリーズ全話(scripts/series/<シリーズ>/*.json)を一度に動画にして自動チェックし、
+# 1つの【一括確認】Issue にまとめる。/approve すると series-post が毎日1話ずつ投稿する。
+on:
+  push:
+    branches: [main]
+    paths: ["scripts/series/**/*.json"]
+  workflow_dispatch:
+    inputs:
+      series:
+        description: "シリーズのフォルダ名"
+        required: false
+        default: "free-will"
+
+permissions:
+  contents: write   # 動画を Releases に置く
+  issues: write     # 一括確認 Issue を作る
+
+concurrency:
+  group: series-batch
+  cancel-in-progress: true
+
+jobs:
+  batch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-0.26.2
+        ports: ["50021:50021"]
+    env:
+      HYPERFRAMES_NO_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+      GH_TOKEN: ${{ github.token }}
+      SERIES: ${{ github.event.inputs.series || 'free-will' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: Wait for VOICEVOX
+        run: |
+          for i in $(seq 1 60); do curl -sf localhost:50021/version && exit 0; sleep 2; done; exit 1
+
+      - name: Check and render all episodes
+        run: |
+          mkdir -p out
+          for f in $(ls scripts/series/$SERIES/*.json | sort); do
+            slug=$(basename "$f" .json)
+            python3 -I pipeline/check_script.py "$f" --out "out/$slug.check.md" || echo "$slug" >> out/check-failed.txt
+            python3 -I pipeline/make_video.py "$f" --out out
+          done
+          ls -la out
+
+      - name: Open batch review issue
+        run: |
+          tag="series-$SERIES-${{ github.run_number }}"
+          gh release create "$tag" out/*.mp4 out/*.caption.txt \
+            --title "$SERIES 全話 (#${{ github.run_number }})" --notes "一括確認用の動画です。投稿は一括確認 Issue で /approve したときだけ始まります。" --prerelease
+          python3 -I pipeline/batch_issue.py "scripts/series/$SERIES" "$tag" > body.md
+          gh label create series-review --color FBCA04 --description "シリーズ一括確認待ち" --force
+          label=series-review
+          if [ -s out/check-failed.txt ]; then
+            gh label create check-failed --color D73A4A --description "自動チェックでエラー" --force
+            label="series-review,check-failed"
+          fi
+          gh issue create --title "【一括確認】$SERIES（全$(ls scripts/series/$SERIES/*.json | wc -l)話）" --label "$label" --body-file body.md

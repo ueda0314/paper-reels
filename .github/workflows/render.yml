@@ -78,6 +78,14 @@ jobs:
           done
           ls -la out
 
+      # 確認 Issue のチェック項目のうち、機械で確かめられるもの（DOI・論文名・数字・言い切り）を自動で調べる
+      - name: Auto check
+        run: |
+          for f in ${{ steps.pick.outputs.files }}; do
+            slug=$(basename "$f" .json)
+            python3 -I pipeline/check_script.py "$f" --out "out/$slug.check.md" || echo "$slug" >> out/check-failed.txt
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: reels-${{ github.run_number }}
@@ -98,5 +106,10 @@ jobs:
             gh release create "$tag" "out/$slug.mp4" "out/$slug.caption.txt" \
               --title "$slug (#$RUN)" --notes "確認用の動画です。投稿は確認 Issue で /approve したときだけ行われます。" --prerelease
             python3 -I pipeline/review_issue.py "$f" "$tag" > body.md
-            gh issue create --title "【確認】$slug" --label review --body-file body.md
+            label=review
+            if grep -qx "$slug" out/check-failed.txt 2>/dev/null; then
+              gh label create check-failed --color D73A4A --description "自動チェックでエラー" --force
+              label="review,check-failed"
+            fi
+            gh issue create --title "【確認】$slug" --label "$label" --body-file body.md
           done
