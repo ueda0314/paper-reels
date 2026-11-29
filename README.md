@@ -24,6 +24,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
    （`/reject` なら投稿せずに閉じる。反応するのはリポジトリのオーナーのコメントだけ）
 
 - 作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力（空欄なら全部）
+- シリーズを毎日1本ずつ: `scripts/series/<シリーズ>/` に番号つきの台本を置くと、**series-daily** が毎日18:00に次の回を queue に移して動画にする（例 [free-will](scripts/series/free-will/README.md)）
 - 接続確認: Actions → ig-check → **Run workflow**（投稿はしない）
 
 台本の書き方は [docs/script-format.md](docs/script-format.md) を参照。
