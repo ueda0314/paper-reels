@@ -45,7 +45,7 @@ def main(path):
     for n in names:
         bd, err = soft(discover, n)
         if err:
-            errs.append(f"- @{n}: 取得できませんでした（個人アカウント、または非公開の可能性）")
+            errs.append(f"- @{n}: 取得できませんでした（{err[:300]}）")
             continue
         media = bd.get("media", {}).get("data", [])
         likes = [m.get("like_count") for m in media if m.get("like_count") is not None]
