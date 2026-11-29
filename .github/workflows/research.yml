@@ -1,0 +1,33 @@
+name: research
+
+# 伸びている投稿の調査レポートを Issue にする（毎週月曜 9:00 JST と、手動実行）
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: ["pipeline/research.py", "research/**", ".github/workflows/research.yml"]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build report
+        run: |
+          python3 -I pipeline/research.py research/accounts.txt > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open report issue
+        if: github.event_name != 'pull_request'
+        run: |
+          gh label create research --color 1D76DB --description "伸びている投稿の調査" --force
+          gh issue create --title "📈 伸びている投稿レポート $(TZ=Asia/Tokyo date +%Y-%m-%d)" --label research --body-file report.md
