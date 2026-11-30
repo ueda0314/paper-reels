@@ -4,10 +4,17 @@ usage: python3 -I pipeline/viewer_review.py <script.json> [--out review.md]
 
 - 視聴者役には、動画で見えるもの・聞こえるもの（画面の文字・図の説明・ナレーション・出典カード）だけを渡す。
   台本の意図や論文の中身、ほかの回の内容は渡さない。
-- 環境変数 ANTHROPIC_API_KEY が無いときは何もせず、その旨だけ書いて終わる（動画づくりは止めない）。
+- 費用をかけないため、ふだんは台本を作ったときに Claude Code のセッションで「何も知らない視聴者役のエージェント」を
+  立ち上げてチェックし、結果を <台本のフォルダ>/reviews/<slug>.md に保存してリポジトリに入れる（API料金なし）。
+    1) python3 -I pipeline/viewer_review.py <台本> --print-transcript  … 視聴者役に渡す内容
+    2) python3 -I pipeline/viewer_review.py <台本> --print-role        … 視聴者役への指示
+    3) python3 -I pipeline/viewer_review.py <台本> --save <感想.md>     … reviews/ に保存（台本の指紋つき）
+  Actions ではこの保存済みの感想を確認 Issue に載せる。台本がその後で変わっていたら「再チェックが必要」と出す。
+- 保存済みの感想が無く、環境変数 ANTHROPIC_API_KEY があるときだけ API で視聴者チェックをする（従量課金）。
+  どちらも無ければスキップする（動画づくりは止めない）。
 - 出力の1行目は「## 👀 視聴者チェック: ★n/5 …」。
 """
-import json, os, re, sys
+import hashlib, json, os, re, sys
 
 MODEL = "claude-opus-5-5"
 
@@ -79,6 +86,20 @@ def transcript(sp):
     return "\n".join(out)
 
 
+def fingerprint(sp):
+    return hashlib.sha256(transcript(sp).encode()).hexdigest()[:12]
+
+
+def saved_path(script_path, sp):
+    return os.path.join(os.path.dirname(os.path.abspath(script_path)), "reviews", sp["slug"] + ".md")
+
+
+def parse(text):
+    m = re.search(r"SCORE:\s*([1-5])", text)
+    score = int(m.group(1)) if m else None
+    return score, re.sub(r"\n?SCORE:\s*[1-5]\s*$", "", text.strip()).strip()
+
+
 def review(sp):
     import anthropic
 
@@ -94,11 +115,7 @@ def review(sp):
     )
     if resp.stop_reason == "refusal":
         return None, "（視聴者チェックはモデルに断られました。手で確認してください）"
-    text = "".join(b.text for b in resp.content if b.type == "text").strip()
-    m = re.search(r"SCORE:\s*([1-5])", text)
-    score = int(m.group(1)) if m else None
-    text = re.sub(r"\n?SCORE:\s*[1-5]\s*$", "", text).strip()
-    return score, text
+    return parse("".join(b.text for b in resp.content if b.type == "text"))
 
 
 def report(score, body):
@@ -116,13 +133,28 @@ if __name__ == "__main__":
     ap.add_argument("script")
     ap.add_argument("--out")
     ap.add_argument("--print-transcript", action="store_true", help="視聴者役に渡す内容だけを表示する")
+    ap.add_argument("--print-role", action="store_true", help="視聴者役への指示を表示する")
+    ap.add_argument("--save", metavar="REVIEW_MD", help="視聴者役の感想を reviews/<slug>.md に保存する")
     a = ap.parse_args()
     sp = json.load(open(a.script))
-    if a.print_transcript:
-        print(transcript(sp))
+    if a.print_transcript or a.print_role:
+        print(transcript(sp) if a.print_transcript else SYSTEM)
         sys.exit(0)
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        md = report(None, "ANTHROPIC_API_KEY が設定されていないので、視聴者チェックは行っていません（Settings → Secrets に追加すると動きます）。")
+    path = saved_path(a.script, sp)
+    if a.save:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w").write(f"<!-- transcript: {fingerprint(sp)} -->\n" + open(a.save).read().strip() + "\n")
+        print("saved", path)
+        sys.exit(0)
+    if os.path.exists(path):
+        raw = open(path).read()
+        m = re.match(r"<!-- transcript: (\w+) -->\n", raw)
+        score, body = parse(raw[m.end():] if m else raw)
+        if not m or m.group(1) != fingerprint(sp):
+            body = "⚠️ この感想のあとで台本が変わっています。もう一度視聴者チェックをしてください。\n\n" + body
+        md = report(score, body)
+    elif not os.environ.get("ANTHROPIC_API_KEY"):
+        md = report(None, "まだ視聴者チェックをしていません（reviews/ に感想がありません）。")
     else:
         try:
             md = report(*review(sp))
