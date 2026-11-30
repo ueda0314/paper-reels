@@ -1,0 +1,14 @@
+[
+ {
+  "scene": 9,
+  "claim": "Philosophical Studies 27巻",
+  "quote": "Volume: 27",
+  "source": "https://api.crossref.org/works/10.1007/BF01624156"
+ },
+ {
+  "scene": 9,
+  "claim": "185–199ページ",
+  "quote": "Pages: 185-199",
+  "source": "https://api.crossref.org/works/10.1007/BF01624156"
+ }
+]

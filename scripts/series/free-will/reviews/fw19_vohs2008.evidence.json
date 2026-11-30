@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 6,
+  "claim": "心理学の100の研究を追試した",
+  "quote": "We conducted replications of 100 experimental and correlational studies published in three psychology journals",
+  "source": "https://api.openalex.org/works/doi:10.1126/science.aac4716"
+ },
+ {
+  "scene": 7,
+  "claim": "元の結果が確認できたのは3分の1〜半分程度（3分の1）",
+  "quote": "Thirty-six percent of these replications had statistically significant results; ... 39% of effects were subjectively rated to have replicated the original result",
+  "source": "https://api.openalex.org/works/doi:10.1126/science.aac4716"
+ },
+ {
+  "scene": 7,
+  "claim": "元の結果が確認できたのは3分の1〜半分程度（半分）",
+  "quote": "47% of original effect sizes were in the 95% confidence interval of the replication effect size",
+  "source": "https://api.openalex.org/works/doi:10.1126/science.aac4716"
+ },
+ {
+  "scene": 7,
+  "claim": "この研究も100の研究のうちの1つ（対象の1つ）",
+  "quote": "the Vohs and Schooler studies were the most widely cited out of the 100 studies the OSC tried to replicate",
+  "source": "https://philarchive.org/archive/NADDEA"
+ }
+]

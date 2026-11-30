@@ -1,0 +1,14 @@
+[
+ {
+  "scene": 7,
+  "claim": "動き出す約0.2秒前を過ぎると止められない",
+  "quote": "Cancellation of movements was possible if stop signals occurred earlier than 200 ms before movement onset",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4743787/"
+ },
+ {
+  "scene": 9,
+  "claim": "PNAS 113(4), 1080–1085",
+  "quote": "Volume 113, Issue 4, pages 1080–1085",
+  "source": "https://api.openalex.org/works/doi:10.1073/pnas.1513569112"
+ }
+]

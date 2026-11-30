@@ -74,9 +74,9 @@ def num_in_abstract(n, abstract):
         v = float(n)
     except ValueError:
         return False
-    cands = {n, f"{v:g}", f"{v*1000:g}", f"{v/1000:g}", f"{v*100:g}"}
-    words = {"1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "100": "hundred"}
-    if n in words and re.search(r"\b" + words[n] + r"\b", a, re.I):
+    cands = {n, f"{v:g}", f"{v*1000:g}", f"{v/1000:g}", f"{v*100:g}", f"{v*10:g}"}  # 「8割」＝80%
+    words = {"1": "one", "2": "two|pair|both", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine", "10": "ten", "100": "hundred"}
+    if n in words and re.search(r"\b(?:" + words[n] + r")\b", a, re.I):
         return True
     return bool(cands & found)
 
