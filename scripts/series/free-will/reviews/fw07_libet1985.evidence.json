@@ -1,0 +1,38 @@
+[
+ {
+  "scene": 4,
+  "claim": "動こうと思ってから動くまでの差はおよそ0.2秒（200 ms、自己報告の時刻）",
+  "quote": "W occurred at about—200 ms.",
+  "source": "https://api.crossref.org/works/10.1017/S0140525X00044903"
+ },
+ {
+  "scene": 4,
+  "claim": "0.2秒は筋肉の動き始めより前の、報告された時刻",
+  "quote": "Reported time W, therefore, precedes the beginning of muscle motion by about 200 ms.",
+  "source": "https://personal.lse.ac.uk/ROBERT49/teaching/ph103/pdf/mele2011.pdf"
+ },
+ {
+  "scene": 5,
+  "claim": "準備電位は -0.55秒に始まる",
+  "quote": "With spontaneous acts involving no preplanning, the main negative RP shift begins at about—550 ms.",
+  "source": "https://api.crossref.org/works/10.1017/S0140525X00044903"
+ },
+ {
+  "scene": 5,
+  "claim": "動こうと思うのは -0.2秒",
+  "quote": "W occurred at about—200 ms.",
+  "source": "https://api.crossref.org/works/10.1017/S0140525X00044903"
+ },
+ {
+  "scene": 5,
+  "claim": "動く = 0秒（筋肉が動き始めた時点が基準）",
+  "quote": "Reported time W, therefore, precedes the beginning of muscle motion by about 200 ms.",
+  "source": "https://personal.lse.ac.uk/ROBERT49/teaching/ph103/pdf/mele2011.pdf"
+ },
+ {
+  "scene": 8,
+  "claim": "Behavioral and Brain Sciences 8巻 529–539ページ",
+  "quote": "Volume: 8, Issue: 4, Pages: 529–539",
+  "source": "https://api.crossref.org/works/10.1017/S0140525X00044903"
+ }
+]
