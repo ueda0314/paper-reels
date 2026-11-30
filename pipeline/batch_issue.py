@@ -15,18 +15,22 @@ for i, f in enumerate(files, 1):
     chk = f"out/{slug}.check.md"
     rep = open(chk).read().strip() if os.path.exists(chk) else "## 🤖 自動チェック: （結果なし）"
     status = rep.splitlines()[0].replace("## 🤖 自動チェック: ", "")
+    vw = f"out/{slug}.viewer.md"
+    viewer = open(vw).read().strip() if os.path.exists(vw) else ""
+    vstat = viewer.splitlines()[0].replace("## 👀 視聴者チェック: ", "") if viewer else "—"
     title = "".join(sp["scenes"][0].get("lines", []))
-    rows.append(f"| {i} | [{title}]({base}/{slug}.mp4) | {status} |")
-    details.append(f"<details><summary>第{i}話 {slug} — {status}</summary>\n\n" + rep.replace("## ", "#### ") + "\n</details>")
+    rows.append(f"| {i} | [{title}]({base}/{slug}.mp4) | {status} | {vstat} |")
+    details.append(f"<details><summary>第{i}話 {slug} — {status} / 👀 {vstat}</summary>\n\n" + rep.replace("## ", "#### ")
+                   + ("\n\n" + viewer.replace("### ", "##### ").replace("## ", "#### ") if viewer else "") + "\n</details>")
 
 print(f"""<!-- series: name={name} tag={tag} slugs={",".join(slugs)} -->
 ## 🎬 全{len(slugs)}話（クリックで動画）
 
-| 話 | 動画 | 自動チェック |
-|---|---|---|
+| 話 | 動画 | 自動チェック | 視聴者チェック |
+|---|---|---|---|
 """ + "\n".join(rows) + """
 
-## 🤖 自動チェックの詳細
+## 🤖 自動チェック・👀 視聴者チェックの詳細
 """ + "\n".join(details) + """
 
 ---

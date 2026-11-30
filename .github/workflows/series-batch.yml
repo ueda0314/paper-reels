@@ -49,11 +49,16 @@ jobs:
           for i in $(seq 1 60); do curl -sf localhost:50021/version && exit 0; sleep 2; done; exit 1
 
       - name: Check and render all episodes
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           mkdir -p out
+          pip install -q anthropic
           for f in $(ls scripts/series/$SERIES/*.json | sort); do
             slug=$(basename "$f" .json)
             python3 -I pipeline/check_script.py "$f" --out "out/$slug.check.md" || echo "$slug" >> out/check-failed.txt
+            # 予備知識のない視聴者役のAIが台本を見て感想を書く（キーが無ければスキップ）
+            python3 -I pipeline/viewer_review.py "$f" --out "out/$slug.viewer.md" > /dev/null
             python3 -I pipeline/make_video.py "$f" --out out
           done
           ls -la out

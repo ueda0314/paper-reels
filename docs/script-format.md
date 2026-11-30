@@ -27,16 +27,38 @@
 | `point` | 要点を2〜3行で | `kicker`, `lines`, `hl` |
 | `stat` | 大きな数字がカウントアップ | `kicker`, `value`, `suffix`, `label` |
 | `compare` | 2本の棒グラフで比較 | `kicker`, `unit`, `bars`[{label,value,color}], `foot` |
-| `cite` | 出典カード | `say`（citation.say の前に読む） |
+| `visual` | 実験や考え方の図解アニメーション | `kind`（下の表）, `kicker`, `caption`(図の下の1行), 各 kind の項目 |
+| `cite` | 出典カード | `say`（citation.say の前に読む）, `after`（citation.say の後に読む。「続きは次の動画で」など） |
 
-すべての場面に `say`（ナレーション。字幕にもなる）が必要です。
-文字は1行に収まるよう自動で小さくなりますが、**1行12文字以内**が読みやすさの目安です。
+## 図解アニメーション（`visual`）の kind
 
-## 健康ネタのルール（自動チェックあり）
+| kind | 図 | 項目（例） |
+|---|---|---|
+| `dominoes` | ドミノ倒し（因果の連鎖） | `labels: ["過去","法則","今の行動"]`, `n` |
+| `fork` | 分かれ道 | `left`, `right`, `chosen: "left"/"right"`, `blocked` |
+| `thought` | 人物と吹き出し | `bubbles: ["食べたい","食べたくない"]`, `hl`(黄色にする吹き出し) |
+| `persons` | 2人の人物と真ん中の物 | `labels`, `center: "マウス"`, `bubbles` |
+| `eeg` | 脳波（準備電位） | `mode: "rp"/"noise"`, `mark`, `intent: {at, label}`, `traces: [{label}]`, `threshold` |
+| `timeline` | 時間軸の出来事 | `events: [{t, label, color}]`, `unit: "秒"/"年"`, `ticks: false`, `span: [a,b]`, `span_label` |
+| `clock` | リベットの時計 | `note` |
+| `brain` | 脳と光る場所 | `region: presma/sma/premotor/parietal/motor/front/whole`, `tool: fmri/electrode/stim/eeg`, `label` |
+| `choice` | 2つのボタンから選ぶ | `options`, `pick`, `predict: true`, `note` |
 
-- 「必ず治る」「効きます」「確実に」などの**言い切りは使わない**（使うと Actions がエラーで止まる）
-- 「〜という研究結果がある」「〜かもしれません」と書く
-- 数字は**論文の要旨（アブストラクト）にあるものだけ**。対象者（年齢・人数）を必ず言う
-- 観察研究なら「因果関係を示すものではない」、医療行為に関わるなら「医師に相談を」を `note` に入れる
-- 商品・サプリの宣伝と結びつけない
-- 図表の転載はしない（CC BY の論文でも、まずは自作の図解で）
+## 視聴者チェック（AI）
+
+台本を作ったら、予備知識のない視聴者役の AI に台本を見せて感想をもらいます。
+視聴者役には画面の文字・図の説明・ナレーション・出典カードだけを渡し、論文や台本の意図、ほかの回は見せません。
+「ひとことで言うと何の話か」「わからなかった言葉」「想像しにくかった所」「退屈な所」「言い過ぎ」「直すならここ」と ★1〜5 を書いてもらい、
+確認 Issue に表示します（★3以下は「要見直し」）。
+
+**費用をかけないやり方（ふだんはこちら）**: Claude Code のセッションで、何も知らない状態のエージェントを1話ごとに立ち上げてチェックし、
+結果を `<台本のフォルダ>/reviews/<slug>.md` に保存してリポジトリに入れます。API 料金はかかりません。
+
+```bash
+python3 -I pipeline/viewer_review.py <台本> --print-role         # 視聴者役への指示
+python3 -I pipeline/viewer_review.py <台本> --print-transcript   # 視聴者役に渡す内容
+python3 -I pipeline/viewer_review.py <台本> --save <感想.md>      # reviews/ に保存（台本の指紋つき）
+```
+
+保存したあとで台本を変えると、確認 Issue に「再チェックが必要」と出ます。
+（Secrets に `ANTHROPIC_API_KEY` を入れると、保存済みの感想が無い回だけ API でチェックします。従量課金なので、ふだんは入れません）
