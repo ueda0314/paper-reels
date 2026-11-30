@@ -1,6 +1,12 @@
 """シリーズ一括確認 Issue の本文を作る。 usage: python3 -I pipeline/batch_issue.py <series dir> <release tag>
 out/<slug>.check.md（自動チェック結果）があれば表に載せる。"""
-import glob, json, os, sys
+import glob, json, os, re, sys
+
+
+def demote(md):
+    """見出しを2段下げる（最大6段）"""
+    return re.sub(r"^(#{1,6}) ", lambda m: "#" * min(6, len(m.group(1)) + 2) + " ", md, flags=re.M)
+
 
 d, tag = sys.argv[1], sys.argv[2]
 name = os.path.basename(d.rstrip("/"))
@@ -20,8 +26,8 @@ for i, f in enumerate(files, 1):
     vstat = viewer.splitlines()[0].replace("## 👀 視聴者チェック: ", "") if viewer else "—"
     title = "".join(sp["scenes"][0].get("lines", []))
     rows.append(f"| {i} | [{title}]({base}/{slug}.mp4) | {status} | {vstat} |")
-    details.append(f"<details><summary>第{i}話 {slug} — {status} / 👀 {vstat}</summary>\n\n" + rep.replace("## ", "#### ")
-                   + ("\n\n" + viewer.replace("### ", "##### ").replace("## ", "#### ") if viewer else "") + "\n</details>")
+    details.append(f"<details><summary>第{i}話 {slug} — {status} / 👀 {vstat}</summary>\n\n" + demote(rep)
+                   + ("\n\n" + demote(viewer) if viewer else "") + "\n</details>")
 
 print(f"""<!-- series: name={name} tag={tag} slugs={",".join(slugs)} -->
 ## 🎬 全{len(slugs)}話（クリックで動画）
