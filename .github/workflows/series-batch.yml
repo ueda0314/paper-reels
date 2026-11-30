@@ -1,7 +1,8 @@
 name: series-batch
 
 # シリーズ全話(scripts/series/<シリーズ>/*.json)を一度に動画にして自動チェックし、
-# 1つの【一括確認】Issue にまとめる。/approve すると series-post が毎日1話ずつ投稿する。
+# 1つの【一括確認】Issue にまとめる。台本の関門（pipeline/gate.py）を全話が通ったときだけ動く。
+#/approve すると series-post が毎日1話ずつ投稿する。
 on:
   push:
     branches: [main]
@@ -36,6 +37,13 @@ jobs:
       SERIES: ${{ github.event.inputs.series || 'free-will' }}
     steps:
       - uses: actions/checkout@v4
+
+      # 台本の関門: 自動チェック・裏どり・視聴者2人が全話そろって合格していなければ、動画にしない
+      - name: Script gate
+        run: |
+          python3 -I pipeline/gate.py scripts/series/$SERIES/*.json --out gate.md || {
+            cat gate.md >> "$GITHUB_STEP_SUMMARY"; echo "::error::台本の関門で不合格の回があるので、動画にしません"; exit 1; }
+          cat gate.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/setup-node@v4
         with:

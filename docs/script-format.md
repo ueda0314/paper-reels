@@ -44,7 +44,28 @@
 | `brain` | 脳と光る場所 | `region: presma/sma/premotor/parietal/motor/front/whole`, `tool: fmri/electrode/stim/eeg`, `label` |
 | `choice` | 2つのボタンから選ぶ | `options`, `pick`, `predict: true`, `note` |
 
-## 視聴者チェック（AI）
+## 台本の関門（動画にする前に必ず通す）
+
+台本は、次の3つが**全部合格したときだけ**動画になります（`pipeline/gate.py`）。1つでも欠けると、PR のチェック（gate）が赤くなり、
+main に入っても render / series-batch は動画を作らずに止まります。
+
+| | 合格の条件 | 保存先 |
+|---|---|---|
+| 🤖 自動チェック | ✗ も △ もない。要旨に無い数字は、裏どりの根拠（原文の引用）にあること | — |
+| 🔎 裏どり | 論文の要旨・本文を読んだ AI が、台本の主張を1つずつ照合して全部 ✓（`VERDICT: PASS`） | `reviews/<slug>.fact.md`、数字の根拠 `reviews/<slug>.evidence.json` |
+| 👀 視聴者 2人 | 予備知識のない視聴者役の AI 2人（別々に立ち上げる）が、どちらも ★4以上 | `reviews/<slug>.md`、`reviews/<slug>.v2.md` |
+
+どの結果にも台本の指紋が付いていて、あとで台本を変えると「もう一度チェックが必要」になり不合格に戻ります。
+落ちた回は台本を直して、3つとも通るまでチェックし直します。
+
+```bash
+python3 -I pipeline/gate.py scripts/series/free-will/*.json            # 判定（--offline で要旨を取らずに）
+python3 -I pipeline/viewer_review.py <台本> --print-transcript           # AI に渡す内容
+python3 -I pipeline/viewer_review.py <台本> --print-role [--kind fact]   # 視聴者役 / 裏どり役への指示
+python3 -I pipeline/viewer_review.py <台本> --save <結果.md> --kind viewer|viewer2|fact
+```
+
+## 視聴者チェック（AI）の中身
 
 台本を作ったら、予備知識のない視聴者役の AI に台本を見せて感想をもらいます。
 視聴者役には画面の文字・図の説明・ナレーション・出典カードだけを渡し、論文や台本の意図、ほかの回は見せません。

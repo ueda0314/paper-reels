@@ -1,14 +1,19 @@
-"""別のAIが「予備知識のない1人の視聴者」として台本を見て、感想と直したほうがいい所を書く。
+"""台本を、動画にする前に AI に見てもらう（視聴者チェック2人＋裏どり）。結果は reviews/ に保存してリポジトリに入れる。
 
 usage: python3 -I pipeline/viewer_review.py <script.json> [--out review.md]
+
+- viewer / viewer2: 予備知識のない視聴者役（別々のエージェント）。★1〜5。
+- fact: 裏どり担当。論文の要旨・本文を読んで、台本の主張を1つずつ照合する。VERDICT: PASS / FAIL。
+  数字の根拠は reviews/<slug>.evidence.json（[{"scene", "claim", "quote", "source"}]）に残す。
+- 動画にしてよいかは pipeline/gate.py が判定する（全部そろって、全部合格のときだけ）。
 
 - 視聴者役には、動画で見えるもの・聞こえるもの（画面の文字・図の説明・ナレーション・出典カード）だけを渡す。
   台本の意図や論文の中身、ほかの回の内容は渡さない。
 - 費用をかけないため、ふだんは台本を作ったときに Claude Code のセッションで「何も知らない視聴者役のエージェント」を
   立ち上げてチェックし、結果を <台本のフォルダ>/reviews/<slug>.md に保存してリポジトリに入れる（API料金なし）。
-    1) python3 -I pipeline/viewer_review.py <台本> --print-transcript  … 視聴者役に渡す内容
-    2) python3 -I pipeline/viewer_review.py <台本> --print-role        … 視聴者役への指示
-    3) python3 -I pipeline/viewer_review.py <台本> --save <感想.md>     … reviews/ に保存（台本の指紋つき）
+    1) python3 -I pipeline/viewer_review.py <台本> --print-transcript             … 渡す内容
+    2) python3 -I pipeline/viewer_review.py <台本> --print-role [--kind fact]     … 役への指示
+    3) python3 -I pipeline/viewer_review.py <台本> --save <結果.md> --kind viewer|viewer2|fact … reviews/ に保存（台本の指紋つき）
   Actions ではこの保存済みの感想を確認 Issue に載せる。台本がその後で変わっていたら「再チェックが必要」と出す。
 - 保存済みの感想が無く、環境変数 ANTHROPIC_API_KEY があるときだけ API で視聴者チェックをする（従量課金）。
   どちらも無ければスキップする（動画づくりは止めない）。
@@ -37,6 +42,33 @@ SYSTEM = """あなたは、Instagram のリールを何となく流し見して�
 
 最後の行に、評価を必ずこの形式で書いてください（数字は1〜5の整数。5が「とても分かりやすく、続きも見たい」）:
 SCORE: n"""
+
+FACT = """あなたは、科学系ショート動画の裏どり担当です。これから渡す動画の台本（画面の文字・図・ナレーション・出典カード）を、
+出典の論文と照らし合わせて、事実として言っていることを1つずつ確かめてください。
+
+- 必ず実際に資料を読んで確かめること。DOI のページ、出版社のページ、PubMed、Crossref、OpenAlex、Semantic Scholar などで
+  要旨（できれば本文）を探して読む。読めなかった資料を「読んだ」ことにしない。記憶だけで ✓ にしない。
+- 台本の中の、論文についての主張（年、誰が、何をした、どんな結果、数字、解釈）を全部拾う。言い回しの好みは見ない。
+- 判定は ✓（資料の記述で確認できた）／ ✗（資料と食い違う）／ ?（読めた資料では確かめられなかった）。
+- ✓ には、根拠として資料の原文をそのまま短く引用する（英語なら英語のまま）。
+- 論文の主張を、論文より強く言っていないか（「わかった」「証明」など）も見る。
+
+次の見出しで、日本語で書いてください。
+### 読んだ資料
+URL と、要旨だけか本文も読めたか。
+### 主張ごとの照合
+| 場面 | 台本の主張 | 判定 | 根拠（資料の原文の引用） | 資料 |
+### 直すべき所
+✗ と ? の主張を、どう直せば資料どおりになるか。なければ「なし」。
+### 数字の根拠
+台本に出てくる数字（年号・話数以外）について、次の形の JSON を1つだけ書く。
+```json
+[{"scene": 6, "claim": "準備電位は約0.35秒先", "quote": "資料の原文", "source": "URL"}]
+```
+
+最後の行に、すべての主張が ✓ のときだけ「VERDICT: PASS」、1つでも ✗ か ? があれば「VERDICT: FAIL」と書いてください。"""
+
+KINDS = {"viewer": ".md", "viewer2": ".v2.md", "fact": ".fact.md"}
 
 DESCRIBE = {
     "dominoes": lambda s: "ドミノが次々に倒れていくアニメーション（ラベル: " + " → ".join(s.get("labels", [])) + "）",
@@ -90,14 +122,40 @@ def fingerprint(sp):
     return hashlib.sha256(transcript(sp).encode()).hexdigest()[:12]
 
 
-def saved_path(script_path, sp):
-    return os.path.join(os.path.dirname(os.path.abspath(script_path)), "reviews", sp["slug"] + ".md")
+def saved_path(script_path, sp, kind="viewer"):
+    return os.path.join(os.path.dirname(os.path.abspath(script_path)), "reviews", sp["slug"] + KINDS[kind])
+
+
+def evidence_path(script_path, sp):
+    return os.path.join(os.path.dirname(os.path.abspath(script_path)), "reviews", sp["slug"] + ".evidence.json")
 
 
 def parse(text):
     m = re.search(r"SCORE:\s*([1-5])", text)
     score = int(m.group(1)) if m else None
     return score, re.sub(r"\n?SCORE:\s*[1-5]\s*$", "", text.strip()).strip()
+
+
+def parse_fact(text):
+    m = re.search(r"VERDICT:\s*(PASS|FAIL)", text)
+    return (m.group(1) if m else None), re.sub(r"\n?VERDICT:\s*(PASS|FAIL)\s*$", "", text.strip()).strip()
+
+
+def load(script_path, sp, kind):
+    """保存済みの結果を読む。(結果, 本文, 台本と指紋が合っているか)。無ければ None"""
+    path = saved_path(script_path, sp, kind)
+    if not os.path.exists(path):
+        return None
+    raw = open(path).read()
+    m = re.match(r"<!-- transcript: (\w+) -->\n", raw)
+    body = raw[m.end():] if m else raw
+    res, body = (parse_fact if kind == "fact" else parse)(body)
+    return res, body, bool(m) and m.group(1) == fingerprint(sp)
+
+
+def evidence_from(text):
+    m = re.search(r"```json\s*(\[.*?\])\s*```", text, re.S)
+    return json.loads(m.group(1)) if m else None
 
 
 def review(sp):
@@ -127,34 +185,58 @@ def report(score, body):
     return f"{head}\n{note}\n\n{body}\n"
 
 
+def combined(script_path, sp):
+    """確認 Issue 用: 視聴者2人と裏どりの結果をまとめる"""
+    parts, heads = [], []
+    for kind, name in (("viewer", "視聴者A"), ("viewer2", "視聴者B")):
+        r = load(script_path, sp, kind)
+        if not r:
+            heads.append(f"{name} 未チェック")
+            continue
+        score, body, fresh = r
+        heads.append(f"{name} " + (f"{'★' * score}{'☆' * (5 - score)}" if score else "評価なし") + ("" if fresh else "（台本変更後は未チェック）"))
+        parts.append(f"### {name}\n" + ("" if fresh else "⚠️ この感想のあとで台本が変わっています。\n\n") + body)
+    r = load(script_path, sp, "fact")
+    if not r:
+        heads.append("裏どり 未チェック")
+    else:
+        verdict, body, fresh = r
+        heads.append("裏どり " + {"PASS": "✓", "FAIL": "✗"}.get(verdict, "判定なし") + ("" if fresh else "（台本変更後は未チェック）"))
+        parts.append("### 🔎 裏どり\n" + ("" if fresh else "⚠️ この裏どりのあとで台本が変わっています。\n\n") + body)
+    note = "_予備知識のない視聴者役のAI 2人（台本の意図や論文は見せていない）の感想と、論文を読んだ裏どり担当AIの照合結果です。_"
+    return f"## 👀 視聴者チェック: {' / '.join(heads)}\n{note}\n\n" + "\n\n".join(parts) + "\n"
+
+
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("script")
     ap.add_argument("--out")
-    ap.add_argument("--print-transcript", action="store_true", help="視聴者役に渡す内容だけを表示する")
-    ap.add_argument("--print-role", action="store_true", help="視聴者役への指示を表示する")
-    ap.add_argument("--save", metavar="REVIEW_MD", help="視聴者役の感想を reviews/<slug>.md に保存する")
+    ap.add_argument("--print-transcript", action="store_true", help="AI に渡す内容だけを表示する")
+    ap.add_argument("--print-role", action="store_true", help="役への指示を表示する")
+    ap.add_argument("--kind", choices=list(KINDS), default="viewer")
+    ap.add_argument("--save", metavar="RESULT_MD", help="結果を reviews/ に保存する")
     a = ap.parse_args()
     sp = json.load(open(a.script))
     if a.print_transcript or a.print_role:
-        print(transcript(sp) if a.print_transcript else SYSTEM)
+        print(transcript(sp) if a.print_transcript else (FACT if a.kind == "fact" else SYSTEM))
         sys.exit(0)
-    path = saved_path(a.script, sp)
     if a.save:
+        text = open(a.save).read().strip()
+        path = saved_path(a.script, sp, a.kind)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        open(path, "w").write(f"<!-- transcript: {fingerprint(sp)} -->\n" + open(a.save).read().strip() + "\n")
+        open(path, "w").write(f"<!-- transcript: {fingerprint(sp)} -->\n" + text + "\n")
         print("saved", path)
+        if a.kind == "fact":
+            ev = evidence_from(text)
+            if ev is not None:
+                json.dump(ev, open(evidence_path(a.script, sp), "w"), ensure_ascii=False, indent=1)
+                print("saved", evidence_path(a.script, sp))
         sys.exit(0)
-    if os.path.exists(path):
-        raw = open(path).read()
-        m = re.match(r"<!-- transcript: (\w+) -->\n", raw)
-        score, body = parse(raw[m.end():] if m else raw)
-        if not m or m.group(1) != fingerprint(sp):
-            body = "⚠️ この感想のあとで台本が変わっています。もう一度視聴者チェックをしてください。\n\n" + body
-        md = report(score, body)
+    if load(a.script, sp, "viewer") or load(a.script, sp, "viewer2") or load(a.script, sp, "fact"):
+        md = combined(a.script, sp)
     elif not os.environ.get("ANTHROPIC_API_KEY"):
-        md = report(None, "まだ視聴者チェックをしていません（reviews/ に感想がありません）。")
+        md = report(None, "まだ視聴者チェックをしていません（reviews/ に結果がありません）。")
     else:
         try:
             md = report(*review(sp))
