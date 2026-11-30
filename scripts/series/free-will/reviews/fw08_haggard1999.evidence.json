@@ -1,19 +1,7 @@
 [
  {
-  "scene": 2,
-  "claim": "準備電位が動こうと思うより先に始まる（リベット実験）",
-  "quote": "This is around 350 ms after the onset of type II RPs, and around 500 ms after the onset of type I RPs.",
-  "source": "https://courses.cs.tau.ac.il/~hezy/Vision%20Seminar/haggard%20free%20will.pdf"
- },
- {
-  "scene": 6,
-  "claim": "何十回もくり返して比べた",
-  "quote": "in a series of 40 trials they did 20 with the left hand and 20 with the right.",
-  "source": "https://courses.cs.tau.ac.il/~hezy/Vision%20Seminar/haggard%20free%20will.pdf"
- },
- {
   "scene": 9,
-  "claim": "Experimental Brain Research 126, 128–133 (1999)",
+  "claim": "Experimental Brain Research 126, 128–133 (1999), doi:10.1007/s002210050722",
   "quote": "Experimental Brain Research, Volume 126, Issue 1, Pages 128-133, published 1999-04-15",
   "source": "https://api.crossref.org/works/10.1007/s002210050722"
  }
