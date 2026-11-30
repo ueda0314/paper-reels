@@ -9,6 +9,10 @@ base = f"https://github.com/{repo}/releases/download/{tag}"
 caption = open(f"out/{slug}.caption.txt").read().strip()
 chk = f"out/{slug}.check.md"
 check = open(chk).read().strip() + "\n" if os.path.exists(chk) else ""
+vw = f"out/{slug}.viewer.md"
+if os.path.exists(vw):
+    v = open(vw).read().strip().split("\n", 1)
+    check += f"\n<details><summary>{v[0].replace('## ', '')}</summary>\n\n{v[1] if len(v) > 1 else ''}\n</details>\n"
 say = "\n".join(f"{i+1}. {s['say']}" for i, s in enumerate(sp["scenes"]))
 print(f"""<!-- reel: slug={slug} tag={tag} -->
 ## 🎬 動画

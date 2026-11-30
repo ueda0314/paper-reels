@@ -80,10 +80,14 @@ jobs:
 
       # 確認 Issue のチェック項目のうち、機械で確かめられるもの（DOI・論文名・数字・言い切り）を自動で調べる
       - name: Auto check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
+          pip install -q anthropic
           for f in ${{ steps.pick.outputs.files }}; do
             slug=$(basename "$f" .json)
             python3 -I pipeline/check_script.py "$f" --out "out/$slug.check.md" || echo "$slug" >> out/check-failed.txt
+            python3 -I pipeline/viewer_review.py "$f" --out "out/$slug.viewer.md" > /dev/null
           done
 
       - uses: actions/upload-artifact@v4

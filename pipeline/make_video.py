@@ -8,6 +8,9 @@ usage:
 """
 import json, os, re, shutil, subprocess, sys, urllib.parse, urllib.request, html as H
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import visuals  # noqa: E402
+
 VOICEVOX = os.environ.get("VOICEVOX_URL", "http://localhost:50021")
 SPEAKER = int(os.environ.get("VOICEVOX_SPEAKER", "3"))  # ずんだもん
 HF = "hyperframes@0.9.104"
@@ -69,6 +72,8 @@ def scene_html(i, s, cit):
             f'<div class="bl">{e(b["label"])}</div></div>' for j, b in enumerate(s["bars"]))
         foot = f'<div class="foot">{e(s.get("foot",""))}</div>' if s.get("foot") else ""
         return k + f'<div class="bars" id="{pid}-bars">{bars}</div>' + foot
+    if t == "visual":
+        return visuals.visual_html(pid, s)
     if t == "cite":
         return (f'<div class="card" id="{pid}-card"><div class="ch">出典</div>{cit["text"]}'
                 f'<div class="warn">{e(cit.get("note",""))}</div>'
@@ -81,6 +86,8 @@ def scene_js(i, s, a):
     t = s["type"]
     js = []
     P = lambda sel, at, d=0.45: js.append(f'pop("{sel}",{at:.2f},{d});')
+    if t == "visual":
+        return visuals.visual_js(pid, s, a, s.get("dur", 3.0))
     if t == "hook":
         # frame 0 is the thumbnail: everything is already on screen, it just bounces in quickly
         js.append(f'tl.fromTo("#{pid}-k",{{scale:.8}},{{scale:1,duration:.3,ease:"back.out(3)"}},{a});')
@@ -142,7 +149,7 @@ def build(script_path, work, tmpl):
     t = 0.0
     timed = []
     for i, s in enumerate(sp["scenes"]):
-        say = s["say"] + (cit["say"] if s["type"] == "cite" else "")
+        say = s["say"] + (cit["say"] + s.get("after", "") if s["type"] == "cite" else "")
         d = tts(say, os.path.join(work, "assets", f"vo{i}.wav"))
         ln = d + PAD + (CITE_HOLD if s["type"] == "cite" else 0)
         timed.append(dict(s, say=say, start=round(t, 3), dur=round(d, 3), len=round(ln, 3)))
@@ -183,7 +190,7 @@ def render(work, out):
 
 # 健康系の台本で使わない表現（言い切り・効能の断定）
 BANNED = ["必ず治る", "絶対", "治ります", "効きます", "効果があります", "確実に", "100%"]
-TYPES = {"hook", "myth", "point", "stat", "compare", "cite"}
+TYPES = {"hook", "myth", "point", "stat", "compare", "visual", "cite"}
 
 
 def validate(sp):
@@ -204,6 +211,8 @@ def validate(sp):
     for i, s in enumerate(sc):
         if s.get("type") not in TYPES:
             errs.append(f"scene {i}: unknown type {s.get('type')}")
+        if s.get("type") == "visual" and s.get("kind") not in visuals.KINDS:
+            errs.append(f"scene {i}: unknown visual kind {s.get('kind')}")
         if not s.get("say"):
             errs.append(f"scene {i}: 'say' is required")
         txt = json.dumps(s, ensure_ascii=False)

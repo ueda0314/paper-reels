@@ -29,3 +29,4 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ground)}
 .card .warn{font-size:32px;font-weight:800;color:#c1121f;margin-top:18px}
 .card .small{font-size:28px;color:#666;margin-top:12px}
 .cap{position:absolute;left:120px;right:192px;top:1010px;font-size:40px;font-weight:700;line-height:1.5;background:#111;color:#fff;padding:20px 28px;border-radius:20px}
+.vis{width:700px;height:479px;overflow:visible}
