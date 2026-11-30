@@ -1,5 +1,17 @@
 [
  {
+  "scene": 2,
+  "claim": "準備電位は何十回分もの記録をそろえて平均したもの",
+  "quote": "the RP appears in the average over many data epochs time locked to movement onset / Subjects completed 50 trials of the classic Libet task",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3479453"
+ },
+ {
+  "scene": 5,
+  "claim": "何十回分の記録を、線を超えた瞬間でそろえて重ねる",
+  "quote": "the average over all of the fluctuating time series produced by the model, time-locked to threshold crossing / Subjects completed 50 trials of the classic Libet task",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3479453"
+ },
+ {
   "scene": 8,
   "claim": "PNAS 109(42), E2904–E2913, 2012年",
   "quote": "Proc Natl Acad Sci U S A. 2012 Aug 6;109(42):E2904–E2913. doi: 10.1073/pnas.1210467109",

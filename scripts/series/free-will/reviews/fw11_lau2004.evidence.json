@@ -1,0 +1,14 @@
+[
+ {
+  "scene": 9,
+  "claim": "Science 303, 1208–1210",
+  "quote": "container-title: \"Science\"; volume: \"303\"; page: \"1208-1210\"",
+  "source": "https://api.crossref.org/works/10.1126/science.1090973"
+ },
+ {
+  "scene": 9,
+  "claim": "doi:10.1126/science.1090973",
+  "quote": "DOI: 10.1126/science.1090973",
+  "source": "https://www.neuroscience.ox.ac.uk/publications/4352"
+ }
+]

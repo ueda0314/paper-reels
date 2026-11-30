@@ -1,0 +1,20 @@
+[
+ {
+  "scene": 6,
+  "claim": "2008年、決める最大10秒前の予測",
+  "quote": "prediction accuracy from voxel activity in FPC starts at zero, increases within a time window of up to 10–12 s before the decision and returns to zero shortly after the decision.",
+  "source": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2012.00056/full"
+ },
+ {
+  "scene": 9,
+  "claim": "Phil Trans R Soc B 359, 1775–1785",
+  "quote": "Philosophical Transactions of the Royal Society B: Biological Sciences, Volume 359, Issue 1451, Pages 1775–1785",
+  "source": "https://api.openalex.org/works/doi:10.1098/rstb.2004.1546"
+ },
+ {
+  "scene": 9,
+  "claim": "Trends Cogn Sci 25, 558–570",
+  "quote": "Trends in Cognitive Sciences, vol. 25, no. 7, pp. 558–570",
+  "source": "https://api.openalex.org/works/doi:10.1016/j.tics.2021.04.001"
+ }
+]

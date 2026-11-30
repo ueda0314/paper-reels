@@ -8,7 +8,7 @@
  {
   "scene": 7,
   "claim": "元の結果が確認できたのは3分の1〜半分程度（3分の1）",
-  "quote": "Thirty-six percent of these replications had statistically significant results; ... 39% of effects were subjectively rated to have replicated the original result",
+  "quote": "Thirty-six percent of replications had statistically significant results; ... 39% of effects were subjectively rated to have replicated the original result",
   "source": "https://api.openalex.org/works/doi:10.1126/science.aac4716"
  },
  {
@@ -18,9 +18,9 @@
   "source": "https://api.openalex.org/works/doi:10.1126/science.aac4716"
  },
  {
-  "scene": 7,
-  "claim": "この研究も100の研究のうちの1つ（対象の1つ）",
-  "quote": "the Vohs and Schooler studies were the most widely cited out of the 100 studies the OSC tried to replicate",
+  "scene": 8,
+  "claim": "この研究も100の研究のうちの1つ（追試の対象の1つ）",
+  "quote": "the most widely cited out of the 100 studies the OSC tried to replicate",
   "source": "https://philarchive.org/archive/NADDEA"
  }
 ]
