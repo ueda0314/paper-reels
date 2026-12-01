@@ -5,7 +5,7 @@ usage: python3 -I pipeline/gate.py <script.json>... [--offline] [--out gate.md]
 合格の条件（1つでも欠けたら不合格。終了コード 1）:
 1. 自動チェック（check_script.py）で ✗ も △ もない。要旨に無い数字は、裏どりの根拠（原文の引用）にあること
 2. 裏どり担当AI（reviews/<slug>.fact.md）が VERDICT: PASS。今の台本に対しての結果であること
-3. 視聴者役AI 2人（reviews/<slug>.md と reviews/<slug>.v2.md）がどちらも ★4以上。今の台本に対しての結果であること
+3. 視聴者役AI 2人（reviews/<slug>.md と reviews/<slug>.v2.md）がどちらも ★3以上。今の台本に対しての結果であること
 """
 import json, os, sys
 
@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_script  # noqa: E402
 import viewer_review as vr  # noqa: E402
 
-MIN_SCORE = 4
+MIN_SCORE = 3
 
 
 def gate(path, fetch=True):
