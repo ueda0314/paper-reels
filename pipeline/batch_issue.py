@@ -26,10 +26,12 @@ for i, f in enumerate(files, 1):
     vstat = viewer.splitlines()[0].replace("## 👀 視聴者チェック: ", "") if viewer else "—"
     title = "".join(sp["scenes"][0].get("lines", []))
     rows.append(f"| {i} | [{title}]({base}/{slug}.mp4) | {status} | {vstat} |")
+    # 視聴者・裏どりの全文は長い（1話1万字超）ので Issue には載せず、リリースに置いた全文へリンクする
+    vlink = f"\n\n**👀 視聴者チェック: {vstat}** — [全文（視聴者2人の感想と裏どり）]({base}/{slug}.viewer.md)" if viewer else ""
     details.append(f"<details><summary>第{i}話 {slug} — {status} / 👀 {vstat}</summary>\n\n" + demote(rep)
-                   + ("\n\n" + demote(viewer) if viewer else "") + "\n</details>")
+                   + vlink + "\n</details>")
 
-print(f"""<!-- series: name={name} tag={tag} slugs={",".join(slugs)} -->
+body = (f"""<!-- series: name={name} tag={tag} slugs={",".join(slugs)} -->
 ## 🎬 全{len(slugs)}話（クリックで動画）
 
 | 話 | 動画 | 自動チェック | 視聴者チェック |
@@ -45,3 +47,8 @@ print(f"""<!-- series: name={name} tag={tag} slugs={",".join(slugs)} -->
 - `/reject` … 投稿せずに閉じます。投稿が始まった後なら、そこで止まります
 - 直したい回があるときは、台本を直して main に入れると、一括確認が作り直されます（このIssueは /reject で閉じてください）
 """)
+LIMIT = 60000  # GitHub の Issue 本文は 65536 字まで
+if len(body) > LIMIT:
+    i, j = body.index("## 🤖 自動チェック・👀"), body.index("\n---\n**このIssue")
+    body = body[:i] + f"## 🤖 自動チェック・👀 視聴者チェックの詳細\n詳細が長すぎるので、[リリース]({base.replace('/download/', '/tag/')})の `*.check.md`・`*.viewer.md` を見てください。\n" + body[j:]
+print(body)
