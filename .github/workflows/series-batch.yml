@@ -74,7 +74,7 @@ jobs:
       - name: Open batch review issue
         run: |
           tag="series-$SERIES-${{ github.run_number }}"
-          gh release create "$tag" out/*.mp4 out/*.caption.txt \
+          gh release create "$tag" out/*.mp4 out/*.caption.txt out/*.check.md out/*.viewer.md \
             --title "$SERIES 全話 (#${{ github.run_number }})" --notes "一括確認用の動画です。投稿は一括確認 Issue で /approve したときだけ始まります。" --prerelease
           python3 -I pipeline/batch_issue.py "scripts/series/$SERIES" "$tag" > body.md
           gh label create series-review --color FBCA04 --description "シリーズ一括確認待ち" --force
