@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 3,
+  "claim": "欲求に2つの段（①ふつうの欲求 ②その上の欲求）",
+  "quote": "they are able to form what I shall call 'second-order desires' or 'desires of the second order.'",
+  "source": "https://www.yorku.ca/dimock/documents/FrankfurtFreedomoftheWillandtheConceptofaPerson.pdf"
+ },
+ {
+  "scene": 4,
+  "claim": "2つの声が同時に聞こえる（相反する2つの欲求）",
+  "quote": "he wants to take the drug, and he also wants to refrain from taking it.",
+  "source": "https://www.yorku.ca/dimock/documents/FrankfurtFreedomoftheWillandtheConceptofaPerson.pdf"
+ },
+ {
+  "scene": 9,
+  "claim": "The Journal of Philosophy 68(1), 5–20",
+  "quote": "The Journal of Philosophy, Vol. 68, No. 1 (Jan. 14, 1971), pp. 5-20",
+  "source": "https://www.yorku.ca/dimock/documents/FrankfurtFreedomoftheWillandtheConceptofaPerson.pdf"
+ },
+ {
+  "scene": 9,
+  "claim": "doi:10.2307/2024717（巻68・号1・開始ページ5）",
+  "quote": "Freedom of the Will and the Concept of a Person; Harry G. Frankfurt; The Journal of Philosophy; volume 68; issue 1; page 5; 1971",
+  "source": "https://api.crossref.org/works/10.2307/2024717"
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "scene": 5,
+  "claim": "理由を聞いても、位置のことを言った人は一人もいなかった（0人）",
+  "quote": "When asked about the reasons for their choices, no subject ever mentioned spontaneously the position of the article in the array.",
+  "source": "https://www3.nd.edu/~ghaeffel/Nisbett&Wilson(1977).pdf"
+ },
+ {
+  "scene": 5,
+  "claim": "位置の影響を直接たずねても、ほとんど全員が否定した",
+  "quote": "virtually all subjects denied it, usually with a worried glance at the interviewer",
+  "source": "https://www3.nd.edu/~ghaeffel/Nisbett&Wilson(1977).pdf"
+ },
+ {
+  "scene": 9,
+  "claim": "Psychological Review 84, 231–259",
+  "quote": "Container-title: Psychological Review; Volume: 84; Issue: 3; Page: 231-259",
+  "source": "https://api.crossref.org/works/10.1037/0033-295X.84.3.231"
+ }
+]

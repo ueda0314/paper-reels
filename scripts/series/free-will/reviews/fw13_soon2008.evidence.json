@@ -1,0 +1,38 @@
+[
+ {
+  "scene": 1,
+  "claim": "決める10秒前に脳に選択のヒント",
+  "quote": "the outcome of a decision can be encoded in brain activity of prefrontal and parietal cortex up to 10 s before it enters awareness",
+  "source": "https://www.nature.com/neuro/journal/v11/n5/abs/nn.2112.html"
+ },
+ {
+  "scene": 2,
+  "claim": "準備電位は意識より0.35秒ほど先",
+  "quote": "onset of the main negative shift in each RP preceded the corresponding mean W value by an average of about 350 ms",
+  "source": "https://academic.oup.com/brain/article-abstract/106/3/623/271932"
+ },
+ {
+  "scene": 3,
+  "claim": "左右2つのボタン",
+  "quote": "freely decide between one of two buttons, operated by the left and right index fingers",
+  "source": "https://moodlearchive.epfl.ch/2018-2019/pluginfile.php/1131271/mod_resource/content/0/lecture12-13/SoonHaynes2008.pdf"
+ },
+ {
+  "scene": 5,
+  "claim": "自覚する最大で10秒ほど前から手がかり",
+  "quote": "the predictive neural information will have preceded the conscious motor decision by up to 10 s",
+  "source": "https://moodlearchive.epfl.ch/2018-2019/pluginfile.php/1131271/mod_resource/content/0/lecture12-13/SoonHaynes2008.pdf"
+ },
+ {
+  "scene": 6,
+  "claim": "当たる確率は60%ほど",
+  "quote": "achieved 60% prediction accuracy in a localized region of frontopolar cortex (FPC)",
+  "source": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2012.00056/full"
+ },
+ {
+  "scene": 6,
+  "claim": "当てずっぽうは50%",
+  "quote": "chance level is 50%",
+  "source": "https://moodlearchive.epfl.ch/2018-2019/pluginfile.php/1131271/mod_resource/content/0/lecture12-13/SoonHaynes2008.pdf"
+ }
+]

@@ -1,0 +1,24 @@
+name: gate
+
+# 台本の関門を PR の時点で確かめる。不合格の台本があると、この PR のチェックが赤くなる。
+# 条件は pipeline/gate.py: 自動チェックで ✗/△ なし・裏どり PASS・視聴者役AI 2人が ★3以上（どれも今の台本に対しての結果）
+on:
+  pull_request:
+    paths: ["scripts/**", "pipeline/**", ".github/workflows/gate.yml"]
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Script gate
+        run: |
+          # シリーズは全話、単発（scripts/queue）はこの PR で変えた台本だけ
+          files=$(ls scripts/series/*/*.json 2>/dev/null)
+          files="$files $(git diff --name-only --diff-filter=AM origin/${{ github.base_ref }}...HEAD -- 'scripts/queue/*.json')"
+          python3 -I pipeline/gate.py $files --out gate.md; rc=$?
+          cat gate.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc

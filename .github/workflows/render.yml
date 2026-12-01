@@ -67,6 +67,14 @@ jobs:
             python3 -I -c "import json,sys; sys.path.insert(0,'pipeline'); import make_video as m; e=m.validate(json.load(open('$f'))); print('$f', 'OK' if not e else e); sys.exit(1 if e else 0)"
           done
 
+      # 台本の関門: 自動チェック・裏どり・視聴者2人が合格していない台本は、動画にも確認 Issue にもしない（PR では動画づくりの試験なので見ない）
+      - name: Script gate
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 -I pipeline/gate.py ${{ steps.pick.outputs.files }} --out gate.md || {
+            cat gate.md >> "$GITHUB_STEP_SUMMARY"; echo "::error::台本の関門で不合格なので、動画にしません"; exit 1; }
+          cat gate.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Wait for VOICEVOX
         run: |
           for i in $(seq 1 60); do curl -sf localhost:50021/version && exit 0; sleep 2; done; exit 1

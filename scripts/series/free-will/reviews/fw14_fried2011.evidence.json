@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 2,
+  "claim": "最大10秒前に選択の手がかりが読めた（第13話の研究）",
+  "quote": "In both studies the activation patterns in FPC occurred up to 10–12 s before participants reported their conscious decisions.",
+  "source": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2012.00056/full"
+ },
+ {
+  "scene": 6,
+  "claim": "動こうと思うより、およそ0.7秒前に予測できた",
+  "quote": "A population of 256 SMA neurons is sufficient to predict in single trials the impending decision to move with accuracy greater than 80% already 700ms prior to subjects' awareness",
+  "source": "https://klab.tch.harvard.edu/publications/PDFs/gk2630.pdf"
+ },
+ {
+  "scene": 6,
+  "claim": "1回ごとに8割を超える精度で当てられた",
+  "quote": "predict in single trials the impending decision to move with accuracy greater than 80%",
+  "source": "https://klab.tch.harvard.edu/publications/PDFs/gk2630.pdf"
+ },
+ {
+  "scene": 9,
+  "claim": "Neuron 69, 548–562",
+  "quote": "Neuron 69, 548–562, February 10, 2011",
+  "source": "https://klab.tch.harvard.edu/publications/PDFs/gk2630.pdf"
+ }
+]

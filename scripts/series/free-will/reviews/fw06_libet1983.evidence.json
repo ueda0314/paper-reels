@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 6,
+  "claim": "準備電位の始まりは動く0.55秒前",
+  "quote": "the main negative (MN) shift with average onset about - 550 ms",
+  "source": "https://training.incf.org/sites/default/files/2023-05/Libet%20-%20Time%20of%20Conscious%20Intention%20to%20Act.pdf"
+ },
+ {
+  "scene": 6,
+  "claim": "動こうと思ったのは0.2秒前",
+  "quote": "The average of all such mean Ws was about -200 ms",
+  "source": "https://training.incf.org/sites/default/files/2023-05/Libet%20-%20Time%20of%20Conscious%20Intention%20to%20Act.pdf"
+ },
+ {
+  "scene": 6,
+  "claim": "準備電位はおよそ0.35秒先",
+  "quote": "the corresponding mean W value by an average of about 350 ms",
+  "source": "https://academic.oup.com/brain/article-abstract/106/3/623/271932"
+ },
+ {
+  "scene": 7,
+  "claim": "準備電位 -0.55秒 → 動こうと思う -0.2秒 → 動く 0秒",
+  "quote": "average onset about - 550 ms ... The average of all such mean Ws was about -200 ms",
+  "source": "https://training.incf.org/sites/default/files/2023-05/Libet%20-%20Time%20of%20Conscious%20Intention%20to%20Act.pdf"
+ }
+]

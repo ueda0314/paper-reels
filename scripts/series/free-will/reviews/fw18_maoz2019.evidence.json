@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 4,
+  "claim": "1000ドルの寄付先を2つの非営利団体から選ぶ",
+  "quote": "In deliberate-decision trials, subjects chose to which NPO they would like to donate $1000.",
+  "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6809608/fullTextXML"
+ },
+ {
+  "scene": 4,
+  "claim": "2つの非営利団体",
+  "quote": "Two succinct cause descriptions, representing two actual NPOs, were presented in each trial",
+  "source": "https://www.biorxiv.org/content/10.1101/097626v4.full"
+ },
+ {
+  "scene": 5,
+  "claim": "抽選で本当の寄付（1000ドル）につながる",
+  "quote": "In addition, one of the selected NPOs from one subject would be randomly picked to receive a $1000 donation.",
+  "source": "https://www.biorxiv.org/content/10.1101/097626v4.full"
+ },
+ {
+  "scene": 6,
+  "claim": "適当な選択では両方の団体に500ドルずつ",
+  "quote": "In arbitrary-decision trials, both NPOs received an equal donation of $500, irrespective of subjects' key presses",
+  "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6809608/fullTextXML"
+ }
+]

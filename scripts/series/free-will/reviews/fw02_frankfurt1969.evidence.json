@@ -1,0 +1,26 @@
+[
+ {
+  "scene": 9,
+  "claim": "巻66",
+  "quote": "volume: 66 (Crossref); \"Journal of Philosophy, vol. 66, no. 23, 1969, pp. 829–839\"",
+  "source": "https://api.crossref.org/works/10.2307/2023833"
+ },
+ {
+  "scene": 9,
+  "claim": "号23",
+  "quote": "issue: 23 (Crossref); \"Journal of Philosophy, vol. 66, no. 23, 1969, pp. 829–839\"",
+  "source": "https://api.crossref.org/works/10.2307/2023833"
+ },
+ {
+  "scene": 9,
+  "claim": "頁829–839",
+  "quote": "Journal of Philosophy, vol. 66, no. 23, 1969, pp. 829–839",
+  "source": "https://stafforini.com/works/frankfurt-1969-alternate-possibilities-moral/"
+ },
+ {
+  "scene": 9,
+  "claim": "doi:10.2307/2023833",
+  "quote": "title: Alternate Possibilities and Moral Responsibility; author: Harry G. Frankfurt (record for DOI 10.2307/2023833)",
+  "source": "https://api.crossref.org/works/10.2307/2023833"
+ }
+]
