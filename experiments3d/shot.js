@@ -1,0 +1,18 @@
+// usage: node shot.js <outdir> <fps> [t1,t2,...]  (stills if list given, else all frames)
+const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
+const root=__dirname;const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.ttf':'font/ttf'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(8765);
+(async()=>{
+ const [out,fps,list]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
+ const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+ p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
+ await p.goto('http://localhost:8765/index.html');await p.waitForFunction('window.READY',null,{timeout:120000});
+ const total=await p.evaluate('window.TOTAL');
+ const times=list?list.split(',').map(Number):[...Array(Math.ceil(total*fps)).keys()].map(i=>i/fps);
+ const t0=Date.now();
+ for(let i=0;i<times.length;i++){await p.evaluate(t=>window.renderAt(t),times[i]);
+  await p.screenshot({path:`${out}/${list?'t'+times[i]:String(i).padStart(5,'0')}.jpg`,type:'jpeg',quality:92});
+  if(i%100==0)console.log(i,'/',times.length,((Date.now()-t0)/1000).toFixed(0)+'s')}
+ await b.close();srv.close();
+})();

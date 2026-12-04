@@ -1,0 +1,62 @@
+"""ambient pad + sound effects synced to timed.json -> out/sfx.wav (48k mono)"""
+import json, sys, wave, numpy as np
+SR = 48000
+T = json.load(open(sys.argv[1])); total = T["total"]; S = {s["id"]: s for s in T["scenes"]}
+n = int(SR * (total + 0.5)); x = np.zeros(n)
+t = np.arange(n) / SR
+rng = np.random.default_rng(1)
+
+def add(sig, at, g=1.0):
+    i = int(at * SR); j = min(n, i + len(sig)); x[i:j] += g * sig[: j - i]
+
+def env(d, a=0.005, r=None):
+    k = np.arange(int(d * SR)) / SR
+    e = np.minimum(1, k / a)
+    return e * np.exp(-k / (r or d / 4))
+
+# ambient pad: soft minor chord, slow swell; darker during dark scenes
+pad = np.zeros(n)
+for f, g in [(110, 1), (130.8, .6), (164.8, .7), (220, .35), (329.6, .15)]:
+    pad += g * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.11 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t + f))
+x += 0.035 * pad * np.minimum(1, t / 0.4)
+
+# hook impact: sub drop + noise burst at 0
+d = 1.6; k = np.arange(int(d * SR)) / SR
+boom = np.sin(2 * np.pi * (70 * k - 12 * k * k)) * np.exp(-k / 0.45)
+add(boom, 0.0, 0.55)
+add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0.12)
+
+# heartbeat during hook2 (tension)
+def thump(at, g):
+    d = .25; k = np.arange(int(d * SR)) / SR
+    add(np.sin(2 * np.pi * 55 * k) * np.exp(-k / .06), at, g)
+h = S["hook2"]
+for b in np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85):
+    thump(b, .35); thump(b + .22, .22)
+
+# whoosh on every scene change
+for s in T["scenes"][1:]:
+    d = .35; w = rng.standard_normal(int(d * SR))
+    w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 2
+    add(w, s["start"] - 0.12, 0.25)
+
+# pop for labels / bubbles
+def pop(at, f=880, g=.18):
+    d = .12; k = np.arange(int(d * SR)) / SR
+    add(np.sin(2 * np.pi * (f + 900 * k) * k) * np.exp(-k / .03), at, g)
+pop(S["hook2"]["start"] + 0.6, 660); pop(S["hook2"]["start"] + 2.3, 990)
+pop(S["mark"]["start"] + 1.5, 990); pop(S["mark"]["start"] + 1.8, 1320)
+pop(S["result"]["start"] + 0.8, 520); pop(S["result"]["start"] + 3.4, 660); pop(S["result"]["start"] + 5.0, 780)
+pop(S["result"]["start"] + 6.0, 1040, .25)
+pop(S["q"]["start"] + 0.2, 700); pop(S["q"]["start"] + 1.1, 900)
+
+# clock ticks during clock & mark scenes (one tick per revolution quarter)
+for sid in ("clock", "mark"):
+    s = S[sid]
+    for b in np.arange(s["start"], s["start"] + s["len"], 0.64):
+        add(rng.standard_normal(int(.02 * SR)) * env(.02, .0005, .004), b, .25)
+
+# ducking handled in ffmpeg; normalize
+x = x / max(1e-9, np.abs(x).max()) * 0.5
+w = wave.open(sys.argv[2], "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+w.writeframes((x * 32767).astype(np.int16).tobytes()); w.close()
