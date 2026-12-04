@@ -12,6 +12,6 @@ for i in range(n): ins+=['-i','$D/vo%d.wav'%i]
 f=';'.join('[%d:a]aresample=48000,adelay=%d:all=1[a%d]'%(i,int(s['start']*1000),i) for i,s in enumerate(T['scenes']))+';'+''.join('[a%d]'%i for i in range(n))+'amix=inputs=%d:normalize=0,apad=whole_dur=%s[vo]'%(n,T['total'])
 subprocess.run(['ffmpeg','-y','-v','error',*ins,'-filter_complex',f,'-map','[vo]','-ac','1','-ar','48000','$D/vo.wav'],check=True)"
 ffmpeg -y -v error -i $D/vo.wav -i $D/sfx.wav -filter_complex "[1:a]volume=0.55[s];[s][0:a]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[sd];[0:a]volume=1.6[v];[v][sd]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5[o]" -map "[o]" -ar 48000 $D/mix.wav
-rm -rf $D/frames; node shot.js $EP $D/frames 30 | grep -v GL
+rm -rf $D/frames; for k in 0 1; do WORKERS=2 WK=$k node shot.js $EP $D/frames 30 > /tmp/shot_$EP_$k.log 2>&1 & done; wait
 ffmpeg -y -v error -framerate 30 -i $D/frames/%05d.jpg -i $D/mix.wav -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -profile:v high -c:a aac -b:a 192k -movflags +faststart -shortest $D/$EP.mp4
 echo done $D/$EP.mp4

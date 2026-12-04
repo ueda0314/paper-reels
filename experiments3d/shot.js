@@ -9,10 +9,11 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
  await p.goto('http://localhost:'+srv.address().port+'/engine.html?ep='+ep);await p.waitForFunction('window.READY',null,{timeout:120000});
  const total=await p.evaluate('window.TOTAL');
- const times=list?list.split(',').map(Number):[...Array(Math.ceil(total*fps)).keys()].map(i=>i/fps);
+ let idx=[...Array(Math.ceil(total*fps)).keys()];const W_=+(process.env.WORKERS||1),K_=+(process.env.WK||0);idx=idx.filter(i=>i%W_===K_);
+ const times=list?list.split(',').map(Number):idx.map(i=>i/fps);
  const t0=Date.now();
  for(let i=0;i<times.length;i++){await p.evaluate(t=>window.renderAt(t),times[i]);
-  await p.screenshot({path:`${out}/${list?'t'+times[i]:String(i).padStart(5,'0')}.jpg`,type:'jpeg',quality:92});
+  await p.screenshot({path:`${out}/${list?'t'+times[i]:String(Math.round(times[i]*fps)).padStart(5,'0')}.jpg`,type:'jpeg',quality:92});
   if(i%100==0)console.log(i,'/',times.length,((Date.now()-t0)/1000).toFixed(0)+'s')}
  await b.close();srv.close();
 })();

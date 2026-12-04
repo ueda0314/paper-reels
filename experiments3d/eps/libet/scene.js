@@ -87,6 +87,7 @@ const SHOTS={ // [camFrom, lookFrom, camTo, lookTo, bg, fov]
  clock:[V(1.1,1.75,1.9),V(-0.55,1.45,0),V(0.85,1.65,1.55),V(-0.55,1.45,0),'cream',34],
  mark:[V(2.6,2.5,3.8),V(0.1,1.6,0),V(2.3,2.4,3.4),V(0.1,1.6,0),'cream',40],
  eeg:[V(0.0,2.7,5.2),V(0.15,2.05,0),V(-0.25,2.65,4.8),V(0.15,2.05,0),'cream',40],
+ expect:[V(0.1,3.0,11.0),V(0.0,1.0,0),V(0.0,2.8,10.5),V(0.0,1.0,0),'mint',34],
  result:[V(0.1,3.0,11.0),V(0.0,1.0,0),V(-0.1,2.6,10.0),V(0.0,1.0,0),'mint',34],
  q:[V(-1.6,2.15,1.0),V(1.05,1.9,0),V(-1.4,2.05,-0.9),V(1.05,1.9,0),'dark',34],
  end:[V(-1.8,2.4,3.8),V(0.4,1.4,0),V(-3.6,4.7,7.8),V(0.2,1.2,0),'lav',34],
@@ -94,7 +95,7 @@ const SHOTS={ // [camFrom, lookFrom, camTo, lookTo, bg, fov]
 };
 const PERIOD=PER;
 function update(id,u,t,s){
- lab.visible=id!=='result';tl.visible=id==='result';
+ lab.visible=!['result','expect'].includes(id);tl.visible=['result','expect'].includes(id);
  // clock dot always running
  const a=2*Math.PI*(t/PER);dot.position.set(Math.sin(a)*R,Math.cos(a)*R,0.01);dotGlow.position.set(dot.position.x,dot.position.y,0.006);dotLight.position.copy(dot.position).setZ(0.1);
  trail.forEach((m,j)=>{const b=a-(j+1)*0.06;m.position.set(Math.sin(b)*R,Math.cos(b)*R,0.005)});
@@ -134,15 +135,20 @@ function update(id,u,t,s){
   const f=eout((u-0.4)/3.4);const n=Math.floor(f*560)*6*6;line.geometry.setDrawRange(0,n);
   L.rp=['準備電位','teal',panel.localToWorld(V(gx(-0.62),-0.05,0.02)),eout((u-2.6)/0.3),0,back((u-2.6)/0.35)];
  }
- if(id==='result'){
+ if(id==='expect'||id==='result'){
   const rise=(g,d)=>{const q=back((u-d)/0.55);g.scale.set(1,Math.max(0.001,q),1)};
-  rise(pRP,0.8);rise(pW,3.4);rise(pM,5.0);
-  
-  const bs=back((u-6.0)/0.4);bracket.scale.set(Math.max(.001,bs),Math.max(.001,bs),1);
-  L.a=['準備電位\n−0.55秒','teal',V(tx(-0.55),0.6,0.3),eout((u-1.0)/0.3),0,back((u-1.0)/0.35)];
-  L.b=['動こうと\n思う −0.2秒','red',V(tx(-0.2),0.6,0.3),eout((u-3.6)/0.3),0,back((u-3.6)/0.35)];
-  L.c=['動く\n0秒','',V(tx(0),0.6,0.3),eout((u-5.2)/0.3),0,back((u-5.2)/0.35)];
-  L.d=['0.35秒','y',bracket.position.clone().add(V(0,0.35,0)),eout((u-6.1)/0.3),0,back((u-6.1)/0.35)];
+  const xR=tx(-0.55),xW=tx(-0.2);
+  if(id==='expect'){rise(pW,0.5);rise(pRP,1.5);rise(pM,2.5);pW.position.x=xR;pRP.position.x=xW;pRP.position.y=pW.position.y=0.12;bracket.scale.set(.001,.001,1);
+   L.a=['① 思う','red',V(xR,0.6,0.3),eout((u-0.6)/0.3),0,back((u-0.6)/0.35)];
+   L.b=['② 脳が準備','teal',V(xW,0.6,0.3),eout((u-1.6)/0.3),0,back((u-1.6)/0.35)];
+   L.c=['③ 動く','',V(tx(0),0.6,0.3),eout((u-2.6)/0.3),0,back((u-2.6)/0.35)];}
+  else{[pRP,pW,pM].forEach(g=>g.scale.set(1,1,1));const k=eio((u-0.4)/0.9);const hop=Math.sin(Math.PI*clamp((u-0.4)/0.9))*0.6;
+   pW.position.x=lerp(xR,xW,k);pRP.position.x=lerp(xW,xR,k);pRP.position.y=0.12+hop;pW.position.y=0.12;
+   const bs=back((u-6.2)/0.4);bracket.scale.set(Math.max(.001,bs),Math.max(.001,bs),1);
+   L.a=['準備電位\n−0.55秒','teal',V(xR,0.6,0.3),eout((u-1.8)/0.3),0,back((u-1.8)/0.35)];
+   L.b=['動こうと\n思う −0.2秒','red',V(xW,0.6,0.3),eout((u-4.0)/0.3),0,back((u-4.0)/0.35)];
+   L.c=['動く\n0秒','',V(tx(0),0.6,0.3),eout((u-1.8)/0.3),0,back((u-1.8)/0.35)];
+   L.d=['順番が逆！','y',bracket.position.clone().add(V(0,0.35,0)),eout((u-6.3)/0.3),0,1.3*back((u-6.3)/0.35)]}
  }
  if(id==='end'||id==='cite'||id==='outro'){panel.visible=true;line.geometry.setDrawRange(0,Infinity);vRP.material.opacity=1;vW.material.opacity=1;vM.material.opacity=1}
  return L;

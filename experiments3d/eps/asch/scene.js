@@ -43,7 +43,7 @@ const SHOTS={
  task:[V(0.9,1.75,-0.1),V(-2.7,1.65,-0.05),V(0.7,1.72,-0.08),V(-2.7,1.65,-0.05),'cream',52],
  alone:[V(-1.7,1.75,0.3),V(0.9,1.25,-1.2),V(-1.5,1.7,0.1),V(0.9,1.25,-1.2),'sky',38],
  trick:[V(5.8,4.4,0.5),V(0.6,0.8,0.25),V(5.4,4.1,0.4),V(0.6,0.8,0.25),'rose',40],
- turn:[V(-1.6,1.6,2.8),V(0.8,1.0,0.2),V(-1.7,1.55,2.4),V(0.8,1.0,-0.2),'rose',40],
+ turn:[V(-1.8,1.7,3.0),V(0.8,1.35,0.2),V(-1.9,1.65,2.6),V(0.8,1.35,-0.2),'rose',40],
  result:[V(0,1.9,6.6),V(0,0.95,0),V(0,1.8,6.0),V(0,0.95,0),'mint',36],
  indep:[V(0,4.6,4.0),V(0,0.1,0),V(0,4.2,3.5),V(0,0.15,0),'dark',38],
  end:[V(-1.3,1.9,-3.0),V(0.95,1.05,-0.5),V(-0.9,1.8,-3.3),V(0.9,1.05,-0.6),'dark',42],
@@ -65,16 +65,16 @@ function update(id,u,t,s){
   ring.visible=u>3.8;glowM.emissiveIntensity=1.2}
  if(id==='alone'){ppl.forEach((P,i)=>P.g.visible=i===SUBJ);spot.intensity=30;subj.pose(0,u>1.0?2.6:0.5,u>1.0?0.2:1.0);
   L.a=['3番！','',wpos(SH).add(V(-0.1,0.05,0.45)),eout((u-1.0)/0.2),0,back((u-1.0)/0.3),true];
-  L.b=['間違い 0.7%','teal',wpos(subj.g).add(V(0,1.75,0)),eout((u-2.6)/0.3),0,back((u-2.6)/0.35)]}
+  L.b=['間違い 0.7%','teal',wpos(SH).add(V(-0.1,-0.3,-0.5)),eout((u-6.2)/0.3),0,back((u-6.2)/0.35)]}
  else ppl.forEach(P=>P.g.visible=true);
  if(id==='trick'){ppl.forEach((P,i)=>{if(i!==SUBJ)L['k'+i]=['サクラ','red',wpos(P.head).add(V(0,0.38,0)),eout((u-1.2-0.12*i)/0.2),0,back((u-1.2-0.12*i)/0.3)]});
   L.me=['本当の参加者','teal',wpos(SH).add(V(0,0.38,0)),eout((u-3.2)/0.2),0,back((u-3.2)/0.3)]}
  if(id==='turn'){ringB.visible=true;badM.emissiveIntensity=1.2;
   [0,1,2,3,4,5].forEach((i,k)=>{const at=0.2+k*0.55;say(i,'1番',at,u,L,'s'+i);ppl[i].pose(0,u>at?2.6:0.5,u>at?0.2:1.0)});
   SH.rotation.y=0.35*Math.sin(u*2.2);spot.intensity=20}
- if(id==='result'){const a=0.02*back((u-0.6)/0.5)+0.001,b=1.5*back((u-2.4)/0.7)+0.001;bA.scale.set(1,a,1);bB.scale.set(1,b,1);
+ if(id==='result'){const a=0.02*back((u-0.6)/0.5)+0.001,b=1.5*back((u-4.0)/0.7)+0.001;bA.scale.set(1,a,1);bB.scale.set(1,b,1);
   L.a=['一人のとき\n0.7%','',V(-0.55,0.5,0.4),eout((u-0.7)/0.3),0,back((u-0.7)/0.35)];
-  L.b=['周りが全員\n間違えると\n36.8%','red',V(0.55,0.9,0.4),eout((u-2.8)/0.3),0,back((u-2.8)/0.35)]}
+  L.b=['周りが全員\n間違えると\n36.8%','red',V(0.55,0.9,0.4),eout((u-4.4)/0.3),0,back((u-4.4)/0.35)]}
  if(id==='indep'){const k=Math.floor(clamp((u-1.2)/1.8)*29);fig.forEach(f=>{f.m.color.set(0x9aa5b1);f.m.emissive.set(0);f.g.position.y=0});
   for(let j=0;j<k;j++){const f=fig[order[j]];f.m.color.set(0xffd23f);f.m.emissive.set(0x553c00);f.g.position.y=u>3.2?Math.sin(clamp((u-3.2)/0.4)*Math.PI)*0.12:0}
   L.a=['123人中 29人','y',V(0,0.9,0),eout((u-3.0)/0.3),0,back((u-3.0)/0.35)]}
