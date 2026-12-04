@@ -94,25 +94,25 @@ function update(id,u,t,s){
   L.a=['仕掛け人','y',wpos(L_.head).add(V(0.5,0,0.5)),eout((u-0.8)/0.3),0,back((u-0.8)/0.35)];
   L.b=['電気は流れていない','teal',wpos(L_.g).add(V(0.4,0.9,0.7)),eout((u-2.6)/0.3),0,back((u-2.6)/0.35)]}
  else L_.eyes[1].scale.y=1.2;
- if(id==='wall'){setLevel(20);const bang=[0.8,1.15,1.5,1.85].some(b=>u>b&&u<b+0.12);wall.position.x=-0.65+(bang?0.03*Math.sin(u*90):0);
+ if(id==='wall'){setLevel(20);const bang=[1.34,1.69,2.04,2.39].some(b=>u>b&&u<b+0.12);wall.position.x=-0.65+(bang?0.03*Math.sin(u*90):0);
   L_.pose(0,bang?1.6:1.2,bang?0.2:0.6);L_.g.rotation.y=Math.PI;
   L.v=['300V','red',gen.localToWorld(V(0.24,0.45,zOf(19))),1,0,1];
   L.d1=['ドン！','red',V(-0.5,1.9,0.6),bang?1:0,0,1.2];
-  L.q=['……','',wpos(L_.head).add(V(0,0.6,0)),eout((u-3.4)/0.3),0,1];T.head.rotation.y=0.4*eout((u-1)/0.5)}
+  L.q=['……','',wpos(L_.head).add(V(0,0.6,0)),eout((u-3.94)/0.3),0,1];T.head.rotation.y=0.4*eout((u-1.54)/0.5)}
  if(id==='prod'){setLevel(22);T.head.rotation.y=-0.9;T.pose(0,0.3,0.9);T.pose(1,0.3,0.9);
   E.pose(1,1.1,0.4);
   L.p1=['続けてください','',wpos(E.head).add(V(-0.5,0.3,0.6)),eout((u-1.1)/0.2)*(u<3.3?1:0),0,back((u-1.1)/0.3),true];
   L.p2=['あなたに選択の\n余地はありません','',wpos(E.head).add(V(-0.5,0.3,0.6)),eout((u-3.3)/0.2),0,back((u-3.3)/0.3),true]}
  if(id==='result'){
   fig.forEach(({g,m},i)=>{m.color.set(0x9aa5b1);m.emissive.set(0x000000);g.position.y=0});
-  const k=Math.floor(clamp((u-4.0)/3.0)*26);for(let j=0;j<k;j++){const f=fig[order[j]];f.m.color.set(0xe63946);f.m.emissive.set(0x550000)}
-  const pop=u>7.0?Math.sin(clamp((u-7.0)/0.4)*Math.PI)*0.15:0;for(let j=0;j<26;j++)fig[order[j]].g.position.y=j<k?pop:0;
-  L.z=['300V前にやめた人 0人','teal',V(0,1.1,0),eout((u-1.4)/0.3)*(u<3.8?1:0),0,back((u-1.4)/0.35)];
-  L.r=['450Vまで 26人','red',V(0,1.1,0),eout((u-6.8)/0.3),0,back((u-6.8)/0.35)]}
+  const k=Math.floor(clamp((u-4.7)/3.0)*26);for(let j=0;j<k;j++){const f=fig[order[j]];f.m.color.set(0xe63946);f.m.emissive.set(0x550000)}
+  const pop=u>7.7?Math.sin(clamp((u-7.7)/0.4)*Math.PI)*0.15:0;for(let j=0;j<26;j++)fig[order[j]].g.position.y=j<k?pop:0;
+  L.z=['300V前にやめた人 0人','teal',V(0,1.1,0),eout((u-1.4)/0.3)*(u<4.4?1:0),0,back((u-1.4)/0.35)];
+  L.r=['450Vまで 26人','red',V(0,1.1,0),eout((u-7.5)/0.3),0,back((u-7.5)/0.35)]}
  if(id==='predict'){
-  const on=u>5.2;const f=hf[43];f.m.color.set(on?0xe63946:0x9aa5b1);f.m.emissive.set(on?0x550000:0);f.g.position.y=on?Math.sin(clamp((u-5.2)/0.4)*Math.PI)*0.15:0;
-  L.a=['14人の予想 平均1.2%','',V(0,1.1,0),eout((u-3.6)/0.3),0,back((u-3.6)/0.35)];
-  L.b=['100人に1人','red',f.g.position.clone().add(V(0,0.75,0)),eout((u-5.4)/0.3),0,back((u-5.4)/0.35)]}
+  const on=u>6.75;const f=hf[43];f.m.color.set(on?0xe63946:0x9aa5b1);f.m.emissive.set(on?0x550000:0);f.g.position.y=on?Math.sin(clamp((u-6.75)/0.4)*Math.PI)*0.15:0;
+  L.a=['14人の予想 平均1.2%','',V(0,1.1,0),eout((u-5.7)/0.3),0,back((u-5.7)/0.35)];
+  L.b=['100人に1人','red',f.g.position.clone().add(V(0,0.75,0)),eout((u-6.95)/0.3),0,back((u-6.95)/0.35)]}
  if(id==='gap'){
   barA.scale.set(1,0.03,1);barB.scale.set(1,1.65*back(u/0.6)+0.001,1);
   L.a=['予想\n1.2%','',V(-0.6,0.5,0.4),1,0,1];
