@@ -1,6 +1,7 @@
 name: daily-post
 
 # 投稿待ちキュー（ラベル queued の【確認】Issue）から、毎日 19:30〜21:00（日本時間）に1本ずつ Instagram に投稿する。
+# YouTube ショート・Threads の Secrets が登録されていれば、同じ動画をそちらにも続けて投稿する。
 # GitHub の定期実行は数分〜数十分遅れることがあるので、時間帯の中で何回か起動し、
 # 「今日の分をまだ出していない」ときだけ投稿する（1日1本）。
 on:
@@ -80,11 +81,17 @@ jobs:
           echo "issue=$issue" >> "$GITHUB_OUTPUT"
           echo "slot=$(python3 -I pipeline/reel_queue.py today)" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to Instagram
+      - name: Publish to Instagram (+ YouTube / Threads)
         if: steps.pick.outputs.issue != ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
         run: bash pipeline/post_issue.sh "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}"
 
       - name: Report failure
