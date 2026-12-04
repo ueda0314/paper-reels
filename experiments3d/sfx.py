@@ -56,6 +56,12 @@ for sid, at in CUE.get("buzz", []):  # harsh buzzer
     if sid in S:
         d = .5; k = np.arange(int(d * SR)) / SR
         add(np.sign(np.sin(2 * np.pi * 120 * k)) * np.exp(-k / .25) * (k < .45), S[sid]["start"] + at, .12)
+# telephone ring: [scene, at, dur] -> 440+480Hz bursts, 20Hz warble
+for sid, at, du in CUE.get("rings", []):
+    if sid not in S: continue
+    k = np.arange(int(du * SR)) / SR
+    r = (np.sin(2*np.pi*440*k)+np.sin(2*np.pi*480*k)) * (0.6+0.4*np.sign(np.sin(2*np.pi*20*k))) * ((k % 1.2) < 0.8) * np.minimum(1, k/0.01)
+    add(r, S[sid]["start"] + at, .07)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
