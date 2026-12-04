@@ -1,0 +1,57 @@
+name: reel3d
+
+# experiments3d/ready/<slug>.mp4 と <slug>.caption.txt が main に入ったら、
+# 動画を Releases に置いて【確認】Issue を作る。投稿は既存の publish ワークフロー（/approve）で行う。
+on:
+  push:
+    branches: [main]
+    paths: ["experiments3d/ready/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open review issues for new 3D reels
+        run: |
+          gh label create review --color FBCA04 --description "投稿前の確認待ち" --force
+          for f in experiments3d/ready/*.mp4; do
+            [ -e "$f" ] || continue
+            slug=$(basename "$f" .mp4)
+            cap="experiments3d/ready/$slug.caption.txt"
+            [ -f "$cap" ] || { echo "skip $slug (no caption)"; continue; }
+            if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -q "^reel-$slug-"; then echo "skip $slug (already released)"; continue; fi
+            tag="reel-$slug-$RUN"
+            mkdir -p out && cp "$f" "out/$slug.mp4" && cp "$cap" "out/$slug.caption.txt"
+            gh release create "$tag" "out/$slug.mp4" "out/$slug.caption.txt" \
+              --title "$slug (#$RUN)" --notes "確認用の動画です。投稿は確認 Issue で /approve したときだけ行われます。" --prerelease
+            {
+              echo "<!-- reel: slug=$slug tag=$tag -->"
+              echo "## 🎬 動画"
+              echo "**[▶ 動画を見る（$slug.mp4）](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.mp4)**"
+              echo
+              echo "## ✅ チェックリスト"
+              echo "- [ ] 数字・対象者が論文と合っている"
+              echo "- [ ] 出典と注意書きが最後に出ている"
+              echo "- [ ] 字幕・読み上げに誤りがない"
+              echo
+              echo "## 📝 キャプション"
+              echo '```'
+              cat "$cap"
+              echo '```'
+              echo
+              echo "---"
+              echo "**このIssueにコメントしてください**"
+              echo '- `/approve` … Instagramにリールとして投稿します'
+              echo '- `/reject` … 投稿せずに閉じます'
+            } > body.md
+            gh issue create --title "【確認】$slug" --label review --body-file body.md
+          done
