@@ -1,7 +1,10 @@
 name: publish
 
-# 確認 Issue に /approve とコメントすると、その動画を Instagram リールとして投稿する。
-# /reject なら投稿せずに閉じる。リポジトリのオーナーのコメントだけに反応する。
+# 【確認】Issue へのコメントで動かす。リポジトリのオーナーのコメントだけに反応する。
+#   /approve … 投稿待ちキューに入れる（毎日 19:30〜21:00 に1本ずつ daily-post ワークフローが投稿）
+#   /queue   … /approve と同じ。投稿済みの Issue にコメントすると、同じ動画をもう一度キューに入れる
+#   /now     … キューを待たずに今すぐ投稿する
+#   /reject  … 投稿せずに閉じる（キューに入っていれば外す）
 on:
   issue_comment:
     types: [created]
@@ -19,9 +22,11 @@ jobs:
     if: >-
       !github.event.issue.pull_request &&
       github.event.comment.author_association == 'OWNER' &&
-      contains(github.event.issue.labels.*.name, 'review') &&
-      !contains(github.event.issue.labels.*.name, 'posted') &&
-      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+      (contains(github.event.issue.labels.*.name, 'review') ||
+       contains(github.event.issue.labels.*.name, 'queued') ||
+       contains(github.event.issue.labels.*.name, 'posted')) &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/queue') ||
+       startsWith(github.event.comment.body, '/now') || startsWith(github.event.comment.body, '/reject'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -29,45 +34,61 @@ jobs:
       ISSUE: ${{ github.event.issue.number }}
       COMMENT: ${{ github.event.comment.body }}
       BODY: ${{ github.event.issue.body }}
+      POSTED: ${{ contains(github.event.issue.labels.*.name, 'posted') }}
+      QUEUED: ${{ contains(github.event.issue.labels.*.name, 'queued') }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Read issue
+      - name: Read command
         id: meta
         run: |
-          meta=$(printf '%s' "$BODY" | grep -oE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' | head -1)
-          slug=$(printf '%s' "$meta" | sed -E 's/.*slug=([^ ]+).*/\1/')
-          tag=$(printf '%s' "$meta" | sed -E 's/.*tag=([^ ]+) .*/\1/')
-          [ -n "$slug" ] && [ -n "$tag" ] || { echo "Issue から動画情報を読めません"; exit 1; }
-          echo "slug=$slug" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          case "$COMMENT" in /approve*) echo "action=approve" ;; *) echo "action=reject" ;; esac >> "$GITHUB_OUTPUT"
+          printf '%s' "$BODY" | grep -qE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' || { echo "Issue から動画情報を読めません"; exit 1; }
+          gh label create queued --color 5319E7 --description "予約投稿の待ち行列" --force >/dev/null
+          case "$COMMENT" in
+            /approve*|/queue*) a=queue ;;
+            /now*) a=now ;;
+            *) a=reject ;;
+          esac
+          # 投稿済みの Issue では /queue（再投稿）と /now だけ受け付ける
+          if [ "$POSTED" = true ] && [ "$QUEUED" != true ]; then
+            case "$COMMENT" in /queue*|/now*) ;; *) a=ignore ;; esac
+          fi
+          echo "action=$a" >> "$GITHUB_OUTPUT"
+
+      - name: Add to queue
+        if: steps.meta.outputs.action == 'queue'
+        run: |
+          if [ "$QUEUED" = true ]; then
+            when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
+            gh issue comment "$ISSUE" --body "ℹ️ もうキューに入っています（投稿予定: ${when:-未定} の 19:30〜21:00）。"
+            exit 0
+          fi
+          gh issue reopen "$ISSUE" 2>/dev/null || true
+          gh issue edit "$ISSUE" --remove-label review --remove-label posted --add-label queued
+          again=""; [ "$POSTED" = true ] && again="（再投稿）"
+          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 19:30〜21:00 に1本ずつ投稿します。 <!-- queued -->"
+          when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
+          pos=$(python3 -I pipeline/reel_queue.py list | awk -v n="$ISSUE" '$1==n{print NR}')
+          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 19:30〜21:00**（今すぐ出すなら /now、やめるなら /reject）"
 
       - name: Reject
         if: steps.meta.outputs.action == 'reject'
         run: |
-          gh issue edit "$ISSUE" --remove-label review --add-label rejected 2>/dev/null || { gh label create rejected --color CCCCCC --force; gh issue edit "$ISSUE" --remove-label review --add-label rejected; }
+          gh label create rejected --color CCCCCC --force
+          gh issue edit "$ISSUE" --remove-label review --remove-label queued --add-label rejected
           gh issue close "$ISSUE" --comment "見送りました（投稿していません）。"
 
-      - name: Publish to Instagram
-        if: steps.meta.outputs.action == 'approve'
+      - name: Publish now
+        if: steps.meta.outputs.action == 'now'
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          SLUG: ${{ steps.meta.outputs.slug }}
-          TAG: ${{ steps.meta.outputs.tag }}
         run: |
           gh issue comment "$ISSUE" --body "⏳ 投稿を始めました（動画の処理に数分かかります）"
-          gh release download "$TAG" --pattern "$SLUG.caption.txt" --dir dl
-          # Instagram には公開URLを渡す（GitHub のリダイレクト先をそのまま渡す）
-          url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$SLUG.mp4")
-          python3 -I pipeline/ig.py publish "$url" "dl/$SLUG.caption.txt" | tee result.txt
-          link=$(sed -n 's/^published: [^ ]* //p' result.txt)
-          gh label create posted --color 0E8A16 --description "投稿済み" --force
-          gh issue edit "$ISSUE" --remove-label review --add-label posted
-          gh issue close "$ISSUE" --comment "✅ 投稿しました: $link"
+          gh issue reopen "$ISSUE" 2>/dev/null || true
+          bash pipeline/post_issue.sh "$ISSUE"
 
       - name: Report failure
         if: failure()
         run: |
-          gh issue comment "$ISSUE" --body "❌ 投稿に失敗しました（Issue は開いたままです。直して再度 /approve できます）。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh issue comment "$ISSUE" --body "❌ 失敗しました（Issue は開いたままです。直して同じコマンドをもう一度コメントできます）。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

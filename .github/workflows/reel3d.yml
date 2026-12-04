@@ -1,7 +1,7 @@
 name: reel3d
 
 # experiments3d/ready/<slug>.mp4 と <slug>.caption.txt が main に入ったら、
-# 動画を Releases に置いて【確認】Issue を作る。投稿は既存の publish ワークフロー（/approve）で行う。
+# 動画を Releases に置いて【確認】Issue を作る。/approve で投稿待ちキューに入り、daily-post ワークフローが毎日 19:30〜21:00 に1本ずつ投稿する。
 on:
   push:
     branches: [main]
@@ -50,7 +50,8 @@ jobs:
               echo
               echo "---"
               echo "**このIssueにコメントしてください**"
-              echo '- `/approve` … Instagramにリールとして投稿します'
+              echo '- `/approve` … 投稿待ちキューに入れます（毎日19:30〜21:00に1本ずつ自動投稿）'
+              echo '- `/now` … キューを待たずに今すぐ投稿します'
               echo '- `/reject` … 投稿せずに閉じます'
             } > body.md
             gh issue create --title "【確認】$slug" --label review --body-file body.md
