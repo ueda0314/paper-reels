@@ -30,8 +30,8 @@ add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0.12)
 def thump(at, g):
     d = .25; k = np.arange(int(d * SR)) / SR
     add(np.sin(2 * np.pi * 55 * k) * np.exp(-k / .06), at, g)
-h = S["hook2"]
-for b in np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85):
+h = S.get("hook2")
+for b in (np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85) if h else []):
     thump(b, .35); thump(b + .22, .22)
 
 # whoosh on every scene change
@@ -44,17 +44,23 @@ for s in T["scenes"][1:]:
 def pop(at, f=880, g=.18):
     d = .12; k = np.arange(int(d * SR)) / SR
     add(np.sin(2 * np.pi * (f + 900 * k) * k) * np.exp(-k / .03), at, g)
-pop(S["hook2"]["start"] + 0.6, 660); pop(S["hook2"]["start"] + 2.3, 990)
-pop(S["mark"]["start"] + 1.5, 990); pop(S["mark"]["start"] + 1.8, 1320)
-pop(S["result"]["start"] + 0.8, 520); pop(S["result"]["start"] + 3.4, 660); pop(S["result"]["start"] + 5.0, 780)
-pop(S["result"]["start"] + 6.0, 1040, .25)
-pop(S["q"]["start"] + 0.2, 700); pop(S["q"]["start"] + 1.1, 900)
-
-# clock ticks during clock & mark scenes (one tick per revolution quarter)
-for sid in ("clock", "mark"):
+CUE = T.get("sfx", {})
+for sid, at, f in CUE.get("pops", []):
+    if sid in S: pop(S[sid]["start"] + at, f)
+for sid in CUE.get("ticks", []):
+    if sid not in S: continue
     s = S[sid]
-    for b in np.arange(s["start"], s["start"] + s["len"], 0.64):
+    for b in np.arange(s["start"], s["start"] + s["len"], CUE.get("tick_every", 0.64)):
         add(rng.standard_normal(int(.02 * SR)) * env(.02, .0005, .004), b, .25)
+for sid, at in CUE.get("buzz", []):  # harsh buzzer
+    if sid in S:
+        d = .5; k = np.arange(int(d * SR)) / SR
+        add(np.sign(np.sin(2 * np.pi * 120 * k)) * np.exp(-k / .25) * (k < .45), S[sid]["start"] + at, .12)
+# outro chime
+if "outro" in S:
+    for j, f in enumerate([784, 988, 1175]):
+        d = 1.2; k = np.arange(int(d * SR)) / SR
+        add(np.sin(2 * np.pi * f * k) * np.exp(-k / .35), S["outro"]["start"] + 1.2 + j * .09, .12)
 
 # ducking handled in ffmpeg; normalize
 x = x / max(1e-9, np.abs(x).max()) * 0.5
