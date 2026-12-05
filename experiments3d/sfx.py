@@ -62,6 +62,11 @@ for sid, at, du in CUE.get("rings", []):
     k = np.arange(int(du * SR)) / SR
     r = (np.sin(2*np.pi*440*k)+np.sin(2*np.pi*480*k)) * (0.6+0.4*np.sign(np.sin(2*np.pi*20*k))) * ((k % 1.2) < 0.8) * np.minimum(1, k/0.01)
     add(r, S[sid]["start"] + at, .07)
+for sid, at, dur in CUE.get("thumps", []):  # chest thumps (gorilla)
+    if sid in S:
+        for b in np.arange(0, dur, 0.17):
+            d = .12; k = np.arange(int(d * SR)) / SR
+            add(np.sin(2 * np.pi * 95 * k) * np.exp(-k / .035), S[sid]["start"] + at + b, .3)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
