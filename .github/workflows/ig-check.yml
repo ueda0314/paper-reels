@@ -1,11 +1,11 @@
 name: ig-check
 
-# Instagram API の接続テスト（投稿はしない）
+# Instagram・YouTube・Threads の接続テスト（投稿はしない）。YouTube と Threads は Secrets が登録されているときだけ確かめる
 # Actions タブ → ig-check → Run workflow で、いつでも確認できる
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["pipeline/ig.py", ".github/workflows/ig-check.yml"]
+    paths: ["pipeline/ig.py", "pipeline/yt.py", "pipeline/threads.py", ".github/workflows/ig-check.yml"]
 
 permissions:
   contents: read
@@ -21,3 +21,21 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: python3 -I pipeline/ig.py check
+      - name: Check YouTube connection
+        if: always()
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: |
+          [ -n "$YT_REFRESH_TOKEN" ] || { echo "YouTube の Secrets は未登録（スキップ）"; exit 0; }
+          python3 -I pipeline/yt.py check
+      - name: Check Threads connection
+        if: always()
+        env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: |
+          [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }
+          python3 -I pipeline/threads.py check
