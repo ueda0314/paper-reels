@@ -56,6 +56,11 @@ for sid, at in CUE.get("buzz", []):  # harsh buzzer
     if sid in S:
         d = .5; k = np.arange(int(d * SR)) / SR
         add(np.sign(np.sin(2 * np.pi * 120 * k)) * np.exp(-k / .25) * (k < .45), S[sid]["start"] + at, .12)
+for sid, at in CUE.get("whooshes", []):  # long whoosh (object passing)
+    if sid in S:
+        d = 1.1; w = rng.standard_normal(int(d * SR))
+        w = np.convolve(w, np.ones(60) / 60, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 3
+        add(w, S[sid]["start"] + at, 0.5)
 for sid, at, dur in CUE.get("thumps", []):  # chest thumps (gorilla)
     if sid in S:
         for b in np.arange(0, dur, 0.17):
