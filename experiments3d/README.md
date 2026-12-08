@@ -27,4 +27,5 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
+| stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
 | samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
