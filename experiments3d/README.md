@@ -5,6 +5,7 @@ Three.js をヘッドレス Chromium で1フレームずつ描画し、VOICEVOX�
 
 ```
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
+                         （読み上げを字幕と変えたいシーンは "yomi" に読みを書く。例: 善きサマリア人 → よきサマリアびと）
 eps/<名前>/scene.js      その実験の3Dシーンとカメラ割り
 engine.js / engine.html  共通部分（キャラクター、テロップ、字幕、出典カード、背景色）
 ```
@@ -26,3 +27,4 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
+| samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
