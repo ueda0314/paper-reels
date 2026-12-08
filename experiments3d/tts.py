@@ -15,7 +15,7 @@ for i,s in enumerate(scenes):
     w=op.open(urllib.request.Request(f"http://localhost:50021/synthesis?speaker={spk}",data=json.dumps(q).encode(),headers={"Content-Type":"application/json"})).read()
     p=f"{out}/vo{i}.wav";open(p,"wb").write(w)
     du=float(subprocess.check_output(["ffprobe","-v","0","-show_entries","format=duration","-of","csv=p=0",p]))
-    ln=du+PAD.get(s["id"],0.25)
+    ln=du+s.get("pad",PAD.get(s["id"],0.25))
     timed.append(dict(s,start=round(t,3),dur=round(du,3),len=round(ln,3)));t+=ln
 json.dump({"total":round(t,3),"voice":sp.get("voice","青山龍星"),"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]

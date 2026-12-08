@@ -1,0 +1,100 @@
+name: daily-post
+
+# 投稿待ちキュー（ラベル queued の【確認】Issue）から、毎日 19:30〜21:00（日本時間）に1本ずつ Instagram に投稿する。
+# YouTube ショート・Threads の Secrets が登録されていれば、同じ動画をそちらにも続けて投稿する。
+# GitHub の定期実行は数分〜数十分遅れることがあるので、時間帯の中で何回か起動し、
+# 「今日の分をまだ出していない」ときだけ投稿する（1日1本）。
+on:
+  schedule:
+    - cron: "33 10 * * *"   # 19:33 JST
+    - cron: "3 11 * * *"    # 20:03 JST（遅れ・失敗時の予備）
+    - cron: "33 11 * * *"   # 20:33 JST（予備）
+  workflow_dispatch:
+    inputs:
+      queue_issue:
+        description: "この【確認】Issue 番号をキューに入れる（投稿済みなら再投稿）。空なら何もしない"
+        required: false
+        default: ""
+      force:
+        description: "時間帯の外でも、今日の分をまだ出していなければ今すぐキューの先頭を投稿する"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
+jobs:
+  enqueue:
+    if: github.event_name == 'workflow_dispatch' && inputs.queue_issue != ''
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ inputs.queue_issue }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add to queue
+        run: |
+          case "$ISSUE" in ''|*[!0-9]*) echo "Issue 番号を数字で入れてください"; exit 1 ;; esac
+          body=$(gh issue view "$ISSUE" --json body --jq .body)
+          printf '%s' "$body" | grep -qE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' || { echo "#$ISSUE は動画の【確認】Issue ではありません"; exit 1; }
+          labels=$(gh issue view "$ISSUE" --json labels --jq '[.labels[].name] | join(",")')
+          case ",$labels," in *,queued,*) echo "もうキューに入っています"; exit 0 ;; *,rejected,*) echo "見送り済みの Issue です"; exit 1 ;; esac
+          again=""; case ",$labels," in *,posted,*) again="（再投稿）" ;; esac
+          gh label create queued --color 5319E7 --description "予約投稿の待ち行列" --force
+          gh issue reopen "$ISSUE" 2>/dev/null || true
+          gh issue edit "$ISSUE" --remove-label review --remove-label posted --add-label queued
+          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 19:30〜21:00 に1本ずつ投稿します。 <!-- queued -->"
+          when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
+          pos=$(python3 -I pipeline/reel_queue.py list | awk -v n="$ISSUE" '$1==n{print NR}')
+          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 19:30〜21:00**（今すぐ出すなら /now、やめるなら /reject）"
+
+  post:
+    needs: [enqueue]
+    if: >-
+      always() && needs.enqueue.result != 'failure' &&
+      (github.event_name == 'schedule' || inputs.force)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force || false }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick next reel
+        id: pick
+        run: |
+          if [ "$FORCE" != true ] && [ "$(python3 -I pipeline/reel_queue.py in-window)" != yes ]; then
+            echo "19:30〜21:00（日本時間）の外なので投稿しません"; exit 0
+          fi
+          if [ "$(python3 -I pipeline/reel_queue.py posted-today)" = yes ]; then
+            echo "今日の分はもう投稿しました"; exit 0
+          fi
+          python3 -I pipeline/reel_queue.py list
+          issue=$(python3 -I pipeline/reel_queue.py next)
+          [ -n "$issue" ] || { echo "キューが空です"; exit 0; }
+          echo "issue=$issue" >> "$GITHUB_OUTPUT"
+          echo "slot=$(python3 -I pipeline/reel_queue.py today)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Instagram (+ YouTube / Threads)
+        if: steps.pick.outputs.issue != ''
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: bash pipeline/post_issue.sh "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}"
+
+      - name: Report failure
+        if: failure() && steps.pick.outputs.issue != ''
+        run: |
+          gh issue comment "${{ steps.pick.outputs.issue }}" --body "❌ 予約投稿に失敗しました（キューには残っています。次の予備の時刻か明日にもう一度試します）。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
