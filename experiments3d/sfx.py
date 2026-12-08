@@ -56,6 +56,22 @@ for sid, at in CUE.get("buzz", []):  # harsh buzzer
     if sid in S:
         d = .5; k = np.arange(int(d * SR)) / SR
         add(np.sign(np.sin(2 * np.pi * 120 * k)) * np.exp(-k / .25) * (k < .45), S[sid]["start"] + at, .12)
+# telephone ring: [scene, at, dur] -> 440+480Hz bursts, 20Hz warble
+for sid, at, du in CUE.get("rings", []):
+    if sid not in S: continue
+    k = np.arange(int(du * SR)) / SR
+    r = (np.sin(2*np.pi*440*k)+np.sin(2*np.pi*480*k)) * (0.6+0.4*np.sign(np.sin(2*np.pi*20*k))) * ((k % 1.2) < 0.8) * np.minimum(1, k/0.01)
+    add(r, S[sid]["start"] + at, .07)
+for sid, at in CUE.get("whooshes", []):  # long whoosh (object passing)
+    if sid in S:
+        d = 1.1; w = rng.standard_normal(int(d * SR))
+        w = np.convolve(w, np.ones(60) / 60, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 3
+        add(w, S[sid]["start"] + at, 0.5)
+for sid, at, dur in CUE.get("thumps", []):  # chest thumps (gorilla)
+    if sid in S:
+        for b in np.arange(0, dur, 0.17):
+            d = .12; k = np.arange(int(d * SR)) / SR
+            add(np.sin(2 * np.pi * 95 * k) * np.exp(-k / .035), S[sid]["start"] + at + b, .3)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):

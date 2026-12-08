@@ -1,6 +1,7 @@
 name: series-post
 
 # 一括確認 Issue の /approve・/reject を受けて、シリーズを毎日1話ずつ Instagram に投稿する。
+# YouTube ショート・Threads の Secrets が登録されていれば、そちらにも同じ話を投稿する。
 # - /approve: すぐに第1話を投稿し、以後は毎日 18:00（日本時間）に次の話を投稿
 # - /reject : 投稿せずに閉じる（投稿中なら、そこで止まる）
 # リポジトリのオーナーのコメントだけに反応する。
@@ -91,11 +92,17 @@ jobs:
           gh issue edit "$issue" --remove-label series-approved --add-label posted
           gh issue close "$issue" --comment "🎉 全話の投稿が終わりました。"
 
-      - name: Publish to Instagram
+      - name: Publish to Instagram (+ YouTube / Threads)
         if: steps.pick.outputs.slug != ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           ISSUE: ${{ steps.pick.outputs.issue }}
           TAG: ${{ steps.pick.outputs.tag }}
           SLUG: ${{ steps.pick.outputs.slug }}
@@ -106,7 +113,11 @@ jobs:
           url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$SLUG.mp4")
           python3 -I pipeline/ig.py publish "$url" "dl/$SLUG.caption.txt" | tee result.txt
           link=$(sed -n 's/^published: [^ ]* //p' result.txt)
-          gh issue comment "$ISSUE" --body "✅ 第${N}話（${N}/${TOTAL}）を投稿しました: $link <!-- posted: $SLUG -->"
+          bash pipeline/post_more.sh "$TAG" "$SLUG" | tee more.txt
+          more=$(sed -n '/^---more---$/,$p' more.txt | sed 1d | sed 's#（`/retry [a-z]*` とコメントすると、この SNS だけやり直します）##')
+          gh issue comment "$ISSUE" --body "✅ 第${N}話（${N}/${TOTAL}）を投稿しました
+          - Instagram: $link
+          $more <!-- posted: $SLUG -->"
           if [ "$N" = "$TOTAL" ]; then
             gh label create posted --color 0E8A16 --description "投稿済み" --force
             gh issue edit "$ISSUE" --remove-label series-approved --add-label posted

@@ -21,4 +21,12 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
+<<<<<<< HEAD
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
+=======
+| hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
+| placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
+| simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
+| gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
+| sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
+>>>>>>> origin/main
