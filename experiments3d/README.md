@@ -10,7 +10,7 @@ engine.js / engine.html  共通部分（キャラクター、テロップ、字�
 ```
 
 ```bash
-cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf .
+cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf . && pip install budoux   # budoux: 字幕を文節で区切る
 docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 ./build.sh libet                       # eps/libet/out/libet.mp4（CPUで15〜25分）
 ./build.sh libet stills 0,5.5,12       # 指定秒の静止画だけ確認
