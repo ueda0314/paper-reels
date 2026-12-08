@@ -80,7 +80,7 @@ jobs:
           again=""; [ "$POSTED" = true ] && again="（再投稿）"
           gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 19:30〜21:00 に1本ずつ投稿します。 <!-- queued -->"
           when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
-          pos=$(python3 -I pipeline/reel_queue.py list | awk -v n="$ISSUE" '$1==n{print NR}')
+          pos=$(python3 -I pipeline/reel_queue.py pos "$ISSUE")
           gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 19:30〜21:00**（今すぐ出すなら /now、やめるなら /reject）"
 
       - name: Reject

@@ -10,6 +10,7 @@
   python3 -I pipeline/reel_queue.py posted-today    # 今日の枠を使っていれば yes、まだなら no
   python3 -I pipeline/reel_queue.py in-window       # いまが 19:30〜21:00（日本時間）なら yes
   python3 -I pipeline/reel_queue.py eta <issue>     # その Issue が投稿される予定日（日本時間）
+  python3 -I pipeline/reel_queue.py pos <issue>     # その Issue がキューの何番目か
   python3 -I pipeline/reel_queue.py today           # 今日の日付（日本時間）
 
 環境変数: GITHUB_REPOSITORY（owner/name）。GH_TOKEN は gh が読む。
@@ -19,6 +20,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 JST = dt.timezone(dt.timedelta(hours=9))
 WINDOW = (dt.time(19, 30), dt.time(21, 0))  # この時間帯に1日1本
@@ -70,8 +72,22 @@ def in_window(t=None):
     return WINDOW[0] <= t < WINDOW[1]
 
 
+def queue_with(n, tries=6, wait=5):
+    """n を含むキューを返す。ラベルを付けた直後は一覧にまだ出てこないことがあるので、少し待って取り直す"""
+    for i in range(tries):
+        q = [num for _, num, _ in queue()]
+        if n in q or i == tries - 1:
+            return q
+        time.sleep(wait)
+
+
+def pos(n):
+    q = queue_with(n)
+    return str(q.index(n) + 1) if n in q else ""
+
+
 def eta(n):
-    q = [num for _, num, _ in queue()]
+    q = queue_with(n)
     if n not in q:
         return ""
     t = now()
@@ -95,6 +111,8 @@ def main(argv):
         print("yes" if in_window() else "no")
     elif cmd == "eta":
         print(eta(int(argv[2])))
+    elif cmd == "pos":
+        print(pos(int(argv[2])))
     elif cmd == "today":
         print(now().date().isoformat())
     else:
