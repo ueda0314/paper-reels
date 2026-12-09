@@ -72,6 +72,11 @@ for sid, at, dur in CUE.get("thumps", []):  # chest thumps (gorilla)
         for b in np.arange(0, dur, 0.17):
             d = .12; k = np.arange(int(d * SR)) / SR
             add(np.sin(2 * np.pi * 95 * k) * np.exp(-k / .035), S[sid]["start"] + at + b, .3)
+for sid, at in CUE.get("coins", []):  # coin shower: bright metallic clinks
+    if sid in S:
+        for j in range(9):
+            d = .18; k = np.arange(int(d * SR)) / SR; f = 2400 + 700 * rng.random()
+            add((np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 2.76 * k)) * np.exp(-k / .04), S[sid]["start"] + at + j * 0.07 + 0.03 * rng.random(), .07)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
