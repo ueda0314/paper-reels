@@ -4,7 +4,7 @@
 Three.js をヘッドレス Chromium で1フレームずつ描画し、VOICEVOX（青山龍星）のナレーションと効果音を合わせて MP4 にする。
 
 ```
-eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
+eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加。場面ごとの yomi に読み方を書くと、字幕は say のまま読み上げだけ yomi を使う）
 eps/<名前>/scene.js      その実験の3Dシーンとカメラ割り
 engine.js / engine.html  共通部分（キャラクター、テロップ、字幕、出典カード、背景色）
 ```
@@ -28,3 +28,4 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
+| fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
