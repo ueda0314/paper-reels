@@ -28,3 +28,4 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
+| coldwater | 冷水とピーク・エンド | Kahneman et al. (1993) Psychol Sci 4(6) 401–405 ／ Redelmeier et al. (2003) Pain 104(1–2) 187–194 |
