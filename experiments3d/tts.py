@@ -13,7 +13,7 @@ PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
 spk=sp.get("speaker",13)
 t=0;timed=[]
 for i,s in enumerate(scenes):
-    q=json.loads(op.open(urllib.request.Request(f"http://localhost:50021/audio_query?speaker={spk}&text="+urllib.parse.quote(s["say"]),method="POST")).read())
+    q=json.loads(op.open(urllib.request.Request(f"http://localhost:50021/audio_query?speaker={spk}&text="+urllib.parse.quote(s.get("yomi",s["say"])),method="POST")).read())
     q["speedScale"]=sp.get("speed",1.12);q["prePhonemeLength"]=0.05;q["postPhonemeLength"]=0.1
     if s["id"]=="hook":q["speedScale"]=1.0;q["intonationScale"]=1.15
     w=op.open(urllib.request.Request(f"http://localhost:50021/synthesis?speaker={spk}",data=json.dumps(q).encode(),headers={"Content-Type":"application/json"})).read()
