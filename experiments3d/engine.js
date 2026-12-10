@@ -87,7 +87,14 @@ function fitPx(s,base,w=940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1
 let curHead=-1;
 function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHTML=(s.head||[]).map((l,j)=>`<span class="ln${j===s.hl?' hl':''}" style="font-size:${fitPx(l,j===s.hl?104:84)}px">${l}</span>`).join('')}
 function chunks(text,maxc=17){const parts=text.split(/(?<=[、。？！])/).filter(Boolean);const out=[];let cur='';for(const p of parts){if(cur&&cur.length+p.length>maxc){out.push(cur);cur=p}else cur+=p}if(cur)out.push(cur);return out}
-const CAPS=[];for(const s of SC){if(s.id==='cite')continue;const cs=chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
+// 文節区切り: budoux の文節(segs)を5文字以上のまとまりにして空白で区切り、1行14文字までで改ページ。句読点の後は必ず区切る
+const GAP='\u2002';
+function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&/^(いう|いった|ような)/.test(p))sg[sg.length-1]+=p;else sg.push(p)}
+ const groups=[];let cur='',q=0;for(const p of sg){cur+=p;for(const ch of p){if(ch==='「')q++;if(ch==='」')q--}if(q<=0&&(cur.length>=5||/[、。？！]$/.test(cur))){groups.push(cur);cur='';q=0}}if(cur){if(groups.length&&cur.length<3)groups[groups.length-1]+=cur;else groups.push(cur)}
+ const out=[];let line=[];let n=0;const flush=()=>{if(line.length)out.push(line);line=[];n=0};
+ for(const g of groups){if(n&&n+g.length>maxc)flush();line.push(g);n+=g.length;if(/[。？！]$/.test(g))flush()}flush();
+ return out.map(l=>l.map(g=>g.replace(/、$/,'').replace(/、/g,GAP)).join(GAP).replace(/[。]$/,''))}
+const CAPS=[];for(const s of SC){if(s.id==='cite')continue;const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
 function lab_(key,txt,cls,world,op,dy=0,scale=1,bub=false){let el=labPool[key];if(!el){el=document.createElement('div');el.className=bub?'bub':'lab '+cls;el.textContent=txt;labsEl.appendChild(el);labPool[key]=el}
  if(op<=0.001){el.style.opacity=0;return}const p=world.clone().project(camera);el.style.left=((p.x+1)/2*W)+'px';el.style.top=((1-p.y)/2*H+dy)+'px';el.style.opacity=op;el.style.transform=`translate(-50%,${bub?'-100%':'-50%'}) scale(${scale})`}

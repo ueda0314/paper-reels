@@ -9,7 +9,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
  p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
  await p.goto('http://localhost:'+srv.address().port+'/engine.html?ep='+ep);await p.waitForFunction('window.READY',null,{timeout:120000});
  const total=await p.evaluate('window.TOTAL');
- let idx=[...Array(Math.ceil(total*fps)).keys()];const W_=+(process.env.WORKERS||1),K_=+(process.env.WK||0);idx=idx.filter(i=>i%W_===K_);
+ let idx=[...Array(Math.ceil(total*fps)).keys()];const W_=+(process.env.WORKERS||1),K_=+(process.env.WK||0);idx=idx.filter(i=>i%W_===K_);const F_=process.env.FROM,T_=process.env.TO;if(F_)idx=idx.filter(i=>i>=+F_&&i<=+T_);
  const times=list?list.split(',').map(Number):idx.map(i=>i/fps);
  const t0=Date.now();
  for(let i=0;i<times.length;i++){await p.evaluate(t=>window.renderAt(t),times[i]);
