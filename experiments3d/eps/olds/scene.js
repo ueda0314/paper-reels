@@ -92,8 +92,8 @@ const pp=new THREE.Group();scene.add(pp);
 const chairM=mat(0x8d99ae);
 rbox(0.6,0.08,0.6,0.04,chairM,V(0.05,0.66,0),pp);rbox(0.08,0.75,0.6,0.04,chairM,V(0.38,1.05,0),pp);
 const P=person({parent:pp,pos:V(0,0,0),shirt:0x264653,pants:0x3d405b,hair:0x2b2118});
-P.pose(0,0.6,1.9);P.pose(1,0.6,1.9);
-const phone=new THREE.Group();P.arms[1].hand.add(phone);phone.position.set(-0.02,-0.12,-0.17);
+const hold=(tap=0)=>{P.pose(0,0.55,1.85+0.08*tap);P.pose(1,0.55,1.85);P.arms[0].a.rotation.y=-0.4;P.arms[1].a.rotation.y=0.4};hold();
+const phone=new THREE.Group();pp.add(phone);
 rbox(0.02,0.3,0.16,0.02,mat(0x111111,{roughness:.3}),V(0,0,0),phone);
 const scrM=new THREE.MeshStandardMaterial({color:0x335577,emissive:0x66aaff,emissiveIntensity:1});
 const scrMesh=mesh(new THREE.PlaneGeometry(0.14,0.27),scrM,V(-0.012,0,0),phone);scrMesh.rotation.y=-Math.PI/2;
@@ -173,7 +173,7 @@ function update(id,u,t,s){
   if(id==='interp'){tag('a','報酬の仕組み','y',brain.localToWorld(V(0.05,-0.1,0)),0.6);if(u>0.6){L.a[4]=-90;L.a[5]*=1.5};tag('b','→ 依存症研究へ','teal',V(0,0.35,0.3),4.0)}
   else{L.a=['気持ちいい（快楽）','',V(-0.3,1.38,0.1),eout((u-2.4)/0.25)*(u>3.8?0.35:1),0,back((u-2.4)/0.35)];
    tag('b','欲しい！','red',V(0.3,1.3,0.2),3.8)}}
- if(id==='end'){const tap=Math.max(0,Math.sin(t*9));P.pose(0,0.6,1.9+0.15*tap);scrM.emissiveIntensity=0.9+0.4*Math.sin(t*3.1);
+ if(id==='end'){const tap=Math.max(0,Math.sin(t*9));hold(tap);scene.updateMatrixWorld(true);{const a=wpos(P.arms[0].hand),b=wpos(P.arms[1].hand);phone.position.copy(a.add(b).multiplyScalar(0.5)).add(V(-0.05,0.07,0));phone.rotation.set(0,Math.PI,-0.9)};scrM.emissiveIntensity=0.9+0.4*Math.sin(t*3.1);
   P.head.rotation.z=0.3;
   tag('a','もう1回…','',wpos(phone).add(V(0,0.3,0)),1.4,true)}
  if(id==='cite'||id==='outro'){pressing(0.1)}
