@@ -122,7 +122,7 @@ function update(id,u,t,s){
  }
  if(id==='title'){L.t=['Libet et al. (1983)','',V(0.0,2.9,0.2),eout((u-0.3)/0.3),0,back((u-0.3)/0.35)]}
  if(id==='wrist'){hand.rotation.z=-0.85*(flex(u-1.2)+flex(u-2.6));L.w=['クイッ','y',wpos(hand).add(V(-0.12,0.28,0)),Math.max(flex(u-1.2),flex(u-2.6))*1,0,1]}
- if(id==='clock'){L.c=['2.56秒で1周','y',V(-0.58,2.05,0.1),eout((u-0.6)/0.3),0,back((u-0.6)/0.35)]}
+ if(id==='clock'){L.c=['2.56秒で1周','y',V(-0.58,2.05,0.1),eout((u-1.95)/0.3),0,back((u-1.95)/0.35)]}
  if(id==='mark'){
   const tm=s.start+1.6;const am=2*Math.PI*(tm/PER);
   if(u>1.6){ghost.position.set(Math.sin(am)*R,Math.cos(am)*R,0.012);ghost.material.opacity=1;ghost.scale.setScalar(1+0.6*Math.max(0,1-(u-1.6)/0.5))}
@@ -142,13 +142,13 @@ function update(id,u,t,s){
    L.a=['① 思う','red',V(xR,0.6,0.3),eout((u-0.6)/0.3),0,back((u-0.6)/0.35)];
    L.b=['② 脳が準備','teal',V(xW,0.6,0.3),eout((u-1.6)/0.3),0,back((u-1.6)/0.35)];
    L.c=['③ 動く','',V(tx(0),0.6,0.3),eout((u-2.6)/0.3),0,back((u-2.6)/0.35)];}
-  else{[pRP,pW,pM].forEach(g=>g.scale.set(1,1,1));const k=eio((u-0.4)/0.9);const hop=Math.sin(Math.PI*clamp((u-0.4)/0.9))*0.6;
+  else{[pRP,pW,pM].forEach(g=>g.scale.set(1,1,1));const k=eio((u-1.4)/0.9);const hop=Math.sin(Math.PI*clamp((u-1.4)/0.9))*0.6;
    pW.position.x=lerp(xR,xW,k);pRP.position.x=lerp(xW,xR,k);pRP.position.y=0.12+hop;pW.position.y=0.12;
-   const bs=back((u-6.2)/0.4);bracket.scale.set(Math.max(.001,bs),Math.max(.001,bs),1);
-   L.a=['準備電位\n−0.55秒','teal',V(xR,0.6,0.3),eout((u-1.8)/0.3),0,back((u-1.8)/0.35)];
-   L.b=['動こうと\n思う −0.2秒','red',V(xW,0.6,0.3),eout((u-4.0)/0.3),0,back((u-4.0)/0.35)];
-   L.c=['動く\n0秒','',V(tx(0),0.6,0.3),eout((u-1.8)/0.3),0,back((u-1.8)/0.35)];
-   L.d=['順番が逆！','y',bracket.position.clone().add(V(0,0.35,0)),eout((u-6.3)/0.3),0,1.3*back((u-6.3)/0.35)]}
+   const bs=back((u-7.95)/0.4);bracket.scale.set(Math.max(.001,bs),Math.max(.001,bs),1);
+   L.a=['準備電位\n−0.55秒','teal',V(xR,0.6,0.3),eout((u-3.3)/0.3),0,back((u-3.3)/0.35)];
+   L.b=['動こうと\n思う −0.2秒','red',V(xW,0.6,0.3),eout((u-6.75)/0.3),0,back((u-6.75)/0.35)];
+   L.c=['動く\n0秒','',V(tx(0),0.6,0.3),eout((u-3.1)/0.3),0,back((u-3.1)/0.35)];
+   L.d=['順番が逆！','y',bracket.position.clone().add(V(0,0.35,0)),eout((u-8.05)/0.3),0,1.3*back((u-8.05)/0.35)]}
  }
  if(id==='end'||id==='cite'||id==='outro'){panel.visible=true;line.geometry.setDrawRange(0,Infinity);vRP.material.opacity=1;vW.material.opacity=1;vM.material.opacity=1}
  return L;

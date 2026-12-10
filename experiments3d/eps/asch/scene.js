@@ -65,7 +65,7 @@ function update(id,u,t,s){
   ring.visible=u>3.8;glowM.emissiveIntensity=1.2}
  if(id==='alone'){ppl.forEach((P,i)=>P.g.visible=i===SUBJ);spot.intensity=30;subj.pose(0,u>1.0?2.6:0.5,u>1.0?0.2:1.0);
   L.a=['3番！','',wpos(SH).add(V(-0.1,0.05,0.45)),eout((u-1.0)/0.2),0,back((u-1.0)/0.3),true];
-  L.b=['間違い 0.7%','teal',wpos(SH).add(V(-0.1,-0.3,-0.5)),eout((u-6.2)/0.3),0,back((u-6.2)/0.35)]}
+  L.b=['間違い 0.7%','teal',wpos(SH).add(V(-0.1,-0.3,-0.5)),eout((u-7.4)/0.3),0,back((u-7.4)/0.35)]}
  else ppl.forEach(P=>P.g.visible=true);
  if(id==='trick'){ppl.forEach((P,i)=>{if(i!==SUBJ)L['k'+i]=['サクラ','red',wpos(P.head).add(V(0,0.38,0)),eout((u-1.2-0.12*i)/0.2),0,back((u-1.2-0.12*i)/0.3)]});
   L.me=['本当の参加者','teal',wpos(SH).add(V(0,0.38,0)),eout((u-3.2)/0.2),0,back((u-3.2)/0.3)]}

@@ -112,7 +112,7 @@ window.renderAt=function(t){
   [...headEl.children].forEach((el,j)=>{const q=back((u-0.15-0.12*j)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=clamp((u-0.15-0.12*j)/0.12)});
   const f=back((u-1.2)/0.4);followEl.style.opacity=clamp((u-1.2)/0.15);followEl.style.transform=`translateX(-50%) scale(${Math.max(0,f)*(1+0.04*Math.sin(t*6))})`}
  else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter='none';setHead(i);
-  [...headEl.children].forEach((el,j)=>{const q=i===0?1:back((u-0.05-0.12*j)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=i===0?1:clamp((u-0.05-0.12*j)/0.12)})}
+  [...headEl.children].forEach((el,j)=>{const a=(s.head_at||[])[j]??0.05+0.12*j;const q=(i===0&&a<0.2)?1:back((u-a)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=(i===0&&a<0.2)?1:clamp((u-a)/0.12)})}
  const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';
  for(const key in labPool){if(!(key.startsWith(id+'_')&&key.slice(id.length+1) in L))labPool[key].style.opacity=0}
  for(const kk in L){const [txt,cls,w,op,dy,sc,bub]=L[kk];lab_(id+'_'+kk,txt,cls,w,op,dy,Math.max(0,sc),bub)}

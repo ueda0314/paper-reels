@@ -107,7 +107,7 @@ function update(id,u,t,s){
   fig.forEach(({g,m},i)=>{m.color.set(0x9aa5b1);m.emissive.set(0x000000);g.position.y=0});
   const k=Math.floor(clamp((u-4.7)/3.0)*26);for(let j=0;j<k;j++){const f=fig[order[j]];f.m.color.set(0xe63946);f.m.emissive.set(0x550000)}
   const pop=u>7.7?Math.sin(clamp((u-7.7)/0.4)*Math.PI)*0.15:0;for(let j=0;j<26;j++)fig[order[j]].g.position.y=j<k?pop:0;
-  L.z=['300V前にやめた人 0人','teal',V(0,1.1,0),eout((u-1.4)/0.3)*(u<4.4?1:0),0,back((u-1.4)/0.35)];
+  L.z=['300V前にやめた人 0人','teal',V(0,1.1,0),eout((u-3.4)/0.3)*(u<4.4?1:0),0,back((u-3.4)/0.35)];
   L.r=['450Vまで 26人','red',V(0,1.1,0),eout((u-7.5)/0.3),0,back((u-7.5)/0.35)]}
  if(id==='predict'){
   const on=u>6.75;const f=hf[43];f.m.color.set(on?0xe63946:0x9aa5b1);f.m.emissive.set(on?0x550000:0);f.g.position.y=on?Math.sin(clamp((u-6.75)/0.4)*Math.PI)*0.15:0;
