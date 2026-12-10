@@ -80,7 +80,8 @@ def gradient(w, h):
     return g.resize((w, h))
 
 
-def headline(img, lines, top, max_w=980, max_size=140):
+def headline(img, lines, top, max_w=980, max_size=None):
+    max_size = max_size or (140 if len(lines) <= 3 else 126)
     size = max_size
     while size > 60:
         f = font(size)
