@@ -1,0 +1,60 @@
+name: threads-token
+
+# Threads の長期トークン（60日で切れる）を毎週延長して、Secrets の THREADS_ACCESS_TOKEN を新しいものに書き換える。
+# Secrets の書き換えには、リポジトリの Secrets を書ける個人用トークン GH_SECRETS_TOKEN が要る（README の「Threads にも投稿する」）。
+# GH_SECRETS_TOKEN が無いときは、つながるかだけ確かめる。失敗したら Issue で知らせる。
+on:
+  schedule:
+    - cron: "17 1 * * 1" # 毎週月曜 10:17（日本時間）。多少遅れても問題ない
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: threads-token
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refresh token
+        id: refresh
+        run: |
+          [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }
+          if [ -z "$GH_SECRETS_TOKEN" ]; then
+            echo "GH_SECRETS_TOKEN が無いので延長はせず、接続だけ確かめます"
+            python3 -I pipeline/threads.py check
+            exit 0
+          fi
+          umask 077
+          tok="$RUNNER_TEMP/threads_token"
+          python3 -I pipeline/threads.py refresh "$tok"
+          GH_TOKEN="$GH_SECRETS_TOKEN" gh secret set THREADS_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < "$tok"
+          rm -f "$tok"
+          echo "Secrets の THREADS_ACCESS_TOKEN を新しいトークンに書き換えました"
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create threads-token --color D93F0B --description "Threads のトークンの問題" --force >/dev/null
+          open=$(gh issue list --label threads-token --state open --json number --jq '.[0].number // empty')
+          msg="⚠️ Threads のトークンの延長（または接続確認）に失敗しました。このままだと Threads への自動投稿が止まります。
+          ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          README の「Threads にも投稿する」の手順でトークンを作り直し、Secrets の THREADS_ACCESS_TOKEN を置き換えてください。直ったらこの Issue は閉じてください。"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$msg"
+          else
+            gh issue create --title "Threads のトークンを作り直してください" --label threads-token --body "$msg"
+          fi

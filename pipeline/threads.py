@@ -1,9 +1,12 @@
 """Threads API の小さなクライアント（標準ライブラリだけ）。動画を Threads に投稿する。
 
-環境変数（GitHub Secrets から渡す。ログには絶対に出さない）: THREADS_USER_ID, THREADS_ACCESS_TOKEN
+環境変数（GitHub Secrets から渡す。ログには絶対に出さない）: THREADS_ACCESS_TOKEN（必須）, THREADS_USER_ID（任意。空なら「me」= トークンの持ち主）
 
   python3 -I pipeline/threads.py check                                  # 接続テスト（投稿しない）
   python3 -I pipeline/threads.py publish <動画URL> <キャプションファイル>   # 動画投稿
+  python3 -I pipeline/threads.py refresh <出力ファイル>                  # 長期トークンを延長し、新しいトークンをファイルに書く（画面には出さない）
+
+長期トークンは60日で切れる。refresh すると、その日からまた60日使える（発行から24時間以上たっていること）。
 
 Threads の本文は500文字まで。キャプションが長いときは
 「1行目 + 出典のURL + 音声クレジット」に縮める（全文はインスタ・YouTube側にある）。
@@ -18,15 +21,17 @@ import urllib.parse
 import urllib.request
 
 TOKEN = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
-USER = os.environ.get("THREADS_USER_ID", "").strip()
-BASE = "https://graph.threads.net/v1.0"
+USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
+ROOT = "https://graph.threads.net"
+BASE = ROOT + "/v1.0"
 LIMIT = 500
 
 
 def call(method, path, **params):
     params["access_token"] = TOKEN
     q = urllib.parse.urlencode(params)
-    url, data = f"{BASE}/{path}", None
+    # 「/」で始まるパスはバージョンなし（トークン延長など）
+    url, data = (ROOT + path if path.startswith("/") else f"{BASE}/{path}"), None
     if method == "GET":
         url += "?" + q
     else:
@@ -38,13 +43,13 @@ def call(method, path, **params):
         body = e.read().decode(errors="replace")
         if TOKEN:
             body = body.replace(TOKEN, "***")
-        shown = path.replace(USER, "<THREADS_USER_ID>") if USER else path
-        raise SystemExit(f"Threads API error {e.code} on {method} /{shown}: {body}")
+        shown = path.replace(USER, "<THREADS_USER_ID>") if USER != "me" else path
+        raise SystemExit(f"Threads API error {e.code} on {method} /{shown.lstrip('/')}: {body}")
 
 
 def need():
-    if not TOKEN or not USER:
-        raise SystemExit("THREADS_USER_ID か THREADS_ACCESS_TOKEN が Secrets に登録されていません")
+    if not TOKEN:
+        raise SystemExit("THREADS_ACCESS_TOKEN が Secrets に登録されていません")
 
 
 def check():
@@ -52,6 +57,20 @@ def check():
     me = call("GET", "me", fields="id,username")
     print("アカウント:", me.get("username"))
     print("OK: 接続できました（投稿はしていません）")
+
+
+def refresh(out_file):
+    need()
+    r = call("GET", "/refresh_access_token", grant_type="th_refresh_token")
+    new = r.get("access_token", "")
+    if not new:
+        raise SystemExit("新しいトークンを受け取れませんでした")
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::add-mask::{new}")
+    with open(out_file, "w") as f:
+        f.write(new)
+    days = int(r.get("expires_in", 0)) // 86400
+    print(f"OK: トークンを延長しました（あと約{days}日有効）")
 
 
 def shorten(caption):
@@ -95,6 +114,8 @@ def publish(video_url, caption_file):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["check"]:
         check()
+    elif sys.argv[1:2] == ["refresh"] and len(sys.argv) == 3:
+        refresh(sys.argv[2])
     elif sys.argv[1:2] == ["publish"] and len(sys.argv) == 4:
         publish(sys.argv[2], sys.argv[3])
     else:

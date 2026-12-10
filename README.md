@@ -73,9 +73,29 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 
 ## Threads にも投稿する（任意）
 
-Instagram と同じ Meta のアプリで、Threads 用のトークンを別に作る。Secrets に `THREADS_USER_ID` と `THREADS_ACCESS_TOKEN`（権限 `threads_basic`, `threads_content_publish`）を登録すると有効になる。
+Secrets に `THREADS_ACCESS_TOKEN` を登録すると、インスタに出した動画を Threads にも同じ時間に自動で投稿する（`THREADS_USER_ID` は任意。空ならトークンの持ち主のアカウントに投稿する）。
 Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
-長期トークンは60日で切れるので、切れる前に作り直す。
+
+### トークンの作り方（1回だけ）
+
+1. [Meta for Developers](https://developers.facebook.com/apps/) で、インスタ用とは別に新しいアプリを作る。「ユースケース」で **Threads API にアクセス** を選ぶ
+2. アプリの **ユースケース → Threads API にアクセス → カスタマイズ（設定）** で、権限 `threads_basic` と `threads_content_publish` を追加する
+3. **アプリの役割 → 役割 → メンバーを追加 → Threads テスター** で、投稿したい Threads アカウントを招待する
+4. Threads（アプリかウェブ）で **設定 → アカウント → ウェブサイトのアクセス許可 → 招待** を開き、招待を承認する
+5. 2 の設定画面にある **ユーザートークン生成ツール（User Token Generator）** で、そのアカウントの「アクセストークンを生成」を押し、表示されたトークン（`TH` で始まる長い文字列）をコピーする（60日有効の長期トークン）。画面が見つからないときは、[Graph API エクスプローラ](https://developers.facebook.com/tools/explorer/) でホストを `threads.net` にして同じ2つの権限でトークンを作る
+6. GitHub のこのリポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `THREADS_ACCESS_TOKEN`、値にトークンを貼って保存する
+7. **Actions → ig-check → Run workflow** で、Threads のアカウント名が表示されれば完了（投稿はしない）
+
+### トークンを自動で延長する（おすすめ）
+
+トークンは60日で切れる。**threads-token** ワークフローが毎週月曜に延長して Secrets を書き換えるので、次の個人用トークンを1つ登録しておけば作り直しは要らない。
+
+1. GitHub の **Settings（自分のアカウント）→ Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+2. Repository access は **Only select repositories** で `paper-reels` だけを選び、Permissions の **Secrets** を **Read and write** にする（他は触らない）。有効期限は最長（1年など）にする
+3. できたトークンを、このリポジトリの Secrets に名前 `GH_SECRETS_TOKEN` で登録する
+4. **Actions → threads-token → Run workflow** を1回動かして、緑になれば完了（トークンを作ってから24時間以上たってから動かす）
+
+延長に失敗したり、トークンが切れたりしたときは「Threads のトークンを作り直してください」という Issue が立つ。そのときは上の 5〜6 をやり直す。
 
 ## ローカルで動かす場合
 
