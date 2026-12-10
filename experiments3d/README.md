@@ -15,6 +15,7 @@ cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf . && pip
 docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 ./build.sh libet                       # eps/libet/out/libet.mp4（CPUで15〜25分）
 ./build.sh libet stills 0,5.5,12       # 指定秒の静止画だけ確認
+# 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
 
 | 名前 | 実験 | 出典 |
@@ -35,3 +36,4 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
 | choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
+| jam | ジャムの実験（＋2010年メタ分析の反論） | Iyengar & Lepper (2000) JPSP 79(6) 995–1006 ／ Scheibehenne et al. (2010) J Consum Res 37(3) 409–425 |
