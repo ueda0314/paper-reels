@@ -5,12 +5,13 @@ Three.js をヘッドレス Chromium で1フレームずつ描画し、VOICEVOX�
 
 ```
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
+                         （読み上げを字幕と変えたいシーンは "yomi" に読みを書く。例: 善きサマリア人 → よきサマリアびと）
 eps/<名前>/scene.js      その実験の3Dシーンとカメラ割り
 engine.js / engine.html  共通部分（キャラクター、テロップ、字幕、出典カード、背景色）
 ```
 
 ```bash
-cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf .
+cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf . && pip install budoux   # budoux: 字幕を文節で区切る
 docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 ./build.sh libet                       # eps/libet/out/libet.mp4（CPUで15〜25分）
 ./build.sh libet stills 0,5.5,12       # 指定秒の静止画だけ確認
@@ -22,4 +23,15 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
+| hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
+| placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
+| simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
+| gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
+| sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
+| soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
+| stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
+| samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
+| fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
+| election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
+| choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
 | jam | ジャムの実験（＋2010年メタ分析の反論） | Iyengar & Lepper (2000) JPSP 79(6) 995–1006 ／ Scheibehenne et al. (2010) J Consum Res 37(3) 409–425 |
