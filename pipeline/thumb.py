@@ -23,8 +23,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 W, H = 1080, 1920
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "template", "assets", "fonts", "NotoSansJP.ttf")
-YELLOW_TOP, YELLOW_BOTTOM = (255, 236, 80), (255, 176, 0)
-RED = (214, 26, 26)
+YELLOW_TOP, YELLOW_BOTTOM = (255, 247, 150), (255, 210, 0)
+RED = (225, 30, 30)
 INK = (10, 8, 10)
 
 
@@ -72,42 +72,51 @@ def background():
     return Image.composite(bg, Image.new("RGB", (W, H), (0, 0, 0)), vig)
 
 
-def gradient(w, h):
+def gradient(w, h, y0=0, y1=None):
+    y1 = y1 or h
     g = Image.new("RGB", (1, h))
     for y in range(h):
-        k = y / max(1, h - 1)
+        k = min(1, max(0, (y - y0) / max(1, y1 - y0)))
         g.putpixel((0, y), tuple(int(a + (b - a) * k) for a, b in zip(YELLOW_TOP, YELLOW_BOTTOM)))
     return g.resize((w, h))
 
 
-def headline(img, lines, top, max_w=980, max_size=None):
-    max_size = max_size or (140 if len(lines) <= 3 else 126)
+def headline(img, lines, top, max_w=980, max_size=None, weight="ExtraBold"):
+    """読みやすさ優先: 明るい黄色、細めの赤フチ + 太い黒フチ、字間を少し空けて字どうしのフチが潰れないようにする"""
+    max_size = max_size or (140 if len(lines) <= 3 else 128)
     size = max_size
     while size > 60:
-        f = font(size)
-        if all(f.getlength(l) <= max_w for l in lines):
+        f = font(size, weight)
+        track = int(size * 0.04)
+        widths = [sum(f.getlength(c) for c in l) + track * (len(l) - 1) for l in lines]
+        if max(widths) <= max_w:
             break
         size -= 4
-    gap = int(size * 1.16)
+    red_w, ink_w = max(4, int(size * 0.05)), int(size * 0.13)
+    gap = int(size * 1.2)
     y = top
-    for line in lines:
-        x = (W - f.getlength(line)) / 2
-        box = (int(x) - 40, y - 40, int(x + f.getlength(line)) + 40, y + size + 60)
-        layer = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]), (0, 0, 0, 0))
-        d = ImageDraw.Draw(layer)
-        o = (40, 40 - int(size * 0.08))
-        # 影 → 黒フチ → 赤フチ → 黄色グラデの文字
-        sh = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((o[0] + 8, o[1] + 12), line, font=f, fill=(0, 0, 0, 230),
-                                stroke_width=int(size * 0.15), stroke_fill=(0, 0, 0, 230))
-        layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
-        d.text(o, line, font=f, fill=INK, stroke_width=int(size * 0.15), stroke_fill=INK)
-        d.text(o, line, font=f, fill=RED, stroke_width=int(size * 0.09), stroke_fill=RED)
+    for line, lw in zip(lines, widths):
+        pad = ink_w + 30
+        layer = Image.new("RGBA", (int(lw) + pad * 2, size + pad * 2), (0, 0, 0, 0))
         mask = Image.new("L", layer.size, 0)
-        ImageDraw.Draw(mask).text(o, line, font=f, fill=255)
-        fill = gradient(*layer.size).convert("RGBA")
-        layer = Image.composite(fill, layer, mask)
-        img.alpha_composite(layer, (box[0], box[1]))
+        ink = Image.new("L", layer.size, 0)
+        red = Image.new("L", layer.size, 0)
+        x = pad
+        oy = pad - int(size * 0.1)
+        for c in line:
+            ImageDraw.Draw(ink).text((x, oy), c, font=f, fill=255, stroke_width=ink_w, stroke_fill=255)
+            ImageDraw.Draw(red).text((x, oy), c, font=f, fill=255, stroke_width=red_w, stroke_fill=255)
+            ImageDraw.Draw(mask).text((x, oy), c, font=f, fill=255)
+            x += f.getlength(c) + track
+        # 影 → 黒フチ → 赤フチ → 黄色の文字
+        shadow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        shadow.putalpha(ink.point(lambda v: int(v * 0.85)))
+        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(8)), (0, 0))
+        layer = Image.composite(Image.new("RGBA", layer.size, INK + (255,)), layer, ink)
+        layer = Image.composite(Image.new("RGBA", layer.size, RED + (255,)), layer, red)
+        top_y, bot_y = oy + int(size * 0.2), oy + int(size * 1.15)
+        layer = Image.composite(gradient(layer.width, layer.height, top_y, bot_y).convert("RGBA"), layer, mask)
+        img.alpha_composite(layer, (int((W - layer.width) / 2), y - pad + 6))
         y += gap
     return y
 
