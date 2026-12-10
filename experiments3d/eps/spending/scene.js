@@ -79,6 +79,17 @@ const zline=rbox(2.8,0.04,0.34,0.02,mat(0x2b2d42),V(0,ZY,0),barGrp);
 const rUp=new THREE.Group(),rDn=new THREE.Group();rUp.position.set(0.55,ZY,0);rDn.position.set(-0.55,ZY,0);barGrp.add(rUp,rDn);
 const rUpM=mat(0xe63946),rDnM=mat(0x2a9d8f);
 rbox(0.7,1,0.3,0.05,rUpM,V(0,0.5,0),rUp);rbox(0.7,1,0.3,0.05,rDnM,V(0,-0.5,0),rDn);
+// ---- globe with 136 country pins
+const globe=new THREE.Group();globe.position.set(0,1.45,0);globe.scale.setScalar(0.88);world.add(globe);
+mesh(new THREE.SphereGeometry(1.0,64,48),mat(0x8ecae6,{roughness:.5}),V(0,0,0),globe);
+const landM=mat(0x90be6d,{roughness:.8});
+for(const [la,lo,r] of [[45,-100,0.42],[-15,-60,0.36],[10,20,0.4],[50,20,0.3],[45,90,0.5],[-25,135,0.3],[20,78,0.25]]){
+ const a=la*PI/180,b=lo*PI/180,pp=V(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b));
+ const m=mesh(new THREE.SphereGeometry(r,32,16),landM,pp.clone().multiplyScalar(0.93),globe);m.scale.set(1,1,0.35);m.lookAt(pp.clone().multiplyScalar(5).add(globe.position))}
+const pinR=new THREE.MeshStandardMaterial({color:0xe63946,emissive:0xe63946,emissiveIntensity:0.3}),pinG=mat(0x9aa5b1);
+const pins=[];const ga=PI*(3-Math.sqrt(5));
+for(let i=0;i<136;i++){const y=1-2*(i+0.5)/136,r=Math.sqrt(1-y*y),th=ga*i;const pp=V(r*Math.cos(th),y,r*Math.sin(th));
+ const k=(i*37)%136;const p=mesh(new THREE.SphereGeometry(0.045,12,8),pinG,pp.multiplyScalar(1.02),globe);p.castShadow=false;pins[k]=p}
 const SHOTS={
  hook:[V(0,1.5,4.2),V(0,1.5,0),V(0,1.5,3.6),V(0,1.5,0),'dark',36],
  hook2:[V(0,1.4,10),V(0,1.25,0),V(0.2,1.4,9.4),V(0.1,1.25,0),'dark',40],
@@ -90,7 +101,8 @@ const SHOTS={
  result:[V(0,1.7,9.6),V(0,1.35,0),V(0,1.7,9.0),V(0,1.4,0),'mint',38],
  amount:[V(0,1.6,7.4),V(0,1.55,0),V(0,1.6,7.0),V(0,1.55,0),'lav',38],
  meaning:[V(1.3,1.5,8.5),V(2.0,1.25,0),V(1.4,1.45,8.0),V(2.0,1.25,0),'rose',40],
- counter:[V(0,1.7,9.4),V(0,1.35,0),V(0,1.7,9.0),V(0,1.35,0),'gray',38],
+ world:[V(0,1.5,8.2),V(0,1.45,0),V(0,1.5,7.6),V(0,1.45,0),'sky',38],
+ kids:[V(0,1.7,9.6),V(0,1.35,0),V(0,1.7,9.0),V(0,1.4,0),'cream',38],
  end:[V(-1.4,1.5,7.4),V(-1.4,1.3,0),V(-1.3,1.5,6.8),V(-1.4,1.3,0),'dark',38],
 };
 const lab=(txt,cls,w,at,u)=>[txt,cls,w,eout((u-at)/0.3),0,back((u-at)/0.35)];
@@ -100,7 +112,7 @@ const pop=(u,at,d=0.35)=>Math.max(0.001,back((u-at)/d));
 function reset(){
  for(const P of [A,B,F,E]){P.pose(0,0.12,0.15);P.pose(1,0.12,0.15);P.head.rotation.set(0,0,0);P.g.visible=false;P.g.position.y=0}
  A.g.position.set(-1.4,0,0);A.g.rotation.y=PI/2;B.g.position.set(1.4,0,0);B.g.rotation.y=PI/2;F.g.position.set(2.6,0,0.2);F.g.rotation.y=PI;E.g.position.set(0.8,0,0);E.g.rotation.y=0;
- campus.visible=false;sunS.visible=false;moon.visible=false;
+ campus.visible=false;sunS.visible=false;moon.visible=false;globe.visible=false;
  for(const o of [envA,envB,cup,bag,giftB,donate,phA,phB,env1,env2,env3,envEnd,hB,...hearts,barGrp])o.visible=false;
  envA.scale.setScalar(0.7);envB.scale.setScalar(0.7);giftB.scale.setScalar(0.9);
  pBars.forEach(b=>{b.visible=false;b.scale.set(1,0.001,1)});zline.visible=false;rUp.visible=rDn.visible=false;
@@ -150,18 +162,18 @@ function update(id,u,t,s){
    L['n'+i]=lab(['自分のため','他人のため','20ドル','5ドル'][i],'',V(PX[i],-0.12,0.4),at,u)});
   L.h1=lab('使いみち','teal',V(-1.2,2.4,0),0.6,u);L.h2=lab('金額','y',V(1.2,2.4,0),5.0,u);
   L.s=lab('109人の予想','',V(0,2.6,0),0.3,u)}
- if(id==='result'||id==='counter'){barGrp.visible=true;zline.visible=true;
-  A.g.position.set(-2.0,0,-0.3);B.g.position.set(2.0,0,-0.3);A.g.rotation.y=PI*0.4;B.g.rotation.y=PI*0.6;
-  const kd=id==='result'?back((u-1.0)/0.6):1,ku=id==='result'?back((u-1.6)/0.6):1;
-  rDn.visible=rUp.visible=true;rDn.scale.set(1,Math.max(0.001,0.19*RU*kd),1);rUp.scale.set(1,Math.max(0.001,0.18*RU*ku),1);
+ if(id==='result'||id==='kids'){barGrp.visible=true;zline.visible=true;
+  const R=id==='result',vd=R?0.19:0.24,vu=R?0.18:0.26,at=R?3.6:4.6;
+  const kd=back((u-(R?1.0:1.2))/0.6),ku=back((u-(R?1.6:1.8))/0.6);
+  rDn.visible=rUp.visible=true;rDn.scale.set(1,Math.max(0.001,vd*RU*kd),1);rUp.scale.set(1,Math.max(0.001,vu*RU*ku),1);
   L.z=lab('平均','',V(-1.35,ZY+0.15,0.2),0.3,u);
-  L.d=lab('自分のため','teal',V(-0.55,ZY+0.25,0.3),1.0,u);L.u=lab('他人のため','red',V(0.55,ZY-0.25,0.3),1.6,u);
-  if(id==='result'){
-   if(u>3.6){hB.visible=true;hB.position.set(0.55,ZY+0.18*RU+0.35+0.05*Math.sin(t*3),0.1);hB.scale.setScalar(0.26*pop(u,3.6));hB.rotation.y=0.5*Math.sin(t*2)}
-   L.w=lab('夜の幸福度が\n高かった','y',V(0.6,ZY-0.75,0.3),3.6,u)}
-  else{L.n=lab('46人の実験','',V(-1.0,2.05,0),0.2,u);
-   const g=clamp((u-3.6)/0.6);rUpM.color.set(0xe63946).lerp(new THREE.Color(0xb0b0b0),g);rDnM.color.set(0x2a9d8f).lerp(new THREE.Color(0xb0b0b0),g);
-   L.r=lab('追試（133人）\nはっきりした差なし','red',V(0.6,ZY-0.8,0.3),3.6,u);L.q=lab('？','y',V(1.05,ZY+0.5,0.2),3.9,u)}}
+  L.d=lab(R?'自分のため':'自分に買った','teal',V(-0.55,ZY+0.25,0.3),R?1.0:1.2,u);L.u=lab(R?'他人のため':'子どもに買った','red',V(0.55,ZY-0.25,0.3),R?1.6:1.8,u);
+  if(u>at){hB.visible=true;hB.position.set(0.55,ZY+vu*RU+0.35+0.05*Math.sin(t*3),0.1);hB.scale.setScalar(0.26*pop(u,at));hB.rotation.y=0.5*Math.sin(t*2)}
+  L.w=lab(R?'夜の幸福度が\n高かった':'気分が\n良くなった','y',V(0.6,ZY-0.75,0.3),at,u);
+  if(!R)L.n=lab('カナダ・南アフリカ 200人','',V(-0.8,2.35,0),0.3,u)}
+ if(id==='world'){globe.visible=true;globe.rotation.y=-0.4+0.12*t;
+  pins.forEach((p,i)=>{const st=0.6+2.4*(i/pins.length);p.scale.setScalar(pop(u,st,0.25));p.material=(i<120&&u>5.5+1.0*(i/120))?pinR:pinG});
+  L.a=lab('136か国','',V(-0.95,0.7,0.8),3.2,u);L.b=lab('120か国で\n同じ傾向','red',V(0.95,0.7,0.8),5.5,u)}
  if(id==='amount'){env2.visible=env3.visible=true;
   env2.position.set(-0.7,1.55+0.04*Math.sin(t*2),0);env3.position.set(0.7,1.55+0.04*Math.sin(t*2+1),0);
   env2.scale.setScalar(1.6*pop(u,0.5));env3.scale.setScalar(2.2*pop(u,1.3));env2.rotation.y=0.25;env3.rotation.y=-0.25;
