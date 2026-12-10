@@ -91,6 +91,7 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          AI_LABEL: ${{ vars.AI_LABEL }}
         run: bash pipeline/post_issue.sh "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}"
 
       - name: Report failure
