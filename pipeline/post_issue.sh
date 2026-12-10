@@ -16,7 +16,14 @@ tag=$(printf '%s' "$meta" | sed -E 's/.*tag=([^ ]+) .*/\1/')
 rm -rf dl && gh release download "$tag" --pattern "$slug.caption.txt" --dir dl
 # Instagram には公開URLを渡す（GitHub のリダイレクト先をそのまま渡す）
 url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.mp4")
-python3 -I pipeline/ig.py publish "$url" "dl/$slug.caption.txt" | tee result.txt
+# 表紙画像: リリースに $slug.jpg があればそれ、無ければリポジトリの experiments3d/ready/$slug.jpg（公開URL）。どちらも無ければ表紙なし
+cover=""
+if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx "$slug.jpg"; then
+  cover=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.jpg")
+elif [ -f "experiments3d/ready/$slug.jpg" ]; then
+  cover="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/experiments3d/ready/$slug.jpg"
+fi
+python3 -I pipeline/ig.py publish "$url" "dl/$slug.caption.txt" $cover | tee result.txt
 link=$(sed -n 's/^published: [^ ]* //p' result.txt)
 
 bash pipeline/post_more.sh "$tag" "$slug" | tee more.txt

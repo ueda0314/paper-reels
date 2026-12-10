@@ -35,7 +35,10 @@ for p in $want; do
     youtube)
       ( [ -f "dl-more/$slug.mp4" ] || gh release download "$tag" --pattern "$slug.mp4" --dir dl-more ) &&
       ( [ -f "dl-more/$slug.caption.txt" ] || gh release download "$tag" --pattern "$slug.caption.txt" --dir dl-more ) &&
-      python3 -I pipeline/yt.py publish "dl-more/$slug.mp4" "dl-more/$slug.caption.txt" 2>&1 | tee "$log"
+      thumb=""
+      if [ -f "dl-more/$slug.jpg" ] || gh release download "$tag" --pattern "$slug.jpg" --dir dl-more 2>/dev/null; then thumb="dl-more/$slug.jpg"
+      elif [ -f "experiments3d/ready/$slug.jpg" ]; then thumb="experiments3d/ready/$slug.jpg"; fi
+      python3 -I pipeline/yt.py publish "dl-more/$slug.mp4" "dl-more/$slug.caption.txt" $thumb 2>&1 | tee "$log"
       ok=${PIPESTATUS[0]} ;;
     threads)
       ( [ -f "dl-more/$slug.caption.txt" ] || gh release download "$tag" --pattern "$slug.caption.txt" --dir dl-more ) &&
@@ -47,6 +50,7 @@ for p in $want; do
   link=$(sed -n 's/^published: [^ ]* //p' "$log" 2>/dev/null | tail -1)
   if [ "${ok:-1}" = 0 ] && [ -n "$link" ]; then
     warn=""; grep -q '^WARNING:' "$log" && warn="（⚠️ YouTube 側で非公開に制限されています。README の「YouTube の公開制限」を見てください）"
+    grep -q '^WARNING-THUMB:' "$log" && warn="$warn（⚠️ サムネは設定できませんでした。YouTube Studio で手動で差し替えられます）"
     results+="- $(label "$p"): $link$warn"$'\n'
   else
     results+="- $(label "$p"): ❌ 失敗しました（\`/retry $p\` とコメントすると、この SNS だけやり直します）"$'\n'
