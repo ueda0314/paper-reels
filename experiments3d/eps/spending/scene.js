@@ -24,14 +24,24 @@ const sunS=mesh(new THREE.SphereGeometry(0.45,32,24),sunM,V(-2.6,5.2,-5),world);
 const moonM=new THREE.MeshBasicMaterial({color:0xfff3c4,fog:false});
 const moon=mesh(new THREE.SphereGeometry(0.35,32,24),moonM,V(2.1,2.9,-4),world);moon.castShadow=false;
 // ---- props
-const envM=mat(0xfdf6e3,{roughness:.6}),flapM=mat(0xe9dcc0,{roughness:.6}),sealM=mat(0xe63946);
-function envelope(parent,s=1){const g=new THREE.Group();(parent||world).add(g);g.scale.setScalar(s);
- rbox(0.5,0.32,0.03,0.01,envM,V(0,0,0),g);
- const sh=new THREE.Shape();sh.moveTo(-0.24,0.15);sh.lineTo(0.24,0.15);sh.lineTo(0,-0.02);sh.lineTo(-0.24,0.15);
- const f=mesh(new THREE.ShapeGeometry(sh),flapM,V(0,0,0.017),g);f.castShadow=false;
- mesh(new THREE.CylinderGeometry(0.035,0.035,0.01,20),sealM,V(0,0,0.022),g).rotation.x=PI/2;
- const f2=mesh(new THREE.ShapeGeometry(sh),flapM,V(0,0,-0.017),g);f2.castShadow=false;f2.rotation.y=PI;
- mesh(new THREE.CylinderGeometry(0.035,0.035,0.01,20),sealM,V(0,0,-0.022),g).rotation.x=PI/2;
+// money: a small fanned stack of banknotes (canvas-textured)
+const billTex={};
+function billMat(txt){if(billTex[txt])return billTex[txt];
+ const c=document.createElement('canvas');c.width=512;c.height=240;const x=c.getContext('2d');
+ x.fillStyle='#8cc084';x.fillRect(0,0,512,240);x.strokeStyle='#3f7d4e';x.lineWidth=14;x.strokeRect(14,14,484,212);
+ x.lineWidth=4;x.strokeRect(34,34,444,172);
+ x.fillStyle='#d8efcf';x.beginPath();x.ellipse(256,120,78,70,0,0,PI*2);x.fill();
+ x.fillStyle='#2f6b3f';x.font='900 92px JP, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256,124);
+ x.font='900 40px JP, sans-serif';x.fillText(txt,90,74);x.fillText(txt,422,170);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ return billTex[txt]=new THREE.MeshStandardMaterial({map:t,roughness:.7})}
+const billEdge=mat(0x7fb07a,{roughness:.7});
+function envelope(parent,s=1,txt='$',n=3){const g=new THREE.Group();(parent||world).add(g);g.scale.setScalar(s);
+ const m=billMat(txt);
+ for(let i=0;i<n;i++){const b=new THREE.Group();g.add(b);b.position.set(0.03*(i-(n-1)/2),-0.01*i,-0.006*i);b.rotation.z=0.12*(i-(n-1)/2);
+  rbox(0.5,0.235,0.008,0.003,billEdge,V(0,0,0),b);
+  const f=mesh(new THREE.PlaneGeometry(0.49,0.225),m,V(0,0,0.0045),b);f.castShadow=false;
+  const k=mesh(new THREE.PlaneGeometry(0.49,0.225),m,V(0,0,-0.0045),b);k.rotation.y=PI;k.castShadow=false}
  return g}
 const heartShape=(()=>{const s=new THREE.Shape();s.moveTo(0,-0.5);s.bezierCurveTo(-0.15,-0.32,-0.55,-0.1,-0.5,0.18);s.bezierCurveTo(-0.45,0.45,-0.12,0.5,0,0.25);s.bezierCurveTo(0.12,0.5,0.45,0.45,0.5,0.18);s.bezierCurveTo(0.55,-0.1,0.15,-0.32,0,-0.5);return s})();
 const heartGeo=new THREE.ExtrudeGeometry(heartShape,{depth:0.18,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.05,bevelSegments:4,curveSegments:24});heartGeo.center();
@@ -50,8 +60,8 @@ const E=person({parent:world,seated:false,shirt:0x457b9d,pants:0x2b2d42,hair:0x2
 rbox(0.04,0.34,0.26,0.02,mat(0x8d6e63),V(-0.06,-0.12,0),E.arms[1].hand);
 rbox(0.045,0.28,0.2,0.01,mat(0xffffff),V(-0.08,-0.12,0),E.arms[1].hand);
 // hand-held items
-const envA=envelope(A.arms[0].hand,0.7);envA.position.set(-0.08,-0.2,0);envA.rotation.set(-PI/2,0,PI/2);
-const envB=envelope(B.arms[1].hand,0.7);envB.position.set(-0.08,-0.2,0);envB.rotation.set(-PI/2,0,PI/2);
+const envA=envelope(A.arms[0].hand,0.9);envA.position.set(-0.08,-0.2,0);envA.rotation.set(-PI/2,0,PI/2);
+const envB=envelope(B.arms[1].hand,0.9);envB.position.set(-0.08,-0.2,0);envB.rotation.set(-PI/2,0,PI/2);
 const cup=new THREE.Group();A.arms[1].hand.add(cup);cup.position.set(-0.05,-0.2,0);
 mesh(new THREE.CylinderGeometry(0.07,0.055,0.2,24),mat(0xffffff),V(0,0,0),cup);mesh(new THREE.CylinderGeometry(0.075,0.075,0.07,24),mat(0x8d6e63),V(0,0.01,0),cup);mesh(new THREE.CylinderGeometry(0.072,0.072,0.02,24),mat(0x3d2b1f),V(0,0.11,0),cup);
 const bag=new THREE.Group();world.add(bag);
@@ -64,7 +74,7 @@ function geoHeart2(){return heartGeo}
 const phA=rbox(0.05,0.18,0.09,0.02,mat(0x2b2d42),V(-0.05,-0.12,0),A.arms[0].hand);
 const phB=rbox(0.05,0.18,0.09,0.02,mat(0x2b2d42),V(-0.05,-0.12,0),B.arms[1].hand);
 // floating envelopes
-const env1=envelope(world,1),env2=envelope(world,2.2),env3=envelope(world,2.2),envEnd=envelope(world,1);
+const env1=envelope(world,1),env2=envelope(world,2.2,'$5',1),env3=envelope(world,2.2,'$20',1),envEnd=envelope(world,1);
 // hearts
 const hB=heart(0.32),hearts=[0,1,2,3].map(()=>heart(0.18));
 // ---- bars
@@ -114,7 +124,7 @@ function reset(){
  A.g.position.set(-1.4,0,0);A.g.rotation.y=PI/2;B.g.position.set(1.4,0,0);B.g.rotation.y=PI/2;F.g.position.set(2.6,0,0.2);F.g.rotation.y=PI;E.g.position.set(0.8,0,0);E.g.rotation.y=0;
  campus.visible=false;sunS.visible=false;moon.visible=false;globe.visible=false;
  for(const o of [envA,envB,cup,bag,giftB,donate,phA,phB,env1,env2,env3,envEnd,hB,...hearts,barGrp])o.visible=false;
- envA.scale.setScalar(0.7);envB.scale.setScalar(0.7);giftB.scale.setScalar(0.9);
+ envA.scale.setScalar(0.9);envB.scale.setScalar(0.9);giftB.scale.setScalar(0.9);
  pBars.forEach(b=>{b.visible=false;b.scale.set(1,0.001,1)});zline.visible=false;rUp.visible=rDn.visible=false;
  rUpM.color.set(0xe63946);rDnM.color.set(0x2a9d8f);
  heartM.emissiveIntensity=0.25;
@@ -126,7 +136,7 @@ function update(id,u,t,s){
  if(id==='hook'){env1.visible=true;env1.position.set(0,1.5+0.05*Math.sin(t*2),0);env1.rotation.set(0.15,0.6*Math.sin(t*0.9),0.05*Math.sin(t*1.3));env1.scale.setScalar(1.6);
   L.q=lab('？','y',V(0.55,1.85,0),1.2,u);L.d=lab('5ドル / 20ドル','',V(0,1.15,0),1.2,u)}
  if(id==='hook2'){A.g.visible=B.g.visible=true;A.g.position.x=-0.9;B.g.position.x=0.9;envA.visible=envB.visible=true;
-  holdOut(A,0,true);holdOut(B,1,true);envA.scale.setScalar(0.7*pop(u,0.6));envB.scale.setScalar(0.7*pop(u,1.0));
+  holdOut(A,0,true);holdOut(B,1,true);envA.scale.setScalar(0.9*pop(u,0.6));envB.scale.setScalar(0.9*pop(u,1.0));
   if(u>3.6){B.g.position.y=0.25*Math.abs(Math.sin((u-3.6)*5))*Math.exp(-(u-3.6)*0.6);hB.visible=true;hB.position.copy(wpos(B.head).add(V(0.45,0.3,0.3)));hB.scale.setScalar(0.28*pop(u,3.6));hB.rotation.y=0.5*Math.sin(t*2)}
   L.a=lab('自分のため','teal',V(-0.9,1.1,0.5),3.6,u);L.b=lab('他人のため','red',V(0.9,1.1,0.5),3.6,u)}
  if(id==='title'){campus.visible=true;A.g.visible=B.g.visible=E.g.visible=true;
@@ -137,7 +147,7 @@ function update(id,u,t,s){
   E.pose(1,0.6,1.5);
   L.q=bub('今どのくらい幸せ？',E.head,0.4,u,0.42);
   const k=eio((u-2.2)/1.0);E.pose(0,u>1.8&&u<3.4?1.2:0.12,0.4);A.pose(0,u>2.6?1.1:0.12,0.5);
-  env1.visible=u>1.8;env1.scale.setScalar(0.75);
+  env1.visible=u>1.8;env1.scale.setScalar(0.9);
   if(env1.visible){const p0=wpos(E.arms[0].hand).add(V(0,-0.15,0.05)),p1=wpos(A.arms[0].hand).add(V(0,-0.15,0.05));env1.position.lerpVectors(p0,p1,k);env1.rotation.set(0,0,0);env1.position.y+=0.25*Math.sin(PI*k)}
   L.f=lab('5ドル','y',V(-0.75,0.75,0.6),3.6,u);L.o=lab('か','',V(0,0.75,0.6),3.8,u);L.g=lab('20ドル','y',V(0.75,0.75,0.6),4.0,u)}
  if(id==='split'){campus.visible=true;sunS.visible=true;A.g.visible=B.g.visible=true;envA.visible=true;envB.visible=true;
@@ -176,7 +186,7 @@ function update(id,u,t,s){
   L.a=lab('136か国','',V(-0.95,0.7,0.8),3.2,u);L.b=lab('120か国で\n同じ傾向','red',V(0.95,0.7,0.8),5.5,u)}
  if(id==='amount'){env2.visible=env3.visible=true;
   env2.position.set(-0.7,1.55+0.04*Math.sin(t*2),0);env3.position.set(0.7,1.55+0.04*Math.sin(t*2+1),0);
-  env2.scale.setScalar(1.6*pop(u,0.5));env3.scale.setScalar(2.2*pop(u,1.3));env2.rotation.y=0.25;env3.rotation.y=-0.25;
+  env2.scale.setScalar(2.0*pop(u,0.5));env3.scale.setScalar(2.0*pop(u,1.3));env2.rotation.y=0.25;env3.rotation.y=-0.25;
   L.a=lab('5ドル','y',V(-0.7,1.05,0.3),0.6,u);L.b=lab('20ドル','y',V(0.7,1.05,0.3),1.4,u);
   L.e=lab('＝','',V(0,1.55,0.3),2.6,u);L.n=lab('差なし','red',V(0,1.95,0.3),2.6,u)}
  if(id==='meaning'){campus.visible=true;sunS.visible=true;B.g.visible=F.g.visible=true;
