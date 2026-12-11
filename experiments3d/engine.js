@@ -4,8 +4,9 @@ import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const EP=new URLSearchParams(location.search).get('ep');
-const W=1080,H=1920;
 const TIMED=await (await fetch(`eps/${EP}/out/timed.json`)).json();
+const WIDE=!!TIMED.wide;const W=WIDE?1920:1080,H=WIDE?1080:1920;
+if(WIDE){document.body.classList.add('wide');const cv=document.getElementById('c');cv.width=W;cv.height=H;}
 const SC=TIMED.scenes,TOTAL=TIMED.total,CIT=TIMED.citation;
 
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
@@ -81,15 +82,17 @@ const SHOTS=EPI.SHOTS;
 
 // overlay
 const $=id=>document.getElementById(id);
-const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl=$('follow');
+const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl=$('follow'),tagEl=$('tag'),panelEl=$('panel');
+if(WIDE)followEl.textContent='チャンネル登録して次の実験も';
+const CHAP=[];{let c='';for(const s of SC){if(s.chapter)c=s.chapter;CHAP.push(c)}}
 cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div><div class="small">音声：VOICEVOX:${TIMED.voice}</div>`;
-function fitPx(s,base,w=940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1:0.56;return Math.min(base,Math.floor(w/(u+0.6)))}
+function fitPx(s,base,w=WIDE?1500:940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1:0.56;return Math.min(base,Math.floor(w/(u+0.6)))}
 let curHead=-1;
-function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHTML=(s.head||[]).map((l,j)=>`<span class="ln${j===s.hl?' hl':''}" style="font-size:${fitPx(l,j===s.hl?104:84)}px">${l}</span>`).join('')}
+function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHTML=(s.head||[]).map((l,j)=>`<span class="ln${j===s.hl?' hl':''}" style="font-size:${fitPx(l,WIDE?(j===s.hl?74:54):(j===s.hl?104:84))}px">${l}</span>`).join('')}
 function chunks(text,maxc=17){const parts=text.split(/(?<=[、。？！])/).filter(Boolean);const out=[];let cur='';for(const p of parts){if(cur&&cur.length+p.length>maxc){out.push(cur);cur=p}else cur+=p}if(cur)out.push(cur);return out}
 // 文節区切り: budoux の文節(segs)を5文字以上のまとまりにして空白で区切り、1行14文字までで改ページ。句読点の後は必ず区切る
 const GAP='\u2002';
-function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&/^(いう|いった|ような)/.test(p))sg[sg.length-1]+=p;else sg.push(p)}
+function segChunks(segs,maxc=WIDE?24:14){const sg=[];for(const p of segs){if(sg.length&&/^(いう|いった|ような)/.test(p))sg[sg.length-1]+=p;else sg.push(p)}
  const groups=[];let cur='',q=0;for(const p of sg){cur+=p;for(const ch of p){if(ch==='「')q++;if(ch==='」')q--}if(q<=0&&(cur.length>=5||/[、。？！]$/.test(cur))){groups.push(cur);cur='';q=0}}if(cur){if(groups.length&&cur.length<3)groups[groups.length-1]+=cur;else groups.push(cur)}
  const out=[];let line=[];let n=0;const flush=()=>{if(line.length)out.push(line);line=[];n=0};
  for(const g of groups){if(n&&n+g.length>maxc)flush();line.push(g);n+=g.length;if(/[。？！]$/.test(g))flush()}flush();
@@ -97,7 +100,7 @@ function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&
 const CAPS=[];for(const s of SC){if(s.id==='cite')continue;const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
 function lab_(key,txt,cls,world,op,dy=0,scale=1,bub=false){let el=labPool[key];if(!el){el=document.createElement('div');el.className=bub?'bub':'lab '+cls;el.textContent=txt;labsEl.appendChild(el);labPool[key]=el}
- if(op<=0.001){el.style.opacity=0;return}const p=world.clone().project(camera);el.style.left=((p.x+1)/2*W)+'px';el.style.top=((1-p.y)/2*H+dy)+'px';el.style.opacity=op;el.style.transform=`translate(-50%,${bub?'-100%':'-50%'}) scale(${scale})`}
+ if(op<=0.001){el.style.opacity=0;return}const p=world.clone().project(camera);let yy=(1-p.y)/2*H+dy;if(WIDE)yy=Math.min(880,Math.max(275,yy));el.style.left=((p.x+1)/2*W)+'px';el.style.top=yy+'px';el.style.opacity=op;el.style.transform=`translate(-50%,${bub?'-100%':'-50%'}) scale(${scale})`}
 const BG={dark:new THREE.Color(0x151a3d),cream:new THREE.Color(0xf4ead8),mint:new THREE.Color(0xdff3ec),lav:new THREE.Color(0xe7e2f7),rose:new THREE.Color(0xf8e1e1),sky:new THREE.Color(0xdde9f7),gray:new THREE.Color(0xe4e4e4),...(EPI.BG||{})};
 function sceneAt(t){let i=0;for(let k=0;k<SC.length;k++)if(t>=SC[k].start)i=k;return i}
 const shotOf=i=>{for(let k=i;k>=0;k--)if(SHOTS[SC[k].id])return [SHOTS[SC[k].id],k===i];return [Object.values(SHOTS)[0],false]};
@@ -114,11 +117,14 @@ window.renderAt=function(t){
  const dark=sh[4]==='dark';
  hemi.intensity=dark?0.35:0.8;sun.intensity=dark?0.9:2.2;rim.intensity=dark?6:0;scene.environmentIntensity=dark?0.25:0.55;
  const L=EPI.update(id,u,t,s)||{};
+ if(WIDE)tagEl.textContent=CHAP[i]||'';
+ {const pn=EPI.panel?EPI.panel(id,u,t,s):null;if(pn&&pn.op>0.001){if(panelEl._h!==pn.html){panelEl.innerHTML=pn.html;panelEl._h=pn.html}panelEl.style.opacity=pn.op;panelEl.style.transform=`translate(-50%,-50%) scale(${0.94+0.06*pn.op})`;if(pn.anim)pn.anim(panelEl,u)}else panelEl.style.opacity=0;
+  window._blur=pn&&pn.blur?pn.blur*pn.op:0}
  if(id==='cite'){headEl.innerHTML='';curHead=-1;cardEl.style.opacity=eout(u/0.4);cardEl.style.transform=`translateY(${(1-eout(u/0.5))*300}px)`;renderer.domElement.style.filter=`blur(${8*eout(u/0.5)}px)`;followEl.style.opacity=0}
  else if(id==='outro'){setHead(i);cardEl.style.opacity=1-eout(u/0.3);cardEl.style.transform=`translateY(${-eout(u/0.3)*200}px)`;renderer.domElement.style.filter=`blur(${8*(1-eout(u/0.5))}px)`;
   [...headEl.children].forEach((el,j)=>{const q=back((u-0.15-0.12*j)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=clamp((u-0.15-0.12*j)/0.12)});
   const f=back((u-1.2)/0.4);followEl.style.opacity=clamp((u-1.2)/0.15);followEl.style.transform=`translateX(-50%) scale(${Math.max(0,f)*(1+0.04*Math.sin(t*6))})`}
- else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter='none';setHead(i);
+ else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter=window._blur?`blur(${window._blur}px)`:'none';setHead(i);
   [...headEl.children].forEach((el,j)=>{const q=i===0?1:back((u-0.05-0.12*j)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=i===0?1:clamp((u-0.05-0.12*j)/0.12)})}
  const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';
  for(const key in labPool){if(!(key.startsWith(id+'_')&&key.slice(id.length+1) in L))labPool[key].style.opacity=0}

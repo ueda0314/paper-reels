@@ -21,6 +21,29 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family
 #card .warn{font-size:32px;font-weight:800;color:#c1121f;margin-top:20px}
 #card .small{font-size:27px;color:#666;margin-top:14px}
 #follow{position:absolute;left:50%;top:580px;transform:translateX(-50%);font-size:44px;font-weight:900;color:#fff;background:#e1306c;padding:14px 40px 20px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+#panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+body.wide,body.wide #c{width:1920px;height:1080px}
+body.wide{width:1920px;height:1080px}
+body.wide #head{top:40px;left:120px;right:120px;gap:10px}
+body.wide .ln{border-radius:16px;padding:4px 24px 9px;box-shadow:0 7px 0 rgba(0,0,0,.18)}
+body.wide #cap{top:auto;bottom:44px;left:160px;right:160px;font-size:50px;-webkit-text-stroke:11px #111}
+body.wide #tag{top:28px;left:34px;right:auto;text-align:left;font-size:24px;color:#fff;background:rgba(17,17,17,.75);padding:6px 16px 9px;border-radius:10px;letter-spacing:.04em}
+body.wide #tag:empty{display:none}
+body.wide .lab{font-size:34px}
+body.wide .bub{font-size:44px}
+body.wide #card{left:330px;right:330px;top:150px;padding:34px 40px;font-size:28px}
+body.wide #card .ch{font-size:48px}
+body.wide #card .warn{font-size:27px}
+body.wide #follow{top:auto;bottom:250px;font-size:40px;background:#e62117}
+.pn{background:#fff;border:7px solid #111;border-radius:28px;box-shadow:12px 12px 0 #111;padding:34px 46px;color:#111;font-weight:800}
+.pn h3{font-size:40px;font-weight:900;margin-bottom:18px}
+.big{font-size:120px;font-weight:900;line-height:1.05}
+.mid{font-size:44px;font-weight:900}
+.sm{font-size:28px;color:#555;font-weight:700}
+.pn table{border-collapse:collapse;font-size:32px}
+.pn td,.pn th{border-bottom:3px solid #ddd;padding:14px 22px;text-align:center;white-space:nowrap}
+.pn th{font-weight:900}
+.pn .r,#panel .r{color:#e63946}.pn .t,#panel .t{color:#0f7a70}
 </style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 </head><body>
@@ -30,6 +53,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family
  <div id="head"></div>
  <div id="labs"></div>
  <div id="cap"></div>
+ <div id="panel" style="opacity:0"></div>
  <div id="card" style="opacity:0"></div>
  <div id="follow" style="opacity:0">＋ フォローして次の実験も</div>
 </div>

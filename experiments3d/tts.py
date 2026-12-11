@@ -8,7 +8,7 @@ op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 ep=sys.argv[1];d=f"eps/{ep}";out=f"{d}/out";os.makedirs(out,exist_ok=True)
 sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
-scenes=sp["scenes"]+[{"id":"cite","say":sp["citation"]["say"],"head":[]},OUTRO]
+scenes=sp["scenes"]+[{"id":"cite","say":sp["citation"]["say"],"head":[]},sp.get("outro",OUTRO)]
 PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
 spk=sp.get("speaker",13)
 t=0;timed=[]
@@ -22,5 +22,5 @@ for i,s in enumerate(scenes):
     ln=du+s.get("pad",PAD.get(s["id"],0.25))
     if _bx and s["id"]!="cite":s=dict(s,segs=_bx.parse(s.get("cap",s["say"])))
     timed.append(dict(s,start=round(t,3),dur=round(du,3),len=round(ln,3)));t+=ln
-json.dump({"total":round(t,3),"voice":sp.get("voice","青山龍星"),"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
+json.dump({"total":round(t,3),"wide":sp.get("wide",False),"voice":sp.get("voice","青山龍星"),"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]
