@@ -103,6 +103,7 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          AI_LABEL: ${{ vars.AI_LABEL }}
           ISSUE: ${{ steps.pick.outputs.issue }}
           TAG: ${{ steps.pick.outputs.tag }}
           SLUG: ${{ steps.pick.outputs.slug }}

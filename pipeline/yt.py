@@ -3,6 +3,7 @@
 環境変数（GitHub Secrets から渡す。ログには絶対に出さない）:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
   YT_PRIVACY（任意: public / unlisted / private。既定は public）
+  AI_LABEL（任意。既定は付ける。0 にすると「改変または合成されたコンテンツ」の申告をしない）
 
   python3 -I pipeline/yt.py auth                                 # 【手元のPCで1回だけ】リフレッシュトークンを取る
   python3 -I pipeline/yt.py check                                # 接続テスト（投稿しない）
@@ -28,6 +29,8 @@ CLIENT_SECRET = os.environ.get("YT_CLIENT_SECRET", "").strip()
 REFRESH = os.environ.get("YT_REFRESH_TOKEN", "").strip()
 PRIVACY = (os.environ.get("YT_PRIVACY", "").strip() or "public").lower()
 CATEGORY = "27"  # 教育
+# 動画は 3DCG と合成音声（AI）で作っているので、合成コンテンツとして申告する（status.containsSyntheticMedia）
+AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 MAX_SECONDS = 180
 _token = ""
 
@@ -129,7 +132,7 @@ def publish(video, caption_file):
         "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": CATEGORY,
                     "defaultLanguage": "ja", "defaultAudioLanguage": "ja"},
         "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False,
-                   "containsSyntheticMedia": False},
+                   "containsSyntheticMedia": AI_LABEL},
     }
     size = os.path.getsize(video)
     init = ("https://www.googleapis.com/upload/youtube/v3/videos?"
@@ -148,6 +151,7 @@ def publish(video, caption_file):
     vid = v["id"]
     got = v.get("status", {}).get("privacyStatus", "")
     print("privacy:", got)
+    print("合成コンテンツの申告:", v.get("status", {}).get("containsSyntheticMedia", AI_LABEL))
     if got and got != PRIVACY:
         print(f"WARNING: {PRIVACY} を指定しましたが {got} になりました。"
               "Google Cloud のプロジェクトが YouTube API の監査前だと、API で上げた動画は非公開に制限されます。")
