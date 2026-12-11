@@ -72,6 +72,12 @@ for sid, at, dur in CUE.get("thumps", []):  # chest thumps (gorilla)
         for b in np.arange(0, dur, 0.17):
             d = .12; k = np.arange(int(d * SR)) / SR
             add(np.sin(2 * np.pi * 95 * k) * np.exp(-k / .035), S[sid]["start"] + at + b, .3)
+for sid, t0, per, cnt in CUE.get("hooves", []):  # hoof taps on sand: [scene, first tap start, period, count]
+    if sid not in S: continue
+    for j in range(int(cnt)):
+        d = .18; k = np.arange(int(d * SR)) / SR
+        sig = np.sin(2 * np.pi * (140 - 200 * k) * k) * np.exp(-k / .04) + 0.35 * rng.standard_normal(len(k)) * np.exp(-k / .012)
+        add(sig, S[sid]["start"] + t0 + per * (j + 0.6), .32)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):

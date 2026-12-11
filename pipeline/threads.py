@@ -1,6 +1,9 @@
 """Threads API の小さなクライアント（標準ライブラリだけ）。動画を Threads に投稿する。
 
 環境変数（GitHub Secrets から渡す。ログには絶対に出さない）: THREADS_ACCESS_TOKEN（必須）, THREADS_USER_ID（任意。空なら「me」= トークンの持ち主）
+任意: AI_LABEL（既定は付ける。0 にすると本文末尾の AI 表記を付けない）
+
+Threads API には AI ラベルの指定が無い（2026年12月時点）ので、本文の最後に AI 作成の表記を入れる。
 
   python3 -I pipeline/threads.py check                                  # 接続テスト（投稿しない）
   python3 -I pipeline/threads.py publish <動画URL> <キャプションファイル>   # 動画投稿
@@ -25,6 +28,8 @@ USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
 ROOT = "https://graph.threads.net"
 BASE = ROOT + "/v1.0"
 LIMIT = 500
+AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
+AI_NOTE = "🤖 この動画はAIツール（3DCG・合成音声）で作成しています"
 
 
 def call(method, path, **params):
@@ -73,9 +78,9 @@ def refresh(out_file):
     print(f"OK: トークンを延長しました（あと約{days}日有効）")
 
 
-def shorten(caption):
+def shorten(caption, limit=LIMIT):
     caption = caption.strip()
-    if len(caption) <= LIMIT:
+    if len(caption) <= limit:
         return caption
     lines = [l.strip() for l in caption.splitlines() if l.strip()]
     keep = [lines[0]] if lines else []
@@ -86,12 +91,19 @@ def shorten(caption):
     if credit:
         keep.append(credit)
     text = "\n\n".join(keep)
-    return text[:LIMIT - 1] + "…" if len(text) > LIMIT else text
+    return text[:limit - 1] + "…" if len(text) > limit else text
+
+
+def compose(caption):
+    """Threads に出す本文。AI 表記の分を空けて縮め、最後に AI 表記を付ける"""
+    if not AI_LABEL:
+        return shorten(caption)
+    return shorten(caption, LIMIT - len(AI_NOTE) - 2) + "\n\n" + AI_NOTE
 
 
 def publish(video_url, caption_file):
     need()
-    text = shorten(open(caption_file).read())
+    text = compose(open(caption_file).read())
     c = call("POST", f"{USER}/threads", media_type="VIDEO", video_url=video_url, text=text)
     cid = c["id"]
     print("container:", cid)
