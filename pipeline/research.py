@@ -88,7 +88,7 @@ def main(path):
             out.append(f"| {m.get('timestamp','')[:10]} | [{esc(first_line(m.get('caption'))) or '(本文なし)'}]({m.get('permalink','')}) | "
                        f"{m.get('like_count','-')} | {m.get('comments_count','-')} | {ins.get('views','-')} | {ins.get('saved','-')} | {ins.get('shares','-')} |")
         if no_ins:
-            out += ["", f"※ 再生・保存・シェアが取れませんでした。{ig.INSIGHTS_HINT}", "",
+            out += ["", f"※ 今のトークンでは取れませんでした。{ig.INSIGHTS_HINT}", "",
                     f"<details><summary>APIの返事</summary>\n\n```\n{no_ins[:400]}\n```\n</details>"]
     print("\n".join(out))
 
