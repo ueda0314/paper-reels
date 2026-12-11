@@ -77,6 +77,16 @@ Instagram と同じ Meta のアプリで、Threads 用のトークンを別に�
 Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
 長期トークンは60日で切れるので、切れる前に作り直す。
 
+## AI ラベル（自動で付く）
+
+動画は 3DCG と合成音声（AI）で作っているので、自動投稿では各 SNS に AI 使用を申告する。
+- Instagram: Graph API の `is_ai_generated=true` を付けて投稿し、「AI情報」ラベルを出す。API が受け付けなかったときはラベル無しで投稿を続け、ログに WARNING を出す。
+- YouTube: `status.containsSyntheticMedia=true`（「改変または合成されたコンテンツ」の申告）。
+- Threads: API に AI ラベルの指定が無いので、本文の最後に「🤖 この動画はAIツール（3DCG・合成音声）で作成しています」を入れる。
+
+止めたいときはリポジトリの Variables に `AI_LABEL=0` を登録する。
+すでに投稿済みの動画には付かないので、アプリから手動で付ける（Instagram: 投稿の「…」→「編集」→「AI情報」をオン、YouTube Studio: 動画の詳細 →「改変または合成されたコンテンツ」で「はい」）。
+
 ## ローカルで動かす場合
 
 ```bash
