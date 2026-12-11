@@ -7,7 +7,7 @@
 
   python3 -I pipeline/yt.py auth                                 # 【手元のPCで1回だけ】リフレッシュトークンを取る
   python3 -I pipeline/yt.py check                                # 接続テスト（投稿しない）
-  python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル>   # ショート投稿
+  python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル> [サムネJPEG]   # ショート投稿
 
 ショートの条件（縦長・3分以内）は投稿前に ffprobe で確かめる。
 タイトルはキャプションの1行目、説明欄はキャプション全文、タグはハッシュタグから作る。
@@ -115,7 +115,19 @@ def metadata(caption):
     return title, desc, kept
 
 
-def publish(video, caption_file):
+def set_thumbnail(vid, image):
+    """カスタムサムネを設定する。ショートで効かない・チャンネル未確認などで失敗しても投稿は止めない"""
+    try:
+        with open(image, "rb") as f:
+            data = f.read()
+        _req(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", data=data, method="POST",
+             headers={"Authorization": f"Bearer {token()}", "Content-Type": "image/jpeg"})
+        print("thumbnail: set")
+    except SystemExit as e:
+        print(f"WARNING-THUMB: サムネを設定できませんでした（動画は投稿済み）: {e}")
+
+
+def publish(video, caption_file, thumb=""):
     if PRIVACY not in ("public", "unlisted", "private"):
         raise SystemExit(f"YT_PRIVACY は public / unlisted / private のどれかにしてください（今: {PRIVACY}）")
     info = probe(video)
@@ -155,6 +167,8 @@ def publish(video, caption_file):
     if got and got != PRIVACY:
         print(f"WARNING: {PRIVACY} を指定しましたが {got} になりました。"
               "Google Cloud のプロジェクトが YouTube API の監査前だと、API で上げた動画は非公開に制限されます。")
+    if thumb and os.path.exists(thumb):
+        set_thumbnail(vid, thumb)
     link = f"https://youtube.com/shorts/{vid}"
     print("published:", vid, link)
     return link
@@ -212,8 +226,8 @@ if __name__ == "__main__":
         check()
     elif cmd == ["auth"]:
         auth()
-    elif cmd == ["publish"] and len(sys.argv) == 4:
-        publish(sys.argv[2], sys.argv[3])
+    elif cmd == ["publish"] and len(sys.argv) in (4, 5):
+        publish(*sys.argv[2:])
     else:
         print(__doc__)
         sys.exit(2)

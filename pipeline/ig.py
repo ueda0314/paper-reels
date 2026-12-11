@@ -7,7 +7,7 @@
 （Graph API の is_ai_generated=true。AI 使用の自己申告）。
 
   python3 -I pipeline/ig.py check                                  # 接続テスト（投稿しない）
-  python3 -I pipeline/ig.py publish <動画URL> <キャプションファイル>   # リール投稿
+  python3 -I pipeline/ig.py publish <動画URL> <キャプションファイル> [表紙画像URL]   # リール投稿（表紙は JPEG の公開URL）
 """
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -50,9 +50,12 @@ def check():
     print("OK: 接続できました（投稿はしていません）")
 
 
-def publish(video_url, caption_file):
+def publish(video_url, caption_file, cover_url=""):
     caption = open(caption_file).read().strip()
     params = dict(media_type="REELS", video_url=video_url, caption=caption, share_to_feed="true")
+    if cover_url:
+        params["cover_url"] = cover_url
+        print("cover:", cover_url)
     if AI_LABEL:
         params["is_ai_generated"] = "true"
     try:
@@ -86,8 +89,8 @@ def publish(video_url, caption_file):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["check"]:
         check()
-    elif sys.argv[1:2] == ["publish"] and len(sys.argv) == 4:
-        publish(sys.argv[2], sys.argv[3])
+    elif sys.argv[1:2] == ["publish"] and len(sys.argv) in (4, 5):
+        publish(*sys.argv[2:])
     else:
         print(__doc__)
         sys.exit(2)

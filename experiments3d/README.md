@@ -31,6 +31,25 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 # 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
 
+## 表紙（サムネイル）
+
+`script.json` に `"thumb"` を書き、完成した動画から表紙を作る。答えを言わない問いかけを大見出しにし、動画の1場面を記録写真風に置く。
+
+```json
+"thumb": {"q": ["人助けの話に", "向かう途中", "倒れた人を", "助けるか？"], "t": 20, "band": [560, 1300], "by": "Darley & Batson"}
+```
+
+- `q` 大見出し（1行7〜8文字、3〜4行）／ `t` 使う場面の秒数／ `band` 動画から切り出す縦の範囲（任意）／ `by` 著者（任意）
+
+```bash
+python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.mp4 ready/exp_samaritan1973.jpg
+```
+
+`ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
+YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
+
+## 実験一覧
+
 | 名前 | 実験 | 出典 |
 |---|---|---|
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
