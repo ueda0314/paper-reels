@@ -31,12 +31,20 @@ jobs:
             if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -q "^reel-$slug-"; then echo "skip $slug (already released)"; continue; fi
             tag="reel-$slug-$RUN"
             mkdir -p out && cp "$f" "out/$slug.mp4" && cp "$cap" "out/$slug.caption.txt"
-            gh release create "$tag" "out/$slug.mp4" "out/$slug.caption.txt" \
+            assets=("out/$slug.mp4" "out/$slug.caption.txt")
+            # 表紙画像（experiments3d/ready/<slug>.jpg）があれば一緒に置く。Instagram の表紙と YouTube のサムネに使う
+            if [ -f "experiments3d/ready/$slug.jpg" ]; then cp "experiments3d/ready/$slug.jpg" "out/$slug.jpg"; assets+=("out/$slug.jpg"); fi
+            gh release create "$tag" "${assets[@]}" \
               --title "$slug (#$RUN)" --notes "確認用の動画です。投稿は確認 Issue で /approve したときだけ行われます。" --prerelease
             {
               echo "<!-- reel: slug=$slug tag=$tag -->"
               echo "## 🎬 動画"
               echo "**[▶ 動画を見る（$slug.mp4）](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.mp4)**"
+              if [ -f "out/$slug.jpg" ]; then
+                echo
+                echo "## 🖼 表紙（Instagram の表紙・YouTube のサムネ）"
+                echo "<img src=\"https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.jpg\" width=\"270\">"
+              fi
               echo
               echo "## ✅ チェックリスト"
               echo "- [ ] 数字・対象者が論文と合っている"

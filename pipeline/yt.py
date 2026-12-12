@@ -3,10 +3,11 @@
 環境変数（GitHub Secrets から渡す。ログには絶対に出さない）:
   YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
   YT_PRIVACY（任意: public / unlisted / private。既定は public）
+  AI_LABEL（任意。既定は付ける。0 にすると「改変または合成されたコンテンツ」の申告をしない）
 
   python3 -I pipeline/yt.py auth                                 # 【手元のPCで1回だけ】リフレッシュトークンを取る
   python3 -I pipeline/yt.py check                                # 接続テスト（投稿しない）
-  python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル>   # ショート投稿
+  python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル> [サムネJPEG]   # ショート投稿
 
 ショートの条件（縦長・3分以内）は投稿前に ffprobe で確かめる。
 タイトルはキャプションの1行目、説明欄はキャプション全文、タグはハッシュタグから作る。
@@ -28,6 +29,8 @@ CLIENT_SECRET = os.environ.get("YT_CLIENT_SECRET", "").strip()
 REFRESH = os.environ.get("YT_REFRESH_TOKEN", "").strip()
 PRIVACY = (os.environ.get("YT_PRIVACY", "").strip() or "public").lower()
 CATEGORY = "27"  # 教育
+# 動画は 3DCG と合成音声（AI）で作っているので、合成コンテンツとして申告する（status.containsSyntheticMedia）
+AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 MAX_SECONDS = 180
 _token = ""
 
@@ -112,7 +115,19 @@ def metadata(caption):
     return title, desc, kept
 
 
-def publish(video, caption_file):
+def set_thumbnail(vid, image):
+    """カスタムサムネを設定する。ショートで効かない・チャンネル未確認などで失敗しても投稿は止めない"""
+    try:
+        with open(image, "rb") as f:
+            data = f.read()
+        _req(f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}", data=data, method="POST",
+             headers={"Authorization": f"Bearer {token()}", "Content-Type": "image/jpeg"})
+        print("thumbnail: set")
+    except SystemExit as e:
+        print(f"WARNING-THUMB: サムネを設定できませんでした（動画は投稿済み）: {e}")
+
+
+def publish(video, caption_file, thumb=""):
     if PRIVACY not in ("public", "unlisted", "private"):
         raise SystemExit(f"YT_PRIVACY は public / unlisted / private のどれかにしてください（今: {PRIVACY}）")
     info = probe(video)
@@ -129,7 +144,7 @@ def publish(video, caption_file):
         "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": CATEGORY,
                     "defaultLanguage": "ja", "defaultAudioLanguage": "ja"},
         "status": {"privacyStatus": PRIVACY, "selfDeclaredMadeForKids": False,
-                   "containsSyntheticMedia": False},
+                   "containsSyntheticMedia": AI_LABEL},
     }
     size = os.path.getsize(video)
     init = ("https://www.googleapis.com/upload/youtube/v3/videos?"
@@ -148,9 +163,12 @@ def publish(video, caption_file):
     vid = v["id"]
     got = v.get("status", {}).get("privacyStatus", "")
     print("privacy:", got)
+    print("合成コンテンツの申告:", v.get("status", {}).get("containsSyntheticMedia", AI_LABEL))
     if got and got != PRIVACY:
         print(f"WARNING: {PRIVACY} を指定しましたが {got} になりました。"
               "Google Cloud のプロジェクトが YouTube API の監査前だと、API で上げた動画は非公開に制限されます。")
+    if thumb and os.path.exists(thumb):
+        set_thumbnail(vid, thumb)
     link = f"https://youtube.com/shorts/{vid}"
     print("published:", vid, link)
     return link
@@ -208,8 +226,8 @@ if __name__ == "__main__":
         check()
     elif cmd == ["auth"]:
         auth()
-    elif cmd == ["publish"] and len(sys.argv) == 4:
-        publish(sys.argv[2], sys.argv[3])
+    elif cmd == ["publish"] and len(sys.argv) in (4, 5):
+        publish(*sys.argv[2:])
     else:
         print(__doc__)
         sys.exit(2)
