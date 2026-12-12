@@ -20,15 +20,15 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 1. `scripts/queue/` に台本 JSON を追加して main に入れる → **render** ワークフローが動画を作る
 2. 動画とキャプションが **Releases** に置かれ、**【確認】◯◯** という Issue が届く
 3. Issue のリンクから動画を見て、チェックリストを確認
-4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 19:30〜21:00（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
-   - Instagram 以外が失敗しても Instagram の投稿は取り消さない。失敗した SNS だけ、投稿済みの Issue に `/retry youtube`（または `/retry threads`）とコメントすればやり直せる
+4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 19:30〜21:00（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads・TikTok**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
+   - Instagram 以外が失敗しても Instagram の投稿は取り消さない。失敗した SNS だけ、投稿済みの Issue に `/retry youtube`（または `/retry threads` / `/retry tiktok`）とコメントすればやり直せる
    - `/now` … キューを待たずに今すぐ投稿 / `/reject` … 投稿せずに閉じる（キューからも外す）
    - 投稿済みの Issue に `/queue` とコメントすると、同じ動画をもう一度キューに入れる（再投稿）。Actions → daily-post → Run workflow の「queue_issue」に Issue 番号を入れても同じ
    - キューの中身は `queued` ラベルの Issue 一覧で見られる。反応するのはリポジトリのオーナーのコメントだけ
 
 - 作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力（空欄なら全部）
 - シリーズを一括確認して毎日投稿: Actions → **series-batch** → Run workflow で全話を動画にして自動チェックし、【一括確認】Issue が届く。`/approve` で第1話をすぐ投稿し、以後は毎日18:00に1話ずつ自動投稿（`/reject` で停止）。例 [free-will](scripts/series/free-will/README.md)
-- 接続確認: Actions → ig-check → **Run workflow**（Instagram と、登録済みなら YouTube・Threads も確かめる。投稿はしない）
+- 接続確認: Actions → ig-check → **Run workflow**（Instagram と、登録済みなら YouTube・Threads・TikTok も確かめる。投稿はしない）
 
 台本の書き方は [docs/script-format.md](docs/script-format.md) を参照。
 
@@ -40,6 +40,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 - [x] ステップ4: 承認された動画をリール投稿
 - [x] 予約投稿（毎日 19:30〜21:00 に1本、キュー順）
 - [x] YouTube ショート・Threads にも同時投稿（Secrets を登録すると有効になる）
+- [x] TikTok にも送る（Secrets を登録すると有効になる。最初は受信箱への下書き）
 - [ ] ステップ5: 台本作りの自動化
 
 ## YouTube ショートにも投稿する（設定は1回だけ）
@@ -76,6 +77,54 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 Instagram と同じ Meta のアプリで、Threads 用のトークンを別に作る。Secrets に `THREADS_USER_ID` と `THREADS_ACCESS_TOKEN`（権限 `threads_basic`, `threads_content_publish`）を登録すると有効になる。
 Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
 長期トークンは60日で切れるので、切れる前に作り直す。
+
+## TikTok にも送る（任意）
+
+TikTok の Secrets が無いあいだは何もしない。登録すると、次の投稿から TikTok にも同じ動画を送る。
+
+### まず知っておくこと（TikTok の制限）
+
+- **API でそのまま「全員に公開」で投稿するには、TikTok の監査（audit）に通る必要がある。** 監査前のアプリで投稿すると「自分だけ」に固定され、投稿するアカウントも非公開にしておく必要がある（1日5人まで）。
+- しかも TikTok の規約では、**「自分やチームのアカウントに上げるための道具」は監査に通らない例**として挙がっている。このリポジトリはまさにそれなので、監査は通らない前提で考える。
+- そこで既定は **`inbox`（下書き）モード**: 毎晩の投稿のときに、TikTok アプリの受信箱へ動画を「下書き」として送る。スマホに通知が来るので、開いてキャプションを貼り（Issue のコメントに TikTok 用キャプションが載る）、「AI生成コンテンツ」をオンにして投稿する。音楽やサムネもアプリで選べる。
+  - 下書きは24時間で5本まで送れる（1日1本なので足りる）
+- 監査が通ったときや、「自分だけ」で試すときは Variables に `TIKTOK_MODE` = `direct` を入れる（公開範囲は `TIKTOK_PRIVACY`、既定 `SELF_ONLY`。監査が通ったら `PUBLIC_TO_EVERYONE`）。
+
+### 設定（1回だけ）
+
+1. [TikTok for Developers](https://developers.tiktok.com/) に TikTok アカウントでログインし、**Manage apps → Connect an app** でアプリを作る（名前は何でも可。アイコン・説明・利用規約とプライバシーポリシーのURLが求められる）
+2. アプリに **Login Kit** と **Content Posting API** を追加する
+   - Login Kit のプラットフォームは **Desktop**、Redirect URI に `http://127.0.0.1:8765/callback/` を登録する
+   - スコープは `user.info.basic` と `video.upload`（`direct` を使うなら Content Posting API の **Direct Post** をオンにして `video.publish` も）
+3. アプリを **審査に出す（Submit for review）**。本番のアカウントで使うにはアプリの審査が要る（これは上の「監査」とは別。審査が通るまでは Sandbox に自分のアカウントを Target user として足して試せる）
+4. アプリの **Client key** と **Client secret** をメモする
+5. 手元のPC（Python 3 があればOK）でこのリポジトリを開き、次を実行。ブラウザが開くので、**投稿したい TikTok アカウント**で許可する
+   ```bash
+   python3 -I pipeline/tiktok.py auth
+   ```
+   （`direct` を使うなら `TIKTOK_MODE=direct python3 -I pipeline/tiktok.py auth`）。最後に表示される長い文字列がリフレッシュトークン（365日有効）
+6. GitHub の Settings → Secrets and variables → Actions → **New repository secret** で3つ登録
+   - `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REFRESH_TOKEN`
+7. （おすすめ）TikTok はトークンを更新するとき、リフレッシュトークン自体を新しくすることがある。自動で Secrets を書き換えるために、
+   [Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
+   登録しないと、トークンが新しくなったときに Issue に ⚠️ が出るので、`auth` をやり直して `TIKTOK_REFRESH_TOKEN` を登録し直す
+8. Actions → ig-check → Run workflow で「アカウント: ◯◯」と出れば完了
+
+### TikTok の公開制限
+
+`direct` モードで投稿完了コメントに「公開範囲が『自分だけ』」の ⚠️ が付いたら、アプリでその動画の公開範囲を「全員」に変えるか、`TIKTOK_MODE` を消して `inbox` に戻す。
+リフレッシュトークンは365日で切れる。切れる30日前から投稿完了コメントに ⚠️ が付くので、`auth` をやり直して登録し直す。
+
+## AI ラベル（自動で付く）
+
+動画は 3DCG と合成音声（AI）で作っているので、自動投稿では各 SNS に AI 使用を申告する。
+- Instagram: Graph API の `is_ai_generated=true` を付けて投稿し、「AI情報」ラベルを出す。API が受け付けなかったときはラベル無しで投稿を続け、ログに WARNING を出す。
+- YouTube: `status.containsSyntheticMedia=true`（「改変または合成されたコンテンツ」の申告）。
+- Threads: API に AI ラベルの指定が無いので、本文の最後に「🤖 この動画はAIツール（3DCG・合成音声）で作成しています」を入れる。
+- TikTok: `direct` モードでは `is_aigc=true` を付けて投稿し、「クリエイターがAI生成とラベル付け」が出る。`inbox`（下書き）モードは API に項目が無いので、アプリで投稿するときに「AI生成コンテンツ」をオンにする（Issue のコメントにも書かれる）。
+
+止めたいときはリポジトリの Variables に `AI_LABEL=0` を登録する。
+すでに投稿済みの動画には付かないので、アプリから手動で付ける（Instagram: 投稿の「…」→「編集」→「AI情報」をオン、YouTube Studio: 動画の詳細 →「改変または合成されたコンテンツ」で「はい」）。
 
 ## ローカルで動かす場合
 
