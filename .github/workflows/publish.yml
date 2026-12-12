@@ -1,7 +1,7 @@
 name: publish
 
 # 【確認】Issue へのコメントで動かす。リポジトリのオーナーのコメントだけに反応する。
-#   /approve … 投稿待ちキューに入れる（毎日 19:30〜21:00 に1本ずつ daily-post ワークフローが投稿）
+#   /approve … 投稿待ちキューに入れる（毎日 17:00〜18:30 に1本ずつ daily-post ワークフローが投稿）
 #   /queue   … /approve と同じ。投稿済みの Issue にコメントすると、同じ動画をもう一度キューに入れる
 #   /now     … キューを待たずに今すぐ投稿する
 #   /reject  … 投稿せずに閉じる（キューに入っていれば外す）
@@ -72,16 +72,16 @@ jobs:
         run: |
           if [ "$QUEUED" = true ]; then
             when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
-            gh issue comment "$ISSUE" --body "ℹ️ もうキューに入っています（投稿予定: ${when:-未定} の 19:30〜21:00）。"
+            gh issue comment "$ISSUE" --body "ℹ️ もうキューに入っています（投稿予定: ${when:-未定} の 17:00〜18:30）。"
             exit 0
           fi
           gh issue reopen "$ISSUE" 2>/dev/null || true
           gh issue edit "$ISSUE" --remove-label review --remove-label posted --add-label queued
           again=""; [ "$POSTED" = true ] && again="（再投稿）"
-          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 19:30〜21:00 に1本ずつ投稿します。 <!-- queued -->"
+          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 17:00〜18:30 に1本ずつ投稿します。 <!-- queued -->"
           when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
           pos=$(python3 -I pipeline/reel_queue.py pos "$ISSUE")
-          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 19:30〜21:00**（今すぐ出すなら /now、やめるなら /reject）"
+          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 17:00〜18:30**（今すぐ出すなら /now、やめるなら /reject）"
 
       - name: Reject
         if: steps.meta.outputs.action == 'reject'

@@ -1,9 +1,9 @@
 name: daily-post
 
-# 投稿待ちキュー（ラベル queued の【確認】Issue）から、毎日 19:30〜21:00（日本時間）に1本ずつ Instagram に投稿する。
+# 投稿待ちキュー（ラベル queued の【確認】Issue）から、毎日 17:00〜18:30（日本時間）に1本ずつ Instagram に投稿する。
 # YouTube ショート・Threads・TikTok の Secrets が登録されていれば、同じ動画をそちらにも続けて投稿する。
 # GitHub の定期実行は大きく遅れることがある（2026年12月は毎回約8時間遅れ、19:33 の予定が翌朝4時に動いていた）。
-# そこで1日中20分おきに起動し、「19:30〜21:00（日本時間）の間」かつ「今日の分をまだ出していない」ときだけ投稿する（1日1本）。
+# そこで1日中20分おきに起動し、「17:00〜18:30（日本時間）の間」かつ「今日の分をまだ出していない」ときだけ投稿する（1日1本）。
 # 遅れがどれだけあっても、時間帯の中にどれかの起動が入る。キューが空なら数秒で終わる。
 on:
   schedule:
@@ -47,10 +47,10 @@ jobs:
           gh label create queued --color 5319E7 --description "予約投稿の待ち行列" --force
           gh issue reopen "$ISSUE" 2>/dev/null || true
           gh issue edit "$ISSUE" --remove-label review --remove-label posted --add-label queued
-          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 19:30〜21:00 に1本ずつ投稿します。 <!-- queued -->"
+          gh issue comment "$ISSUE" --body "📅 投稿待ちキューに入れました${again}。毎日 17:00〜18:30 に1本ずつ投稿します。 <!-- queued -->"
           when=$(python3 -I pipeline/reel_queue.py eta "$ISSUE")
           pos=$(python3 -I pipeline/reel_queue.py pos "$ISSUE")
-          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 19:30〜21:00**（今すぐ出すなら /now、やめるなら /reject）"
+          gh issue comment "$ISSUE" --body "🗓 キューの ${pos:-?} 番目です。投稿予定: **${when:-未定} の 17:00〜18:30**（今すぐ出すなら /now、やめるなら /reject）"
 
   post:
     needs: [enqueue]
@@ -69,7 +69,7 @@ jobs:
         id: pick
         run: |
           if [ "$FORCE" != true ] && [ "$(python3 -I pipeline/reel_queue.py in-window)" != yes ]; then
-            echo "19:30〜21:00（日本時間）の外なので投稿しません"; exit 0
+            echo "17:00〜18:30（日本時間）の外なので投稿しません"; exit 0
           fi
           if [ "$(python3 -I pipeline/reel_queue.py posted-today)" = yes ]; then
             echo "今日の分はもう投稿しました"; exit 0

@@ -20,7 +20,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 1. `scripts/queue/` に台本 JSON を追加して main に入れる → **render** ワークフローが動画を作る
 2. 動画とキャプションが **Releases** に置かれ、**【確認】◯◯** という Issue が届く
 3. Issue のリンクから動画を見て、チェックリストを確認
-4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 19:30〜21:00（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads・TikTok**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
+4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 17:00〜18:30（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads・TikTok**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
    - Instagram 以外が失敗しても Instagram の投稿は取り消さない。失敗した SNS だけ、投稿済みの Issue に `/retry youtube`（または `/retry threads` / `/retry tiktok`）とコメントすればやり直せる
    - `/now` … キューを待たずに今すぐ投稿 / `/reject` … 投稿せずに閉じる（キューからも外す）
    - 投稿済みの Issue に `/queue` とコメントすると、同じ動画をもう一度キューに入れる（再投稿）。Actions → daily-post → Run workflow の「queue_issue」に Issue 番号を入れても同じ
@@ -38,7 +38,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 - [x] ステップ2: Instagram API の準備（Secrets: `IG_USER_ID`, `IG_ACCESS_TOKEN`）
 - [x] ステップ3: 動画ができたら Issue で確認 → `/approve` で承認
 - [x] ステップ4: 承認された動画をリール投稿
-- [x] 予約投稿（毎日 19:30〜21:00 に1本、キュー順）
+- [x] 予約投稿（毎日 17:00〜18:30 に1本、キュー順）
 - [x] YouTube ショート・Threads にも同時投稿（Secrets を登録すると有効になる）
 - [x] TikTok にも送る（Secrets を登録すると有効になる。最初は受信箱への下書き）
 - [ ] ステップ5: 台本作りの自動化
