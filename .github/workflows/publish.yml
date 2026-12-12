@@ -5,8 +5,8 @@ name: publish
 #   /queue   … /approve と同じ。投稿済みの Issue にコメントすると、同じ動画をもう一度キューに入れる
 #   /now     … キューを待たずに今すぐ投稿する
 #   /reject  … 投稿せずに閉じる（キューに入っていれば外す）
-#   /retry youtube（または threads）… 投稿済みの Issue で、その SNS だけ投稿し直す（失敗したときなど）
-# 投稿は Instagram と、Secrets が登録されている他の SNS（YouTube ショート・Threads）にまとめて行う。
+#   /retry youtube（または threads / tiktok）… 投稿済みの Issue で、その SNS だけ投稿し直す（失敗したときなど）
+# 投稿は Instagram と、Secrets が登録されている他の SNS（YouTube ショート・Threads・TikTok）にまとめて行う。
 on:
   issue_comment:
     types: [created]
@@ -59,9 +59,9 @@ jobs:
           fi
           # /retry は投稿済みの Issue だけ
           if [ "$a" = retry ] && [ "$POSTED" != true ]; then a=ignore; fi
-          platforms=$(printf '%s' "$COMMENT" | head -1 | sed -E 's#^/retry##' | tr 'A-Z' 'a-z' | grep -oE 'youtube|threads' | sort -u | tr '\n' ' ' || true)
+          platforms=$(printf '%s' "$COMMENT" | head -1 | sed -E 's#^/retry##' | tr 'A-Z' 'a-z' | grep -oE 'youtube|threads|tiktok' | sort -u | tr '\n' ' ' || true)
           if [ "$a" = retry ] && [ -z "$platforms" ]; then
-            gh issue comment "$ISSUE" --body "ℹ️ \`/retry youtube\` か \`/retry threads\` のように、やり直す SNS を書いてください。"
+            gh issue comment "$ISSUE" --body "ℹ️ \`/retry youtube\` / \`/retry threads\` / \`/retry tiktok\` のように、やり直す SNS を書いてください。"
             a=ignore
           fi
           echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
@@ -101,6 +101,13 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+          AI_LABEL: ${{ vars.AI_LABEL }}
         run: |
           gh issue comment "$ISSUE" --body "⏳ 投稿を始めました（動画の処理に数分かかります）"
           gh issue reopen "$ISSUE" 2>/dev/null || true
@@ -116,6 +123,13 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+          AI_LABEL: ${{ vars.AI_LABEL }}
         run: |
           meta=$(printf '%s' "$BODY" | grep -oE '<!-- reel: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' | head -1)
           slug=$(printf '%s' "$meta" | sed -E 's/.*slug=([^ ]+).*/\1/')

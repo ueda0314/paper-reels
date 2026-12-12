@@ -1,11 +1,11 @@
 name: ig-check
 
-# Instagram・YouTube・Threads の接続テスト（投稿はしない）。YouTube と Threads は Secrets が登録されているときだけ確かめる
+# Instagram・YouTube・Threads・TikTok の接続テスト（投稿はしない）。YouTube・Threads・TikTok は Secrets が登録されているときだけ確かめる
 # Actions タブ → ig-check → Run workflow で、いつでも確認できる
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["pipeline/ig.py", "pipeline/yt.py", "pipeline/threads.py", ".github/workflows/ig-check.yml"]
+    paths: ["pipeline/ig.py", "pipeline/yt.py", "pipeline/threads.py", "pipeline/tiktok.py", ".github/workflows/ig-check.yml"]
 
 permissions:
   contents: read
@@ -39,3 +39,14 @@ jobs:
         run: |
           [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }
           python3 -I pipeline/threads.py check
+      - name: Check TikTok connection
+        if: always()
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+        run: |
+          [ -n "$TIKTOK_REFRESH_TOKEN" ] || { echo "TikTok の Secrets は未登録（スキップ）"; exit 0; }
+          python3 -I pipeline/tiktok.py check
