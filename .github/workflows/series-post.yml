@@ -92,7 +92,7 @@ jobs:
           gh issue edit "$issue" --remove-label series-approved --add-label posted
           gh issue close "$issue" --comment "🎉 全話の投稿が終わりました。"
 
-      - name: Publish to Instagram (+ YouTube / Threads)
+      - name: Publish to Instagram (+ YouTube / Threads / TikTok)
         if: steps.pick.outputs.slug != ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -103,6 +103,12 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
           AI_LABEL: ${{ vars.AI_LABEL }}
           ISSUE: ${{ steps.pick.outputs.issue }}
           TAG: ${{ steps.pick.outputs.tag }}
