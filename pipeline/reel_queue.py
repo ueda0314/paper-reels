@@ -8,7 +8,7 @@
   python3 -I pipeline/reel_queue.py list            # キューを古い順に表示（番号 時刻 タイトル）
   python3 -I pipeline/reel_queue.py next            # 次に投稿する Issue 番号（なければ空）
   python3 -I pipeline/reel_queue.py posted-today    # 今日の枠を使っていれば yes、まだなら no
-  python3 -I pipeline/reel_queue.py in-window       # いまが 19:30〜21:00（日本時間）なら yes
+  python3 -I pipeline/reel_queue.py in-window       # いまが 16:50〜18:30（日本時間）なら yes
   python3 -I pipeline/reel_queue.py eta <issue>     # その Issue が投稿される予定日（日本時間）
   python3 -I pipeline/reel_queue.py pos <issue>     # その Issue がキューの何番目か
   python3 -I pipeline/reel_queue.py today           # 今日の日付（日本時間）
@@ -23,7 +23,7 @@ import sys
 import time
 
 JST = dt.timezone(dt.timedelta(hours=9))
-WINDOW = (dt.time(19, 30), dt.time(21, 0))  # この時間帯に1日1本
+WINDOW = (dt.time(16, 50), dt.time(18, 30))  # この時間帯に1日1本（17:00ごろ。起動の少し前から受け付ける）
 REPO = os.environ.get("GITHUB_REPOSITORY", "ueda0314/paper-reels")
 QUEUED = "<!-- queued -->"
 
