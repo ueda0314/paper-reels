@@ -6,7 +6,7 @@
 # 結果は Markdown の箇条書きで標準出力の最後に「---more---」の後ろに出す。
 # 必要な環境変数: GH_TOKEN, GITHUB_REPOSITORY と、各 SNS の Secrets
 #   YouTube: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN（任意で YT_PRIVACY）
-#   Threads: THREADS_USER_ID, THREADS_ACCESS_TOKEN
+#   Threads: THREADS_ACCESS_TOKEN（任意で THREADS_USER_ID）
 #   TikTok: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REFRESH_TOKEN（任意で TIKTOK_MODE, TIKTOK_PRIVACY,
 #           TIKTOK_SECRET_WRITER … リフレッシュトークンが新しくなったとき Secrets を自動で書き換えるためのトークン）
 set -uo pipefail
