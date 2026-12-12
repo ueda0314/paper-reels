@@ -151,21 +151,21 @@ function update(id,u,t,s){
   tag('x0','当選者','y',V(BX[0],-0.28,0.4),0.3,0.8);tag('x1','普通の人','',V(BX[1],-0.28,0.4),0.3,0.8);tag('pr','予想','',V(1.05,2.1,0.3),0.6,1.1)}
  if(id==='result'){barStage();bars[2].visible=false;
   ghosts.forEach((g,i)=>setBar(g,[4.9,2.6][i]*(1-eout(u/0.4))));
-  setBar(bars[0],4.00*back((u-1.2)/0.6));setBar(bars[1],3.82*back((u-2.0)/0.6));
+  setBar(bars[0],4.00*back((u-1.2)/0.6));setBar(bars[1],3.82*back((u-2.15)/0.6));
   L.v0=['4.00','y',V(BX[0],0.1+4.0*BH+0.32,0.3),eout((u-1.5)/0.2),0,back((u-1.5)/0.3)];
-  L.v1=['3.82','',V(BX[1],0.1+3.82*BH+0.32,0.3),eout((u-2.3)/0.2),0,back((u-2.3)/0.3)];
+  L.v1=['3.82','',V(BX[1],0.1+3.82*BH+0.32,0.3),eout((u-2.45)/0.2),0,back((u-2.45)/0.3)];
   tag('x0','当選者','y',V(BX[0],-0.28,0.4),0,0.8);tag('x1','普通の人','',V(BX[1],-0.28,0.4),0,0.8);
-  tag('eq','差なし','red',V(-0.4,2.3,0.4),3.0,1.1)}
+  tag('eq','差なし','red',V(-0.4,2.3,0.4),3.6,1.1)}
  if(id==='victim'){barStage();ghosts.forEach(g=>g.visible=false);setBar(bars[0],4.0);setBar(bars[1],3.82);setBar(bars[2],2.96*back((u-0.4)/0.6));
   L.v0=['4.00','y',V(BX[0],0.1+4.0*BH+0.32,0.3),1,0,1];L.v1=['3.82','',V(BX[1],0.1+3.82*BH+0.32,0.3),1,0,1];
   L.v2=['2.96','teal',V(BX[2],0.1+2.96*BH+0.32,0.3),eout((u-0.8)/0.2),0,back((u-0.8)/0.3)];
-  mid.scale.x=Math.max(0.001,eout((u-1.6)/0.5));tag('m','真ん中\n2.5','red',V(1.42,0.1+2.5*BH,0.5),2.0,0.7);
+  mid.scale.x=Math.max(0.001,eout((u-2.5)/0.5));tag('m','真ん中\n2.5','red',V(1.42,0.1+2.5*BH,0.5),2.7,0.7);
   tag('x0','当選者','y',V(BX[0],-0.28,0.4),0,0.75);tag('x1','普通の人','',V(BX[1],-0.28,0.4),0,0.75);tag('x2','まひした人','teal',V(BX[2],-0.28,0.4),0.3,0.75)}
  if(id!=='victim')mid.scale.x=0.001;
  if(id==='pleasure'){barStage();ghosts.forEach(g=>g.visible=false);
-  const tgt=[3.33,3.82,3.48],from=[4.0,3.82,2.96],k=eio(clamp((u-0.9)/0.9));bars.forEach((b,i)=>setBar(b,lerp(from[i],tgt[i],k)));
-  tgt.forEach((v,i)=>{const val=lerp(from[i],v,k);L['p'+i]=[v.toFixed(2),['y','','teal'][i],V(BX[i],0.1+val*BH+0.32,0.3),eout((u-1.8)/0.2),0,back((u-1.8)/0.3)]});
-  tag('d','↓ いちばん低い','red',V(BX[0],0.1+3.33*BH+0.85,0.3),2.0,0.8);
+  const tgt=[3.33,3.82,3.48],from=[4.0,3.82,2.96],k=eio(clamp((u-2.4)/0.6));bars.forEach((b,i)=>setBar(b,lerp(from[i],tgt[i],k)));
+  tgt.forEach((v,i)=>{const val=lerp(from[i],v,k);L['p'+i]=[v.toFixed(2),['y','','teal'][i],V(BX[i],0.1+val*BH+0.32,0.3),eout((u-2.7)/0.2),0,back((u-2.7)/0.3)]});
+  tag('d','↓ いちばん低い','red',V(BX[0],0.1+3.33*BH+0.85,0.3),3.3,0.8);
   tag('x0','当選者','y',V(BX[0],-0.28,0.4),0,0.75);tag('x1','普通の人','',V(BX[1],-0.28,0.4),0,0.75);tag('x2','まひした人','teal',V(BX[2],-0.28,0.4),0,0.75)}
  if(id==='why'){C.g.visible=false;chair.visible=false;tm.visible=true;tm.position.set(0,0,0);
   W.g.position.set(0.1,0.24,0);walk(W,t,9);W.g.position.y+=0.24;
@@ -176,11 +176,11 @@ function update(id,u,t,s){
  W.g.rotation.y=id==='why'?0:PI/2;
  if(id==='but'){peopleOnly(false);crowd.visible=true;crowd.scale.setScalar(Math.max(0.001,eout((u-2.4)/0.8)));
   tag('a','小さな研究','',V(0,1.2,0),0.3,0.9,2.3);
-  tag('y','2020年 スウェーデン','',V(0,0.35,-0.9),2.6,0.9);tag('n','約3,300人','y',V(0,0.5,0.9),4.4,1.2)}
+  tag('y','2020年 スウェーデン','',V(0,0.35,-0.9),2.6,0.9);tag('n','約3,300人','y',V(0,0.5,0.9),5.7,1.2)}
  if(id==='later'){peopleOnly(false);lr.visible=true;
-  const k1=clamp((u-0.4)/2.4),k2=clamp((u-4.4)/2.4);
+  const k1=clamp((u-1.2)/2.0),k2=clamp((u-4.4)/2.4);
   lineLS.forEach((o,i)=>o.visible=k1>i/lineLS.length);lineH.forEach((o,i)=>o.visible=k2>i/lineH.length);
-  tag('ax','当選からの年数 →','',V(0.9,0.2,0.3),0.2,0.7);
+  tag('ax','当選からの年数 →','',V(0.9,0.2,0.3),0.2,0.7,4.9);
   tag('ls','人生の満足度 ↑','y',V(0.4,1.85,0.3),1.8,0.85);
   tag('lt','10年以上つづく','',V(0.6,1.15,0.3),3.0,0.7);
   tag('hp','毎日の幸福感 ≒','',V(0.4,0.3,0.4),5.0,0.85)}
