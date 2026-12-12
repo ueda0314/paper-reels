@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 【確認】Issue の動画を Instagram にリール投稿し、続けて YouTube ショート・Threads など
+# 【確認】Issue の動画を Instagram にリール投稿し、続けて YouTube ショート・Threads・TikTok など
 # Secrets が登録されている SNS にも投稿して、Issue を「投稿済み」にして閉じる。
 #   bash pipeline/post_issue.sh <Issue番号> [予約枠の日付 YYYY-MM-DD]
 # 予約枠の日付を渡すと、完了コメントに <!-- slot: 日付 --> を残す（1日1本の判定に使う）。
