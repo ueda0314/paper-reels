@@ -78,6 +78,11 @@ for sid, t0, per, cnt in CUE.get("hooves", []):  # hoof taps on sand: [scene, fi
         d = .18; k = np.arange(int(d * SR)) / SR
         sig = np.sin(2 * np.pi * (140 - 200 * k) * k) * np.exp(-k / .04) + 0.35 * rng.standard_normal(len(k)) * np.exp(-k / .012)
         add(sig, S[sid]["start"] + t0 + per * (j + 0.6), .32)
+for sid, at in CUE.get("coins", []):  # coin shower: bright metallic clinks
+    if sid in S:
+        for j in range(9):
+            d = .18; k = np.arange(int(d * SR)) / SR; f = 2400 + 700 * rng.random()
+            add((np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 2.76 * k)) * np.exp(-k / .04), S[sid]["start"] + at + j * 0.07 + 0.03 * rng.random(), .07)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
