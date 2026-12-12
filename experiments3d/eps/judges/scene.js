@@ -136,7 +136,7 @@ function update(id,u,t,s){
   tag('a','休憩明け\n約65%','y',topOf(0,0,0.65).add(V(0,0.08,0)),1.3);tag('b','休憩の直前\nほぼ0%','red',topOf(0,6,0.03).add(V(-0.05,0.2,0)),5.0)}
  if(id==='reset'){setBars(b=>b.s===0?b.v:b.s===1?b.v*back((u-0.9-b.j*0.18)/0.4):b.v*back((u-2.2-b.j*0.14)/0.4));refM.opacity=0.8*(1-eout(u/0.6));
   sandC.scale.setScalar(0.9*(1+0.25*Math.max(0,Math.sin(clamp((u-0.2)/0.6)*Math.PI))));
-  tag('a','休憩','y',gapP(0).add(V(-0.15,0.45,0)),0.2);tag('b','また約65%','red',topOf(1,0,0.66),1.4)}
+  tag('a','休憩','y',gapP(0).add(V(-0.15,0.45,0)),0.2);tag('b','また約65%','red',topOf(1,0,0.66),1.9)}
  if(id==='why'){const k=eio((u-0.3)/1.5);JH.rotation.z=0.22*k+0.03*Math.sin(t*2);JH.rotation.y=0.1*Math.sin(t*0.7);mnH.rotation.x=-t*3;hrH.rotation.x=-t*0.3;
   tag('a','もう疲れた…','',wpos(JH).add(V(-0.3,0.05,-0.55)),0.5,true);
   tag('b','却下＝現状維持','red',wpos(JH).add(V(-0.45,-0.7,-0.1)),2.6)}
