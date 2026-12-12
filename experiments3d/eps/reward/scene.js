@@ -167,7 +167,7 @@ function update(id,u,t,s){
    const H=[17.4,8.6];bars2.forEach((b,i)=>b.scale.set(1,H[i]*BH*Math.max(0.001,back((u-3.2-i*0.9)/0.6))+0.001,1));
    L.n0=['ほかの子','',V(-0.5,0.1+17.4*BH+0.32,0.3),eout((u-3.5)/0.25),0,back((u-3.5)/0.35)];
    L.n1=['約束された子','red',V(0.5,0.1+8.6*BH+0.32,0.3),eout((u-4.4)/0.25),0,back((u-4.4)/0.35)];
-   L.h=['半分','y',V(0.5,0.1+17.4*BH+0.1,0.3),eout((u-5.3)/0.2),0,1.3*back((u-5.3)/0.3)];
+   L.h=['半分','y',V(0.5,0.1+17.4*BH+0.1,0.3),eout((u-5.7)/0.2),0,1.3*back((u-5.7)/0.3)];
    L.c=['自由時間に絵を描いた時間','',V(0,-0.25,0.4),eout((u-3.3)/0.25),0,back((u-3.3)/0.35)]}}
  if(id==='title'){k0Draw(0.5,0.6);seat(KS[1],-2.5,-0.07);drawArm(KS[1],t,1,1);seat(KS[2],-1.9,-0.07);idleArm(KS[2]);KS[2].head.rotation.y=-0.4;paint(P1,GOOD,0.6);
   tag('t','Lepper, Greene & Nisbett (1973)','',V(-0.6,1.75,0.2),0.3)}
@@ -206,26 +206,26 @@ function update(id,u,t,s){
   tag('a','賞状','y',V(-0.4,0.85,0.15),0.4);bub('b','もっと描く！',head(K0).add(V(0.55,0.3,0.2)),1.6);
   if(u>2.6)tag('q','？','',V(0.75,1.5,0),3.4,1.2)}
  if(id==='result'){set.visible=false;st.visible=true;
-  const P=[[16.7,1.4,'何もなし\n17%',''],[18.1,3.4,'突然もらった\n18%','teal'],[8.6,6.8,'約束された\n9%','red']];
+  const P=[[16.7,1.4,'何もなし\n17%',''],[18.1,3.4,'突然もらった\n18%','teal'],[8.6,7.3,'約束された\n9%','red']];
   bars.forEach((b,i)=>b.scale.set(1,P[i][0]*BH*Math.max(0.001,back((u-P[i][1])/0.6))+0.001,1));
   P.forEach(([v,at,nm,cl],i)=>{L['b'+i]=[nm,cl,V(BARX[i],0.1+v*BH+0.34,0.3),eout((u-at-0.3)/0.25),0,back((u-at-0.3)/0.35)]});
   tag('c','自由時間に絵を描いた時間','',V(0,-0.25,0.4),0.4);
-  if(u>8.6)tag('h','約半分','y',V(0.85,0.1+17.4*BH+0.15,0.3),8.6,1.1)}
+  if(u>8.8)tag('h','約半分','y',V(0.85,0.1+17.4*BH+0.15,0.3),8.8,1.1)}
  if(id==='quality'){set.visible=false;T0.visible=false;T1.visible=false;qd.visible=true;
   QG.g.scale.setScalar(Math.max(0.001,back((u-0.2)/0.4)));QP.g.scale.setScalar(Math.max(0.001,back((u-0.8)/0.4)));
   tag('g','ほかの子','',V(-0.75,2.05,0.1),0.6);tag('p','約束された子','red',V(0.75,2.05,0.1),1.2);
-  tag('gs','出来 2.7〜2.9','teal',V(-0.75,0.42,0.2),3.4,0.9);tag('ps','出来 2.2','red',V(0.75,0.42,0.2),3.8,0.9);
-  tag('n','5段階で採点','',V(0,0.0,0.3),4.4,0.8)}
- if(id==='why'){seat(K0,0,-0.42);const k=clamp((u-3.0)/0.8);
-  if(u<3.0)drawArm(K0,t,1);else{K0.pose(0,0.7,0.5);K0.pose(1,0.7,0.5);K0.head.rotation.z=0.5*eio(k);K0.g.rotation.z=0.12*eio(k)}
+  tag('gs','出来 2.7〜2.9','teal',V(-0.75,0.42,0.2),4.2,0.9);tag('ps','出来 2.2','red',V(0.75,0.42,0.2),4.5,0.9);
+  tag('n','5段階で採点','',V(0,0.0,0.3),4.9,0.8)}
+ if(id==='why'){seat(K0,0,-0.42);const k=clamp((u-4.1)/0.8);
+  if(u<4.1)drawArm(K0,t,1);else{K0.pose(0,0.7,0.5);K0.pose(1,0.7,0.5);K0.head.rotation.z=0.5*eio(k);K0.g.rotation.z=0.12*eio(k)}
   paint(P0,GOOD,0.5);C0.g.visible=true;C0.g.position.set(0.45,0.6,0.1);C0.g.rotation.set(-PI/2+0.1,0,-0.2);
-  L.a=['遊び','teal',V(-0.6,1.75,0),eout((u-0.4)/0.2)*(u<3.0?1:0.35),0,back((u-0.4)/0.3)];
-  tag('b','仕事','red',V(0.6,1.75,0),3.0,1.2);
-  tag('c','アンダーマイニング効果','y',V(0,0.05,1.0),5.0,1.0)}
+  L.a=['遊び','teal',V(-0.6,1.75,0),eout((u-0.4)/0.2)*(u<4.1?1:0.35),0,back((u-0.4)/0.3)];
+  tag('b','仕事','red',V(0.6,1.75,0),4.1,1.2);
+  tag('c','アンダーマイニング効果','y',V(0,0.05,1.0),5.7,1.0)}
  if(id==='but'){seat(K0,-0.3,-0.42);drawArm(K0,t,1);paint(P0,GOOD,0.9);P0.m.position.x=-0.3;
   E.g.visible=true;E.g.position.set(0.95,0,-0.9);E.g.rotation.y=-0.35;E.pose(1,2.5+0.15*Math.sin(t*6),0.5);E.head.rotation.z=0.15;
   bub('b','すごいね！',head(E).add(V(-0.3,0.1,0.4)),0.6);
-  tag('u','ほめ言葉は\nやる気UPの研究も','teal',V(-0.6,1.95,0),2.0,0.9);
+  tag('u','ほめ言葉は\nやる気UPの研究も','teal',V(-0.6,1.95,0),2.9,0.9);
   tag('d','今も議論','y',V(0.2,0.05,1.0),5.6,1.0)}
  if(id==='end'||id==='cite'||id==='outro'){T1.visible=false;seat(K0,0,-0.42);idleArm(K0);K0.head.rotation.z=0.15;paint(P0,GOOD,0.35);
   C0.g.visible=true;C0.g.position.set(0.48,0.6,0.15);C0.g.rotation.set(-PI/2+0.05,0,-0.25);
