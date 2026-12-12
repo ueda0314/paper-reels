@@ -1,7 +1,7 @@
 name: daily-post
 
 # 投稿待ちキュー（ラベル queued の【確認】Issue）から、毎日 19:30〜21:00（日本時間）に1本ずつ Instagram に投稿する。
-# YouTube ショート・Threads の Secrets が登録されていれば、同じ動画をそちらにも続けて投稿する。
+# YouTube ショート・Threads・TikTok の Secrets が登録されていれば、同じ動画をそちらにも続けて投稿する。
 # GitHub の定期実行は大きく遅れることがある（2026年12月は毎回約8時間遅れ、19:33 の予定が翌朝4時に動いていた）。
 # そこで1日中20分おきに起動し、「19:30〜21:00（日本時間）の間」かつ「今日の分をまだ出していない」ときだけ投稿する（1日1本）。
 # 遅れがどれだけあっても、時間帯の中にどれかの起動が入る。キューが空なら数秒で終わる。
@@ -80,7 +80,7 @@ jobs:
           echo "issue=$issue" >> "$GITHUB_OUTPUT"
           echo "slot=$(python3 -I pipeline/reel_queue.py today)" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to Instagram (+ YouTube / Threads)
+      - name: Publish to Instagram (+ YouTube / Threads / TikTok)
         if: steps.pick.outputs.issue != ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -91,6 +91,12 @@ jobs:
           YT_PRIVACY: ${{ vars.YT_PRIVACY }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
+          TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
           AI_LABEL: ${{ vars.AI_LABEL }}
         run: bash pipeline/post_issue.sh "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}"
 
