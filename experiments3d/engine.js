@@ -117,7 +117,7 @@ window.renderAt=function(t){
  hemi.intensity=dark?0.35:0.8;sun.intensity=dark?0.9:2.2;rim.intensity=dark?6:0;scene.environmentIntensity=dark?0.25:0.55;
  const L=EPI.update(id,u,t,s)||{};
  if(id==='cite'){headEl.innerHTML='';curHead=-1;cardEl.style.opacity=eout(u/0.4);cardEl.style.transform=`translateY(${(1-eout(u/0.5))*300}px)`;renderer.domElement.style.filter=`blur(${8*eout(u/0.5)}px)`;followEl.style.opacity=0}
- else if(id==='outro'){setHead(i);cardEl.style.opacity=1-eout(u/0.3);cardEl.style.transform=`translateY(${-eout(u/0.3)*200}px)`;renderer.domElement.style.filter=`blur(${8*(1-eout(u/0.5))}px)`;
+ else if(id==='outro'){setHead(i);const fc=i>0&&SC[i-1].id==='cite';cardEl.style.opacity=fc?1-eout(u/0.3):0;cardEl.style.transform=`translateY(${-eout(u/0.3)*200}px)`;renderer.domElement.style.filter=fc?`blur(${8*(1-eout(u/0.5))}px)`:'none';
   [...headEl.children].forEach((el,j)=>{const q=back((u-0.15-0.12*j)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=clamp((u-0.15-0.12*j)/0.12)});
   const f=back((u-1.2)/0.4);followEl.style.opacity=clamp((u-1.2)/0.15);followEl.style.transform=`translateX(-50%) scale(${Math.max(0,f)*(1+0.04*Math.sin(t*6))})`}
  else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter='none';setHead(i);
