@@ -107,7 +107,7 @@ function update0(id,u,t,s){
   if(id==='bridge'){loop.visible=u>5.0;const k=eout((u-5.0)/1.2);arc.scale.setScalar(Math.max(0.001,k));head.visible=k>0.9;loop.rotation.y=-t*0.6;pk.clk.set(u*12);
    L.c=['充電','y',V(0.2,1.75,0.25),op(u,7.2),0,sc(u,7.2)]}
   if(id==='study'){visitors.forEach((v,i)=>{const ph=((u*0.32+i/visitors.length)%1);v.g.visible=true;v.g.position.set(lerp(2.0,0.6,ph),0,lerp(1.7,-0.85,ph));v.g.rotation.y=-Math.PI*0.25-0.6;walkPose(v,t+i,8)});
-   L.p=['来店 平均4%増','y',V(0.9,1.45,0.6),op(u,4.6),0,sc(u,4.6)]}
+   L.p=['来店 平均4%増','y',V(0.9,1.45,0.6),op(u,4.6),0,sc(u,4.6)];L.f=['地域で最初の充電器 → 効果大','',V(0,0.2,1.7),op(u,7.4),0,sc(u,7.4)]}
   if(id==='end'||id==='cite'||id==='outro'){loop.visible=true;arc.scale.setScalar(1);head.visible=true;loop.rotation.y=-t*0.6;pk.clk.set(90)}}
  return L;
 }
