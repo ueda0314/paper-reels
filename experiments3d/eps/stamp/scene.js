@@ -72,7 +72,7 @@ for(const k in SHOTS){SHOTS[k][1].y+=0.4;SHOTS[k][3].y+=0.4}
 const CW=['title'],CR=['setup'],CD=['hook','cardA','cardB','predict','why'],GR=['result'],PK=['bridge','study','end','cite','outro'];
 const sc=(u,d,w=0.35)=>back((u-d)/w),op=(u,d,w=0.3)=>eout((u-d)/w);
 function walkPose(Pp,t,sp){const s=Math.sin(t*sp);Pp.pose(0,0.45*s,0.3);Pp.pose(1,-0.45*s,0.3);Pp.g.position.y=Math.abs(Math.cos(t*sp))*0.03}
-function update(id,u,t,s){
+function update0(id,u,t,s){
  cw.visible=CW.includes(id);cr.visible=CR.includes(id);gr.visible=GR.includes(id);pk.g.visible=PK.includes(id);
  const cardsOn=CD.includes(id);cardA.g.visible=cardB.g.visible=cardsOn;
  const L={};
@@ -105,11 +105,14 @@ function update(id,u,t,s){
   L.n=['満タンにした人','',V(-0.6,1.75,0.3),op(u,1.0),0,1]}
  if(pk.g.visible){pk.clk.set(0);loop.visible=false;visitors.forEach(v=>v.g.visible=false);
   if(id==='bridge'){loop.visible=u>5.0;const k=eout((u-5.0)/1.2);arc.scale.setScalar(Math.max(0.001,k));head.visible=k>0.9;loop.rotation.y=-t*0.6;pk.clk.set(u*12);
-   L.w=['財布の中で忘れがち','',V(0.9,1.55,0.5),op(u,0.5)*(1-op(u,3.8)),0,sc(u,0.5)];L.c=['充電','y',V(0.2,1.75,0.25),op(u,7.2),0,sc(u,7.2)]}
+   L.c=['充電','y',V(0.2,1.75,0.25),op(u,7.2),0,sc(u,7.2)]}
   if(id==='study'){visitors.forEach((v,i)=>{const ph=((u*0.32+i/visitors.length)%1);v.g.visible=true;v.g.position.set(lerp(2.0,0.6,ph),0,lerp(1.7,-0.85,ph));v.g.rotation.y=-Math.PI*0.25-0.6;walkPose(v,t+i,8)});
-   L.p=['来店 平均4%増','y',V(0.9,1.45,0.6),op(u,4.6),0,sc(u,4.6)];L.f=['地域で最初の充電器 → 効果大','',V(0,0.2,1.7),op(u,7.4),0,sc(u,7.4)]}
+   L.p=['来店 平均4%増','y',V(0.9,1.45,0.6),op(u,4.6),0,sc(u,4.6)]}
   if(id==='end'||id==='cite'||id==='outro'){loop.visible=true;arc.scale.setScalar(1);head.visible=true;loop.rotation.y=-t*0.6;pk.clk.set(90)}}
  return L;
 }
+// 台本を速く・短くしたので、元の長さに合わせてアニメの時間を伸び縮みさせる
+const ORIG={"hook": 6.911, "title": 4.261, "setup": 7.813, "cardA": 2.554, "cardB": 8.25, "predict": 8.122, "result": 8.666, "why": 8.858, "bridge": 8.965, "study": 11.066, "end": 3.621};
+function update(id,u,t,s){const L0=ORIG[id];if(!L0)return update0(id,u,t,s);return update0(id,u*L0/s.len,t,Object.assign({},s,{len:L0}))}
 return {SHOTS,update};
 }

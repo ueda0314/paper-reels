@@ -67,7 +67,7 @@ const SHOTS={ // [camFrom, lookFrom, camTo, lookTo, bg, fov]
 for(const k in SHOTS){SHOTS[k][1].y+=0.4;SHOTS[k][3].y+=0.4}// 3Dを見出しの下・字幕の上に収める
 const ST=['hook','title','setup','measure','predict','why'],GR=['hook2','result','but'],PK=['bridge','end','cite','outro'];
 const sc=(u,d,w=0.35)=>back((u-d)/w),op=(u,d,w=0.3)=>eout((u-d)/w);
-function update(id,u,t,s){
+function update0(id,u,t,s){
  st.visible=ST.includes(id);gr.visible=GR.includes(id);pk.g.visible=PK.includes(id);mp.visible=id==='study';
  const L={};
  // defaults
@@ -113,5 +113,8 @@ function update(id,u,t,s){
   L.l=['最近は普通充電が中心','',V(0.1,0.2,-1.7),op(u,7.4),0,sc(u,7.4)]}
  return L;
 }
+// 台本を速く・短くしたので、元の長さに合わせてアニメの時間を伸び縮みさせる
+const ORIG={"hook": 5.076, "hook2": 5.875, "title": 4.815, "setup": 7.898, "measure": 5.146, "predict": 7.791, "result": 10.255, "why": 8.058, "but": 4.517, "bridge": 10.949, "study": 10.266, "end": 4.037};
+function update(id,u,t,s){const L0=ORIG[id];if(!L0)return update0(id,u,t,s);return update0(id,u*L0/s.len,t,Object.assign({},s,{len:L0}))}
 return {SHOTS,update};
 }
