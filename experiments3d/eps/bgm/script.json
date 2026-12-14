@@ -4,21 +4,21 @@
  "speed": 1.25,
  "voice": "冥鳴ひまり",
  "tag": "PR",
- "follow": "▶ プロフィールのリンクへ",
+ "follow": "▶ 概要欄のリンクへ",
  "outro": {
   "id": "outro",
-  "say": "お店のEV充電器については、プロフィールのリンクから。",
+  "say": "お店のEV充電器については、概要欄のリンクから。",
+  "yomi": "お店のイーブイ充電器については、概要欄のリンクから。",
   "head": [
    "お店のEV充電器は",
-   "プロフィールのリンクへ"
+   "概要欄のリンクへ"
   ],
-  "hl": 1,
-  "yomi": "お店のイーブイ充電器については、プロフィールのリンクから。"
+  "hl": 1
  },
  "citation": {
-  "text": "Milliman R. E. (1982). <i>Using background music to affect the behavior of supermarket shoppers.</i> Journal of Marketing 46(3), 86–91.<br><br>Zheng Y. et al. (2024). <i>Effects of electric vehicle charging stations on the economic vitality of local businesses.</i> Nature Communications 15, 7437.",
+  "text": "Milliman R. E. (1982). Journal of Marketing 46(3), 86–91.<br>Zheng Y. et al. (2024). Nature Communications 15, 7437.",
   "say": "出典は、ミリマン、1982年と、ジェンほか、2024年です。",
-  "note": "※売上はアメリカのスーパー1店舗・9週間の1日平均で、どの店でも同じになるとは限りません。充電スタンドの数値はカリフォルニアの調査（年間売上）で、日本で同じ効果があるとは限りません。"
+  "note": "※BGMはアメリカのスーパー1店舗・9週間の実験。充電スタンドはカリフォルニアの調査で、日本で同じ効果があるとは限りません。"
  },
  "scenes": [
   {
@@ -247,7 +247,13 @@
   ],
   "tick_every": 0.5
  },
- "cite_last": true,
  "hook_speed": 1.15,
- "endcard": "eps/_ev/gevolt_logo.jpg"
+ "no_cite": true,
+ "brand": {
+  "say": "EV充電のことなら、GEVolt。",
+  "yomi": "イーブイ充電のことなら、ジーイーボルト。",
+  "text": "EV充電のことなら",
+  "logo": "eps/_ev/gevolt_logo.jpg",
+  "hlAt": 1.3
+ }
 }

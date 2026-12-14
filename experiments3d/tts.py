@@ -12,7 +12,9 @@ OUTRO=sp.get("outro",OUTRO)  # 案件動画などで締めを変えるとき
 CITE={"id":"cite","say":sp["citation"]["say"],"head":[]}
 # cite_last: 締め（リンクの案内など）を出典の前に置く
 scenes=sp["scenes"]+([OUTRO,CITE] if sp.get("cite_last") else [CITE,OUTRO])
-PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
+if sp.get("no_cite"):scenes=[x for x in scenes if x["id"]!="cite"]  # 出典は読まずに締めの場面の下に表示
+if sp.get("brand"):scenes.append(dict(sp["brand"],id="brand",head=[]))  # 最後にブランド名とロゴ
+PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6,"brand":1.4}
 spk=sp.get("speaker",13)
 t=0;timed=[]
 for i,s in enumerate(scenes):
@@ -25,5 +27,5 @@ for i,s in enumerate(scenes):
     ln=du+s.get("pad",PAD.get(s["id"],0.25))
     if _bx and s["id"]!="cite":s=dict(s,segs=_bx.parse(s.get("cap",s["say"])))
     timed.append(dict(s,start=round(t,3),dur=round(du,3),len=round(ln,3)));t+=ln
-json.dump({"follow":sp.get("follow"),"tag":sp.get("tag"),"total":round(t,3),"voice":sp.get("voice","青山龍星"),"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
+json.dump({"follow":sp.get("follow"),"refs":sp.get("no_cite",False),"tag":sp.get("tag"),"total":round(t,3),"voice":sp.get("voice","青山龍星"),"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]
