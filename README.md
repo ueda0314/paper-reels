@@ -133,15 +133,15 @@ Facebook の Secrets が無いあいだは何もしない。登録すると、�
    - その中の権限で `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` を「追加」にする（表紙も付けるなら `pages_manage_engagement`, `pages_read_user_content` も）
    - 自分のページに投稿するだけなので、アプリレビューやビジネス認証は要らない
 3. **トークンを作る**: [グラフAPIエクスプローラ](https://developers.facebook.com/tools/explorer/) を開く
-   - 右上の「Meta App」で手順2のアプリを選び、「ユーザーまたはページ」は「ユーザートークンを取得」
+   - 右の列の「Metaアプリ」で手順2のアプリを選び、「ユーザーまたはページ」は「ユーザートークンを取得」
    - 「許可」に手順2の権限を全部入れて **Generate Access Token** → ログイン画面で **手順1のページ** にチェックを入れて許可
 4. **長期トークンにする**: 出てきたトークンをコピーし、[アクセストークンデバッガー](https://developers.facebook.com/tools/debug/accesstoken/) に貼って「デバッグ」→ 一番下の **「アクセストークンを延長」** → 出てきた長期トークンをコピー
 5. **ページのトークンを取る**: グラフAPIエクスプローラに戻り、上の「アクセストークン」欄に手順4の長期トークンを貼る。下の欄に `me/accounts?fields=id,name,access_token` と入れて **送信**
-   - 結果の手順1のページの `id` → **`FB_PAGE_ID`**、`access_token` → **`FB_PAGE_TOKEN`**
+   - （「Generate Access Token」は押さない。押すと短いトークンに戻る）結果の手順1のページの `id` → **`FB_PAGE_ID`**、`access_token` → **`FB_PAGE_TOKEN`**
    - このページトークンは **期限なし**（デバッガーに貼ると「有効期限: なし」と出る）。Facebook のパスワードを変えたり、アプリの許可を外したりすると無効になるので、そのときは手順3からやり直す
 6. GitHub のリポジトリ → Settings → Secrets and variables → Actions → **New repository secret** で `FB_PAGE_ID` と `FB_PAGE_TOKEN` を登録
 7. Actions → ig-check → Run workflow で「ページ: ◯◯」と「期限: なし」が出れば完了
-8. 最初の投稿のあと、ログインしていないブラウザ（シークレットウィンドウ）でページを開き、動画が見えるか確かめる。見えないときはアプリが「開発」モードのままなので、アプリの画面上部で **「公開」（Live）** に切り替える（プライバシーポリシーの URL には `docs/privacy.md` が使える）
+8. 最初の投稿のあと、ログインしていないブラウザ（シークレットウィンドウ）でページを開き、動画が見えるか確かめる。見えないときはアプリが「開発」モードのままなので、アプリの左の「公開」から **「公開する」** を押す。押せないときは「アプリの設定」→「ベーシック」でプライバシーポリシーURL（`https://github.com/ueda0314/paper-reels/blob/main/docs/privacy.md`）・カテゴリ・アイコンを入れて保存する
 
 ## AI ラベル（自動で付く）
 
