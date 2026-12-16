@@ -6,6 +6,7 @@
   AI_LABEL（任意。既定は付ける。0 にすると「改変または合成されたコンテンツ」の申告をしない）
 
   python3 -I pipeline/yt.py auth                                 # 【手元のPCで1回だけ】リフレッシュトークンを取る
+  python3 -I pipeline/yt.py thumb <動画ID> <画像>                     # 投稿済みのショートにサムネだけ設定し直す
   python3 -I pipeline/yt.py check                                # 接続テスト（投稿しない）
   python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル> [サムネJPEG]   # ショート投稿
 
@@ -19,6 +20,7 @@ import re
 import secrets
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -127,6 +129,26 @@ def set_thumbnail(vid, image):
         print(f"WARNING-THUMB: サムネを設定できませんでした（動画は投稿済み）: {e}")
 
 
+def wait_processed(vid, limit=300):
+    """アップロード直後はまだ処理中。処理が終わる前にサムネを送ると、ショートでは後から自動サムネに
+    上書きされて残らないことがあるので、処理完了（最大 limit 秒）を待ってから設定する"""
+    waited = 0
+    while waited < limit:
+        items = api("GET", "videos", part="processingDetails,status", id=vid).get("items", [])
+        st = items[0].get("processingDetails", {}).get("processingStatus", "") if items else ""
+        print("processing:", st or "?")
+        if st in ("succeeded", "failed", "terminated"):
+            return st
+        time.sleep(15)
+        waited += 15
+    return "timeout"
+
+
+def thumb_cmd(vid, image):
+    wait_processed(vid)
+    set_thumbnail(vid, image)
+
+
 def publish(video, caption_file, thumb=""):
     if PRIVACY not in ("public", "unlisted", "private"):
         raise SystemExit(f"YT_PRIVACY は public / unlisted / private のどれかにしてください（今: {PRIVACY}）")
@@ -168,6 +190,7 @@ def publish(video, caption_file, thumb=""):
         print(f"WARNING: {PRIVACY} を指定しましたが {got} になりました。"
               "Google Cloud のプロジェクトが YouTube API の監査前だと、API で上げた動画は非公開に制限されます。")
     if thumb and os.path.exists(thumb):
+        wait_processed(vid)
         set_thumbnail(vid, thumb)
     link = f"https://youtube.com/shorts/{vid}"
     print("published:", vid, link)
@@ -224,6 +247,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1:2]
     if cmd == ["check"]:
         check()
+    elif cmd == ["thumb"] and len(sys.argv) == 4:
+        thumb_cmd(sys.argv[2], sys.argv[3])
     elif cmd == ["auth"]:
         auth()
     elif cmd == ["publish"] and len(sys.argv) in (4, 5):
