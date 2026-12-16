@@ -20,15 +20,15 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 1. `scripts/queue/` に台本 JSON を追加して main に入れる → **render** ワークフローが動画を作る
 2. 動画とキャプションが **Releases** に置かれ、**【確認】◯◯** という Issue が届く
 3. Issue のリンクから動画を見て、チェックリストを確認
-4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 19:30〜21:00（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads・TikTok**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
-   - Instagram 以外が失敗しても Instagram の投稿は取り消さない。失敗した SNS だけ、投稿済みの Issue に `/retry youtube`（または `/retry threads` / `/retry tiktok`）とコメントすればやり直せる
+4. Issue に `/approve` とコメント → 投稿待ちキューに入る。**daily-post** ワークフローが毎日 19:30〜21:00（日本時間）にキューの古い順から1本ずつ Instagram にリール投稿し、続けて **YouTube ショート・Threads・TikTok・Facebook ページ**（Secrets を登録したものだけ）にも同じ動画を投稿して、全部のリンクを返して Issue を閉じる
+   - Instagram 以外が失敗しても Instagram の投稿は取り消さない。失敗した SNS だけ、投稿済みの Issue に `/retry youtube`（または `/retry threads` / `/retry tiktok` / `/retry facebook`）とコメントすればやり直せる
    - `/now` … キューを待たずに今すぐ投稿 / `/reject` … 投稿せずに閉じる（キューからも外す）
    - 投稿済みの Issue に `/queue` とコメントすると、同じ動画をもう一度キューに入れる（再投稿）。Actions → daily-post → Run workflow の「queue_issue」に Issue 番号を入れても同じ
    - キューの中身は `queued` ラベルの Issue 一覧で見られる。反応するのはリポジトリのオーナーのコメントだけ
 
 - 作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力（空欄なら全部）
 - シリーズを一括確認して毎日投稿: Actions → **series-batch** → Run workflow で全話を動画にして自動チェックし、【一括確認】Issue が届く。`/approve` で第1話をすぐ投稿し、以後は毎日18:00に1話ずつ自動投稿（`/reject` で停止）。例 [free-will](scripts/series/free-will/README.md)
-- 接続確認: Actions → ig-check → **Run workflow**（Instagram と、登録済みなら YouTube・Threads・TikTok も確かめる。投稿はしない）
+- 接続確認: Actions → ig-check → **Run workflow**（Instagram と、登録済みなら YouTube・Threads・TikTok・Facebook も確かめる。投稿はしない）
 
 台本の書き方は [docs/script-format.md](docs/script-format.md) を参照。
 
@@ -41,6 +41,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
 - [x] 予約投稿（毎日 19:30〜21:00 に1本、キュー順）
 - [x] YouTube ショート・Threads にも同時投稿（Secrets を登録すると有効になる）
 - [x] TikTok にも送る（Secrets を登録すると有効になる。最初は受信箱への下書き）
+- [x] Facebook ページにも投稿（Secrets を登録すると有効になる）
 - [ ] ステップ5: 台本作りの自動化
 
 ## YouTube ショートにも投稿する（設定は1回だけ）
@@ -115,16 +116,44 @@ TikTok の Secrets が無いあいだは何もしない。登録すると、次�
 `direct` モードで投稿完了コメントに「公開範囲が『自分だけ』」の ⚠️ が付いたら、アプリでその動画の公開範囲を「全員」に変えるか、`TIKTOK_MODE` を消して `inbox` に戻す。
 リフレッシュトークンは365日で切れる。切れる30日前から投稿完了コメントに ⚠️ が付くので、`auth` をやり直して登録し直す。
 
+## Facebook ページにも投稿する（任意）
+
+Facebook の Secrets が無いあいだは何もしない。登録すると、次の投稿から Facebook ページにも同じ動画を投稿する。
+
+- **個人のプロフィールには API で投稿できない**ので、Facebook「ページ」を作ってそこに投稿する
+- 90秒以下の動画は **リール** として投稿する。リールは API では3〜90秒までなので、**90秒を超える動画はページの通常の動画**として投稿する（完了コメントに ℹ️ が付く）
+- キャプションは Instagram と同じ全文。表紙（サムネ）も同じ画像を設定する（失敗しても投稿は続け、⚠️ が付く）
+- 1日30本まで（1日1本なので足りる）
+
+### 設定（1回だけ）
+
+1. **ページを作る**: Facebook にログインして [ページを作成](https://www.facebook.com/pages/create) を開く。ページ名（例: Instagram と同じアカウント名）、カテゴリ（例: 「教育」「科学・技術」）を入れて作る。プロフィール画像も Instagram と同じものにしておく
+2. **Meta のアプリに権限を足す**: [Meta for Developers](https://developers.facebook.com/apps/) で、Instagram 用に作ったアプリ（新しく作ってもよい）を開く
+   - 「ユースケース」→「ユースケースを追加」→ **「ページのすべてを管理」**（Manage everything on your Page）を追加
+   - その中の権限で `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` を「追加」にする（表紙も付けるなら `pages_manage_engagement`, `pages_read_user_content` も）
+   - 自分のページに投稿するだけなので、アプリレビューやビジネス認証は要らない
+3. **トークンを作る**: [グラフAPIエクスプローラ](https://developers.facebook.com/tools/explorer/) を開く
+   - 右上の「Meta App」で手順2のアプリを選び、「ユーザーまたはページ」は「ユーザートークンを取得」
+   - 「許可」に手順2の権限を全部入れて **Generate Access Token** → ログイン画面で **手順1のページ** にチェックを入れて許可
+4. **長期トークンにする**: 出てきたトークンをコピーし、[アクセストークンデバッガー](https://developers.facebook.com/tools/debug/accesstoken/) に貼って「デバッグ」→ 一番下の **「アクセストークンを延長」** → 出てきた長期トークンをコピー
+5. **ページのトークンを取る**: グラフAPIエクスプローラに戻り、上の「アクセストークン」欄に手順4の長期トークンを貼る。下の欄に `me/accounts?fields=id,name,access_token` と入れて **送信**
+   - 結果の手順1のページの `id` → **`FB_PAGE_ID`**、`access_token` → **`FB_PAGE_TOKEN`**
+   - このページトークンは **期限なし**（デバッガーに貼ると「有効期限: なし」と出る）。Facebook のパスワードを変えたり、アプリの許可を外したりすると無効になるので、そのときは手順3からやり直す
+6. GitHub のリポジトリ → Settings → Secrets and variables → Actions → **New repository secret** で `FB_PAGE_ID` と `FB_PAGE_TOKEN` を登録
+7. Actions → ig-check → Run workflow で「ページ: ◯◯」と「期限: なし」が出れば完了
+8. 最初の投稿のあと、ログインしていないブラウザ（シークレットウィンドウ）でページを開き、動画が見えるか確かめる。見えないときはアプリが「開発」モードのままなので、アプリの画面上部で **「公開」（Live）** に切り替える（プライバシーポリシーの URL には `docs/privacy.md` が使える）
+
 ## AI ラベル（自動で付く）
 
 動画は 3DCG と合成音声（AI）で作っているので、自動投稿では各 SNS に AI 使用を申告する。
 - Instagram: Graph API の `is_ai_generated=true` を付けて投稿し、「AI情報」ラベルを出す。API が受け付けなかったときはラベル無しで投稿を続け、ログに WARNING を出す。
 - YouTube: `status.containsSyntheticMedia=true`（「改変または合成されたコンテンツ」の申告）。
 - Threads: API に AI ラベルの指定が無いので、本文の最後に「🤖 この動画はAIツール（3DCG・合成音声）で作成しています」を入れる。
+- Facebook: リールは `is_ai_generated=true` を付けて投稿し、「AI情報」ラベルを出す（受け付けなかったときは本文に AI 表記を入れる）。90秒を超えて通常の動画になるときは API に項目が無いので、本文の最後に Threads と同じ AI 表記を入れる。
 - TikTok: `direct` モードでは `is_aigc=true` を付けて投稿し、「クリエイターがAI生成とラベル付け」が出る。`inbox`（下書き）モードは API に項目が無いので、アプリで投稿するときに「AI生成コンテンツ」をオンにする（Issue のコメントにも書かれる）。
 
 止めたいときはリポジトリの Variables に `AI_LABEL=0` を登録する。
-すでに投稿済みの動画には付かないので、アプリから手動で付ける（Instagram: 投稿の「…」→「編集」→「AI情報」をオン、YouTube Studio: 動画の詳細 →「改変または合成されたコンテンツ」で「はい」）。
+すでに投稿済みの動画には付かないので、アプリから手動で付ける（Instagram・Facebook: 投稿の「…」→「編集」→「AI情報」をオン、YouTube Studio: 動画の詳細 →「改変または合成されたコンテンツ」で「はい」）。
 
 ## ローカルで動かす場合
 

@@ -1,7 +1,7 @@
 name: series-post
 
 # 一括確認 Issue の /approve・/reject を受けて、シリーズを毎日1話ずつ Instagram に投稿する。
-# YouTube ショート・Threads の Secrets が登録されていれば、そちらにも同じ話を投稿する。
+# YouTube ショート・Threads・TikTok・Facebook ページの Secrets が登録されていれば、そちらにも同じ話を投稿する。
 # - /approve: すぐに第1話を投稿し、以後は毎日 18:00（日本時間）に次の話を投稿
 # - /reject : 投稿せずに閉じる（投稿中なら、そこで止まる）
 # リポジトリのオーナーのコメントだけに反応する。
@@ -92,7 +92,7 @@ jobs:
           gh issue edit "$issue" --remove-label series-approved --add-label posted
           gh issue close "$issue" --comment "🎉 全話の投稿が終わりました。"
 
-      - name: Publish to Instagram (+ YouTube / Threads / TikTok)
+      - name: Publish to Instagram (+ YouTube / Threads / TikTok / Facebook)
         if: steps.pick.outputs.slug != ''
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -109,6 +109,8 @@ jobs:
           TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
           TIKTOK_MODE: ${{ vars.TIKTOK_MODE }}
           TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           AI_LABEL: ${{ vars.AI_LABEL }}
           ISSUE: ${{ steps.pick.outputs.issue }}
           TAG: ${{ steps.pick.outputs.tag }}
