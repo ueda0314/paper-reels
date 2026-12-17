@@ -1,7 +1,8 @@
 # 実験紹介 3Dアニメ
 
 1本完結型のリール。冒頭フック（〜10秒）→ 実験を3Dアニメで説明 → 出典カード → アカウント紹介。
-Three.js をヘッドレス Chromium で1フレームずつ描画し、VOICEVOX（青山龍星）のナレーションと効果音を合わせて MP4 にする。
+Three.js をヘッドレス Chromium で1フレームずつ描画し、ナレーションと効果音を合わせて MP4 にする。
+ナレーションは Google Cloud Text-to-Speech（毎月の無料枠の中だけ）を使い、枠が足りないときや鍵が無いときは VOICEVOX（青山龍星）で作る（下の「ナレーションの声」）。
 
 ```
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
@@ -30,6 +31,23 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 ./build.sh libet stills 0,5.5,12       # 指定秒の静止画だけ確認
 # 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
+
+## ナレーションの声（Google の無料枠 → VOICEVOX）
+
+`tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
+
+1. `GOOGLE_TTS_API_KEY` が無い → VOICEVOX
+2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Wavenet-D`、男性。無料枠 月400万文字）
+3. 超える → **その動画から VOICEVOX**。翌月になれば自動で Google に戻る
+4. Google がエラーを返したら、その動画は全部 VOICEVOX で作り直す
+
+- 使った文字数は `usage/google-tts/<YYYY-MM>/<slug>-<時刻>.json` に書かれる。**動画と一緒にコミットする**（ほかのスレッドの分は origin/main から読んで合計する）
+- 同じ文・同じ声の音声は `eps/<名前>/out/cache/` から再利用するので、作り直しても文字数は増えない
+- 出典カードのクレジットは自動で切り替わる。キャプションの「音声: …」の行は `tts.py` が最後に表示する内容に合わせる（Google の声なら消す）
+- 声を変える: 台本に `"gvoice": "ja-JP-Neural2-C"` など（無料枠を知っている種類だけ: Standard / Wavenet 月400万、Neural2 / Chirp3-HD / Studio 月100万）。知らない種類は使わない
+- 強制: `TTS_ENGINE=voicevox ./build.sh <名前>` / `TTS_ENGINE=google`（枠を見ないので料金に注意）
+- 割合を変える: `GOOGLE_TTS_MARGIN=0.8`
+- 同じ請求先アカウントで、このリポジトリ以外から Text-to-Speech を使うと、その分は数えられない。Google Cloud 側でも予算アラート（例: 1円）を付けておく
 
 ## 表紙（サムネイル）
 

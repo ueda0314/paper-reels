@@ -7,6 +7,7 @@ const EP=new URLSearchParams(location.search).get('ep');
 const W=1080,H=1920;
 const TIMED=await (await fetch(`eps/${EP}/out/timed.json`)).json();
 const SC=TIMED.scenes,TOTAL=TIMED.total,CIT=TIMED.citation;
+const CREDIT=TIMED.credit??`VOICEVOX:${TIMED.voice}`;  // Google の声のときは空（クレジット不要）
 
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);
@@ -85,13 +86,13 @@ const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl
 if(TIMED.follow)followEl.textContent=TIMED.follow;
 // 出典を読まないとき: 締めの場面の下に参考文献として小さく出す
 const refsEl=document.createElement('div');refsEl.style.cssText='position:absolute;left:70px;right:70px;top:1480px;background:rgba(255,255,255,.92);border-radius:20px;padding:22px 30px;font-size:24px;line-height:1.45;color:#333;opacity:0';
-if(TIMED.refs){refsEl.innerHTML=`<b>参考文献</b><br>${CIT.text}<div style="color:#c1121f;font-weight:700;margin-top:8px">${CIT.note||''}</div><div style="color:#777;margin-top:6px">音声：VOICEVOX:${TIMED.voice}</div>`;$('ov').appendChild(refsEl)}
+if(TIMED.refs){refsEl.innerHTML=`<b>参考文献</b><br>${CIT.text}<div style="color:#c1121f;font-weight:700;margin-top:8px">${CIT.note||''}</div><div style="color:#777;margin-top:6px">${CREDIT?`音声：${CREDIT}`:''}</div>`;$('ov').appendChild(refsEl)}
 // ブランドの場面: 白い画面に一言 → ロゴ
 const brandEl=document.createElement('div');brandEl.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px';
 const BR=SC.find(s=>s.id==='brand');
 if(BR){brandEl.innerHTML=`<div id="brt" style="font-size:78px;font-weight:900;color:#111">${BR.text||''}</div><img id="brl" src="${BR.logo}" style="width:820px">`;$('ov').appendChild(brandEl)}
 if(TIMED.tag)$('tag').innerHTML=`<span style="background:rgba(17,17,17,.75);color:#fff;padding:4px 22px 8px;border-radius:12px">${TIMED.tag}</span>`;
-cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div><div class="small">音声：VOICEVOX:${TIMED.voice}</div>`;
+cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div>${CREDIT?`<div class="small">音声：${CREDIT}</div>`:''}`;
 function fitPx(s,base,w=940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1:0.56;return Math.min(base,Math.floor(w/(u+0.6)))}
 let curHead=-1;
 function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHTML=(s.head||[]).map((l,j)=>`<span class="ln${j===s.hl?' hl':''}" style="font-size:${fitPx(l,j===s.hl?104:84)}px">${l}</span>`).join('')}
