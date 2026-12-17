@@ -132,6 +132,16 @@ def find_script(slug):
     return None
 
 
+def display_text(scene):
+    """ナレーションの文を、読む文章にする。古い台本は読み方をひらがなで say に書いているので、
+    見出しの「漢字（よみ）」を使って漢字に戻す（例: せんたくもう → 選択盲）"""
+    say = scene.get("say", "").strip()
+    for h in scene.get("head", []) or []:
+        for word, yomi in re.findall(r"([^\s（）「」]+)（([ぁ-んー]+)）", str(h)):
+            say = say.replace(yomi, word)
+    return say
+
+
 def caption_notes(caption):
     """キャプションから「📄 出典…」と「※注意書き」の段落を取り出す"""
     paras = [p.strip() for p in re.split(r"\n\s*\n", caption.strip()) if p.strip()]
@@ -156,8 +166,8 @@ def thread_posts(caption, slug="", ig_link=""):
         posts = [p.strip() for p in re.split(r"(?m)^---\s*$", open(own).read()) if p.strip()]
     elif sp:
         scenes = [s for s in sp.get("scenes", []) if s.get("say", "").strip()]
-        hooks = [s["say"].strip() for s in scenes if str(s.get("id", "")).startswith("hook")]
-        rest = [s["say"].strip() for s in scenes if not str(s.get("id", "")).startswith("hook")]
+        hooks = [display_text(s) for s in scenes if str(s.get("id", "")).startswith("hook")]
+        rest = [display_text(s) for s in scenes if not str(s.get("id", "")).startswith("hook")]
         if not hooks and rest:
             hooks, rest = rest[:1], rest[1:]
         posts = ["\n".join(hooks) + "\n\n🧵 どんな実験だったのか、スレッドで👇"]
