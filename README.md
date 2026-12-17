@@ -76,7 +76,9 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 ## Threads にも投稿する（任意）
 
 Secrets に `THREADS_ACCESS_TOKEN` を登録すると、インスタに出した動画を Threads にも同じ時間に自動で投稿する（`THREADS_USER_ID` は任意。空ならトークンの持ち主のアカウントに投稿する）。
-Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
+Threads では **スレッド形式** で出す。最初の投稿は実験のフック＋動画、それに返信する形で実験の中身（台本のナレーション）を順に、出典と注意書き、最後にインスタの動画のリンク。
+文章は台本（`experiments3d/eps/*/script.json`）から自動で作る。手で書きたいときは `experiments3d/threads/<slug>.txt` に、投稿ごとに `---` だけの行で区切って書く。
+出る文章は `python3 -I pipeline/threads.py preview experiments3d/ready/<slug>.caption.txt <slug>` で確かめられる（投稿はしない）。
 
 ### トークンの作り方（1回だけ）
 
