@@ -7,6 +7,7 @@ const EP=new URLSearchParams(location.search).get('ep');
 const W=1080,H=1920;
 const TIMED=await (await fetch(`eps/${EP}/out/timed.json`)).json();
 const SC=TIMED.scenes,TOTAL=TIMED.total,CIT=TIMED.citation;
+const CREDIT=TIMED.credit??`VOICEVOX:${TIMED.voice}`;  // Google の声のときは空（クレジット不要）
 
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(W,H,false);
@@ -82,7 +83,7 @@ const SHOTS=EPI.SHOTS;
 // overlay
 const $=id=>document.getElementById(id);
 const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl=$('follow');
-cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div><div class="small">音声：VOICEVOX:${TIMED.voice}</div>`;
+cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div>${CREDIT?`<div class="small">音声：${CREDIT}</div>`:''}`;
 function fitPx(s,base,w=940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1:0.56;return Math.min(base,Math.floor(w/(u+0.6)))}
 let curHead=-1;
 function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHTML=(s.head||[]).map((l,j)=>`<span class="ln${j===s.hl?' hl':''}" style="font-size:${fitPx(l,j===s.hl?104:84)}px">${l}</span>`).join('')}
