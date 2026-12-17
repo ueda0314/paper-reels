@@ -15,8 +15,7 @@
   GOOGLE_TTS_API_KEY   Cloud Text-to-Speech API のキー。クラウド環境の「ネットワークシークレット」に
                        キーを入れた場合（おすすめ）は不要: プロキシが X-Goog-Api-Key を付けるので、
                        声の一覧（無料）を1回取ってみて、通れば Google を使う
-  GOOGLE_TTS_VOICE     声の名前。台本の "gvoice" が優先。どちらも無ければ Google は使わない
-                       （2026-12-17 試聴で「微妙」とのことで、声が決まるまで既定は VOICEVOX）
+  GOOGLE_TTS_VOICE     声の名前（既定 ja-JP-Chirp3-HD-Achird、男性。2026-12-17 試聴で選ばれた）。台本の "gvoice" が優先
   GOOGLE_TTS_MARGIN    無料枠のうち使ってよい割合（既定 0.9）
 """
 import base64, datetime, glob, hashlib, json, os, subprocess, urllib.error, urllib.parse, urllib.request
@@ -134,7 +133,7 @@ class Narrator:
     def __init__(self, slug, items, cache, speaker=13, vv_name="青山龍星", gvoice=None):
         self.slug, self.items, self.cache = slug, items, cache
         self.speaker, self.vv_name = speaker, vv_name
-        self.gvoice = gvoice or os.environ.get("GOOGLE_TTS_VOICE", "")
+        self.gvoice = gvoice or os.environ.get("GOOGLE_TTS_VOICE", "ja-JP-Chirp3-HD-Achird")
         self.key = os.environ.get("GOOGLE_TTS_API_KEY", "")
         self.sent = 0
         os.makedirs(cache, exist_ok=True)
