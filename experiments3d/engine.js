@@ -82,6 +82,7 @@ const SHOTS=EPI.SHOTS;
 
 // overlay
 const $=id=>document.getElementById(id);
+if(TIMED.follow)$('follow').textContent=TIMED.follow;
 const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl=$('follow');
 cardEl.innerHTML=`<div class="ch">出典</div>${CIT.text}<div class="warn">${CIT.note||''}</div>${CREDIT?`<div class="small">音声：${CREDIT}</div>`:''}`;
 function fitPx(s,base,w=940){let u=0;for(const ch of s)u+=ch.charCodeAt(0)>255?1:0.56;return Math.min(base,Math.floor(w/(u+0.6)))}
