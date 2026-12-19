@@ -6,13 +6,21 @@
 Threads API には AI ラベルの指定が無い（2026年12月時点）ので、本文の最後に AI 作成の表記を入れる。
 
   python3 -I pipeline/threads.py check                                  # 接続テスト（投稿しない）
-  python3 -I pipeline/threads.py publish <動画URL> <キャプションファイル>   # 動画投稿
+  python3 -I pipeline/threads.py publish <動画URL> <キャプションファイル> [slug]   # 動画投稿（スレッド形式）
   python3 -I pipeline/threads.py refresh <出力ファイル>                  # 長期トークンを延長し、新しいトークンをファイルに書く（画面には出さない）
 
 長期トークンは60日で切れる。refresh すると、その日からまた60日使える（発行から24時間以上たっていること）。
 
-Threads の本文は500文字まで。キャプションが長いときは
-「1行目 + 出典のURL + 音声クレジット」に縮める（全文はインスタ・YouTube側にある）。
+Threads では「スレッド形式」で出す（最初の数行のインパクトが大事なため）:
+  1. 最初の投稿 = 実験のフック（「こんな実験があった」）+ 動画 + AI 表記
+  2. それに返信する形で、実験の中身を順に（台本のナレーションを数場面ずつ）
+  3. 出典と注意書き
+  4. 最後にインスタの動画のリンク（環境変数 IG_LINK があるとき）
+本文は台本 experiments3d/eps/*/script.json（裏どり済み）から自動で作る。
+手で書きたいときは experiments3d/threads/<slug>.txt を置く（投稿ごとに「---」だけの行で区切る。1つ目がフック）。
+台本が見つからない動画は、これまでどおりキャプションを縮めた1投稿にする。各投稿は500文字まで。
+
+  python3 -I pipeline/threads.py preview <キャプションファイル> [slug]   # 投稿する文章を表示するだけ
 """
 import json
 import os
@@ -28,6 +36,7 @@ USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
 ROOT = "https://graph.threads.net"
 BASE = ROOT + "/v1.0"
 LIMIT = 500
+DEFAULT_TAG = "心理学"  # 話題タグ（投稿案の "tag" で変えられる）
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 AI_NOTE = "🤖 この動画はAIツール（3DCG・合成音声）で作成しています"
 
@@ -101,26 +110,194 @@ def compose(caption):
     return shorten(caption, LIMIT - len(AI_NOTE) - 2) + "\n\n" + AI_NOTE
 
 
-def publish(video_url, caption_file):
-    need()
-    text = compose(open(caption_file).read())
-    c = call("POST", f"{USER}/threads", media_type="VIDEO", video_url=video_url, text=text)
-    cid = c["id"]
-    print("container:", cid)
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+REPLY_SIZE = 150  # 返信1つあたりの目安の文字数（スマホでさっと読める長さ）
+
+
+def find_script(slug):
+    """exp_hans1907 → experiments3d/eps/hans/script.json（台本の slug が hans1907_3d のように始まるもの）"""
+    key = re.sub(r"^exp_", "", slug or "")
+    if not key:
+        return None
+    names = {key, re.sub(r"\d+$", "", key)}  # hans1907 と hans のどちらの書き方にも合わせる
+    eps = os.path.join(REPO, "experiments3d", "eps")
+    for d in sorted(os.listdir(eps)) if os.path.isdir(eps) else []:
+        f = os.path.join(eps, d, "script.json")
+        try:
+            sp = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        if str(sp.get("slug", "")).split("_")[0] in names or d in names:
+            return sp
+    return None
+
+
+def display_text(scene):
+    """ナレーションの文を、読む文章にする。古い台本は読み方をひらがなで say に書いているので、
+    見出しの「漢字（よみ）」を使って漢字に戻す（例: せんたくもう → 選択盲）"""
+    say = scene.get("say", "").strip()
+    for h in scene.get("head", []) or []:
+        for word, yomi in re.findall(r"([^\s（）「」]+)（([ぁ-んー]+)）", str(h)):
+            say = say.replace(yomi, word)
+    return say
+
+
+def caption_notes(caption):
+    """キャプションから「📄 出典…」と「※注意書き」の段落を取り出す"""
+    paras = [p.strip() for p in re.split(r"\n\s*\n", caption.strip()) if p.strip()]
+    keep = []
+    for p in paras:
+        if p.startswith("📄") or p.startswith("※"):
+            # 音声クレジットの行は Threads では外す（動画の説明はインスタ側にある）
+            lines = [l for l in p.splitlines() if not l.startswith("音声:")]
+            keep.append("\n".join(lines).strip())
+    return keep
+
+
+def fit(text, limit=LIMIT):
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def load_plan(slug):
+    """experiments3d/threads/<slug>.json（オーナーが確認したフックの投稿案）。無ければ None"""
+    f = os.path.join(REPO, "experiments3d", "threads", f"{slug}.json") if slug else ""
+    if f and os.path.exists(f):
+        plan = json.load(open(f))
+        if plan.get("posts"):
+            return plan
+    return None
+
+
+def auto_posts(caption, slug):
+    """フックの投稿案が無い動画: 台本のナレーションからスレッドを作る（台本も無ければキャプションを縮めた1投稿）"""
+    sp = find_script(slug)
+    if not sp:
+        return [shorten(caption, LIMIT - len(AI_NOTE) - 2)]
+    scenes = [s for s in sp.get("scenes", []) if s.get("say", "").strip()]
+    hooks = [display_text(s) for s in scenes if str(s.get("id", "")).startswith("hook")]
+    rest = [display_text(s) for s in scenes if not str(s.get("id", "")).startswith("hook")]
+    if not hooks and rest:
+        hooks, rest = rest[:1], rest[1:]
+    posts = ["\n".join(hooks) + "\n\n🧵 どんな実験だったのか、スレッドで👇"]
+    cur = ""
+    for line in rest:
+        if cur and len(cur) + 1 + len(line) > REPLY_SIZE:
+            posts.append(cur)
+            cur = ""
+        cur = f"{cur}\n{line}" if cur else line
+    if cur:
+        posts.append(cur)
+    notes = caption_notes(caption)
+    if notes:
+        posts.append("\n\n".join(notes))
+    return posts
+
+
+def thread_posts(caption, slug="", ig_link="", which=0):
+    """スレッドの投稿のリスト。[0] が最初の投稿、残りは順に返信する。
+    which=0 は夜の動画つきの投稿、1 以降はその日のうちに出す文章だけの投稿（別の切り口のフック）"""
+    plan = load_plan(slug)
+    if plan:
+        p = plan["posts"][which]
+        posts = [p["text"].strip()] + [r.strip() for r in p.get("replies", []) if r.strip()]
+        if which == 0:  # 動画つきの投稿には、キャプションの出典も返信で付ける
+            srcs = [n for n in caption_notes(caption) if n.startswith("📄")]
+            if srcs:
+                posts.append("\n\n".join(srcs))
+    elif which == 0:
+        posts = auto_posts(caption, slug)
+    else:
+        raise SystemExit(f"{slug} にはフックの投稿案（experiments3d/threads/{slug}.json）がありません")
+    posts = [fit(p) for p in posts]
+    if which == 0:
+        if AI_LABEL:
+            posts[0] = fit(posts[0], LIMIT - len(AI_NOTE) - 2) + "\n\n" + AI_NOTE
+        if ig_link:
+            posts.append(f"🎬 インスタでも公開しています\n{ig_link}")
+    elif ig_link:
+        note = "（動画はAIツールで作成しています）" if AI_LABEL else ""
+        posts.append(f"🎬 この実験は、3Dアニメの動画で紹介しています{note}\n{ig_link}")
+    return posts
+
+
+def topic_tag(slug):
+    plan = load_plan(slug)
+    return (plan or {}).get("tag", "") or DEFAULT_TAG
+
+
+def wait_ready(cid, what):
     for _ in range(60):  # 最大10分待つ
         st = call("GET", cid, fields="status,error_message")
         print("status:", st.get("status"))
         if st.get("status") == "FINISHED":
-            break
+            return
         if st.get("status") in ("ERROR", "EXPIRED"):
-            raise SystemExit(f"動画の処理に失敗: {st}")
-        time.sleep(10)
-    else:
-        raise SystemExit("動画の処理が10分で終わりませんでした")
-    p = call("POST", f"{USER}/threads_publish", creation_id=cid)
+            raise SystemExit(f"{what}の処理に失敗: {st}")
+        time.sleep(10 if what == "動画" else 3)
+    raise SystemExit(f"{what}の処理が10分で終わりませんでした")
+
+
+def create(**params):
+    """投稿の入れ物を作る。話題タグが受け付けられないときは、タグなしでやり直す"""
+    try:
+        return call("POST", f"{USER}/threads", **params)
+    except SystemExit as e:
+        if params.get("topic_tag") and "topic_tag" in str(e):
+            print("WARNING-TAG: 話題タグを付けられなかったので、タグなしで投稿します")
+            params.pop("topic_tag")
+            return call("POST", f"{USER}/threads", **params)
+        raise
+
+
+def post_chain(posts, video_url="", tag=""):
+    """posts[0] を投稿し、残りを順に返信でつなげる。最初の投稿のリンクを返す"""
+    need()
+    first = dict(media_type="VIDEO", video_url=video_url) if video_url else dict(media_type="TEXT")
+    if tag:
+        first["topic_tag"] = tag
+    c = create(text=posts[0], **first)
+    print("container:", c["id"])
+    wait_ready(c["id"], "動画" if video_url else "投稿")
+    p = call("POST", f"{USER}/threads_publish", creation_id=c["id"])
     link = call("GET", p["id"], fields="permalink").get("permalink", "")
     print("published:", p["id"], link)
+    # 続きを返信でつなげる。途中で失敗しても最初の投稿は出ているので、警告だけにする
+    parent = p["id"]
+    for i, text in enumerate(posts[1:], 2):
+        try:
+            r = call("POST", f"{USER}/threads", media_type="TEXT", text=text, reply_to_id=parent)
+            wait_ready(r["id"], "返信")
+            parent = call("POST", f"{USER}/threads_publish", creation_id=r["id"])["id"]
+            print(f"reply {i}/{len(posts)}:", parent)
+        except SystemExit as e:
+            print(f"WARNING: {i}つ目の返信に失敗しました（最初の投稿は出ています）: {e}")
+            break
     return link
+
+
+def publish(video_url, caption_file, slug=""):
+    posts = thread_posts(open(caption_file).read(), slug, os.environ.get("IG_LINK", "").strip())
+    return post_chain(posts, video_url, topic_tag(slug))
+
+
+def publish_extra(slug, which):
+    """その日のうちに出す、文章だけの投稿（別の切り口のフック）"""
+    posts = thread_posts("", slug, os.environ.get("IG_LINK", "").strip(), int(which))
+    return post_chain(posts, "", topic_tag(slug))
+
+
+def preview(caption_file, slug=""):
+    caption = open(caption_file).read() if caption_file != "-" else ""
+    plan = load_plan(slug)
+    ig = os.environ.get("IG_LINK", "").strip() or "（インスタのリンク）"
+    for w in range(len(plan["posts"]) if plan else 1):
+        posts = thread_posts(caption, slug, ig, w)
+        print(f"===== {'夜（動画つき）' if w == 0 else f'切り口{w}（文章だけ）'}  話題タグ: {topic_tag(slug)} =====")
+        for i, t in enumerate(posts, 1):
+            body = len(t.replace(chr(10), ""))
+            print(f"--- {i}/{len(posts)}（{body}文字）{'最初の投稿' if i == 1 else '返信'} ---")
+            print(t)
 
 
 if __name__ == "__main__":
@@ -128,8 +305,12 @@ if __name__ == "__main__":
         check()
     elif sys.argv[1:2] == ["refresh"] and len(sys.argv) == 3:
         refresh(sys.argv[2])
-    elif sys.argv[1:2] == ["publish"] and len(sys.argv) == 4:
-        publish(sys.argv[2], sys.argv[3])
+    elif sys.argv[1:2] == ["publish"] and len(sys.argv) in (4, 5):
+        publish(*sys.argv[2:])
+    elif sys.argv[1:2] == ["extra"] and len(sys.argv) == 4:
+        publish_extra(sys.argv[2], sys.argv[3])
+    elif sys.argv[1:2] == ["preview"] and len(sys.argv) in (3, 4):
+        preview(*sys.argv[2:])
     else:
         print(__doc__)
         sys.exit(2)
