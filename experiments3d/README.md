@@ -37,7 +37,7 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
 
 1. Google のキーが無い → VOICEVOX（キーはクラウド環境の「ネットワークシークレット」に入れる。ホスト `texttospeech.googleapis.com`、ヘッダー名 `X-Goog-Api-Key`、プレフィックスは空。環境変数 `GOOGLE_TTS_API_KEY` でも動く）
-2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Wavenet-D`、男性。無料枠 月400万文字）
+2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Chirp3-HD-Achird`、男性。無料枠 月100万文字）
 3. 超える → **その動画から VOICEVOX**。翌月になれば自動で Google に戻る
 4. Google がエラーを返したら、その動画は全部 VOICEVOX で作り直す
 
