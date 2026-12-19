@@ -194,23 +194,25 @@ def auto_posts(caption, slug):
     return posts
 
 
-def thread_posts(caption, slug="", ig_link="", which=0):
+def thread_posts(caption, slug="", ig_link="", which=0, video=None):
     """スレッドの投稿のリスト。[0] が最初の投稿、残りは順に返信する。
     which=0 は夜の動画つきの投稿、1 以降はその日のうちに出す文章だけの投稿（別の切り口のフック）"""
+    if video is None:
+        video = which == 0
     plan = load_plan(slug)
     if plan:
         p = plan["posts"][which]
         posts = [p["text"].strip()] + [r.strip() for r in p.get("replies", []) if r.strip()]
-        if which == 0:  # 動画つきの投稿には、キャプションの出典も返信で付ける
+        if video:  # 動画つきの投稿には、キャプションの出典も返信で付ける
             srcs = [n for n in caption_notes(caption) if n.startswith("📄")]
             if srcs:
                 posts.append("\n\n".join(srcs))
-    elif which == 0:
+    elif video:
         posts = auto_posts(caption, slug)
     else:
         raise SystemExit(f"{slug} にはフックの投稿案（experiments3d/threads/{slug}.json）がありません")
     posts = [fit(p) for p in posts]
-    if which == 0:
+    if video:
         if AI_LABEL:
             posts[0] = fit(posts[0], LIMIT - len(AI_NOTE) - 2) + "\n\n" + AI_NOTE
         if ig_link:
@@ -283,7 +285,7 @@ def publish(video_url, caption_file, slug=""):
 
 def publish_extra(slug, which):
     """その日のうちに出す、文章だけの投稿（別の切り口のフック）"""
-    posts = thread_posts("", slug, os.environ.get("IG_LINK", "").strip(), int(which))
+    posts = thread_posts("", slug, os.environ.get("IG_LINK", "").strip(), int(which), video=False)
     return post_chain(posts, "", topic_tag(slug))
 
 
@@ -291,9 +293,11 @@ def preview(caption_file, slug=""):
     caption = open(caption_file).read() if caption_file != "-" else ""
     plan = load_plan(slug)
     ig = os.environ.get("IG_LINK", "").strip() or "（インスタのリンク）"
+    archive = bool(plan and plan.get("archive"))
     for w in range(len(plan["posts"]) if plan else 1):
-        posts = thread_posts(caption, slug, ig, w)
-        print(f"===== {'夜（動画つき）' if w == 0 else f'切り口{w}（文章だけ）'}  話題タグ: {topic_tag(slug)} =====")
+        video = w == 0 and not archive
+        posts = thread_posts(caption, slug, ig, w, video)
+        print(f"===== {'夜（動画つき）' if video else f'切り口{w}（文章だけ）'}  話題タグ: {topic_tag(slug)} =====")
         for i, t in enumerate(posts, 1):
             body = len(t.replace(chr(10), ""))
             print(f"--- {i}/{len(posts)}（{body}文字）{'最初の投稿' if i == 1 else '返信'} ---")
