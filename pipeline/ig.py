@@ -18,6 +18,10 @@ USER = os.environ.get("IG_USER_ID", "").strip()
 # システムユーザー / Facebookログインのトークン → graph.facebook.com
 HOST = "graph.instagram.com" if TOKEN.startswith("IG") else "graph.facebook.com"
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
+# 再生数などのインサイトに要る権限（ログインの種類で名前が違う）
+INSIGHTS_PERM = "instagram_business_manage_insights" if HOST == "graph.instagram.com" else "instagram_manage_insights"
+INSIGHTS_HINT = (f"再生・保存・シェアを取るには、権限 `{INSIGHTS_PERM}` を付けてトークンを作り直し、"
+                 "Secret `IG_ACCESS_TOKEN` を新しいトークンに更新してください（アプリに権限を足すだけでは、前に作ったトークンには付きません）。")
 
 
 def call(method, path, **params):
@@ -48,6 +52,23 @@ def check():
     lim = call("GET", f"{USER}/content_publishing_limit", fields="quota_usage,config")
     print("投稿枠:", json.dumps(lim.get("data", lim), ensure_ascii=False))
     print("OK: 接続できました（投稿はしていません）")
+    check_insights()
+
+
+def check_insights():
+    """直近の投稿のインサイト（再生・保存・シェア）が取れるか確かめる。取れなくても失敗にはしない"""
+    media = call("GET", f"{USER}/media", fields="id,timestamp", limit=1).get("data", [])
+    if not media:
+        print("インサイト: 投稿がまだ無いので確かめられません")
+        return
+    try:
+        r = call("GET", f"{media[0]['id']}/insights", metric="views,saved,shares")
+    except SystemExit as e:
+        print("WARNING: インサイト（再生数など）が取れません:", str(e)[:400])
+        print(INSIGHTS_HINT)
+        return
+    vals = {d["name"]: d["values"][0]["value"] for d in r.get("data", [])}
+    print(f"インサイト: OK（直近の投稿 {media[0].get('timestamp','')[:10]}: 再生 {vals.get('views','-')} / 保存 {vals.get('saved','-')} / シェア {vals.get('shares','-')}）")
 
 
 def publish(video_url, caption_file, cover_url=""):
