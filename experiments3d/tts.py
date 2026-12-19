@@ -8,13 +8,17 @@ except ImportError:
 ep=sys.argv[1];d=f"eps/{ep}";out=f"{d}/out";os.makedirs(out,exist_ok=True)
 sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
+OUTRO=sp.get("outro",OUTRO)  # 実験以外（落語など）は台本で差し替える
 scenes=sp["scenes"]+[{"id":"cite","say":sp["citation"]["say"],"head":[]},OUTRO]
 PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
 def item(s):
     hook=s["id"]=="hook"
     vv={"prePhonemeLength":0.05,"postPhonemeLength":0.1}
     if hook:vv["intonationScale"]=1.15
-    return {"text":s.get("yomi",s["say"]),"speed":1.0 if hook else sp.get("speed",1.12),"vv":vv}
+    vv.update(s.get("vv",{}))
+    it={"text":s.get("yomi",s["say"]),"speed":s.get("speed",1.0 if hook else sp.get("speed",1.12)),"vv":vv}
+    if s.get("speaker") is not None and sp.get("gvoice") is None:it["speaker"]=s["speaker"]  # VOICEVOX のスタイル（例: 青山龍星 熱血=81）
+    return it
 nar=Narrator(ep,[item(s) for s in scenes],f"{out}/cache",speaker=sp.get("speaker",13),vv_name=sp.get("voice","青山龍星"),gvoice=sp.get("gvoice"))
 def run():
     t=0;timed=[]
@@ -29,6 +33,6 @@ try:t,timed=run()
 except GoogleFailed as ex:nar.fallback(ex);t,timed=run()
 finally:nar.finish()
 cr=nar.credit()
-json.dump({"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
+json.dump({"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"follow":sp.get("follow"),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]
 print("キャプションの音声クレジット:",("音声: "+cr) if cr else "（Google の声なので不要。VOICEVOX の行は消す）")
