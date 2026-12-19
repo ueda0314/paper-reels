@@ -8,13 +8,18 @@ except ImportError:
 ep=sys.argv[1];d=f"eps/{ep}";out=f"{d}/out";os.makedirs(out,exist_ok=True)
 sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
-scenes=sp["scenes"]+[{"id":"cite","say":sp["citation"]["say"],"head":[]},OUTRO]
-PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
+OUTRO=sp.get("outro",OUTRO)  # 案件動画などで締めを変えるとき
+CITE={"id":"cite","say":sp["citation"]["say"],"head":[]}
+# cite_last: 締め（リンクの案内など）を出典の前に置く
+scenes=sp["scenes"]+([OUTRO,CITE] if sp.get("cite_last") else [CITE,OUTRO])
+if sp.get("no_cite"):scenes=[x for x in scenes if x["id"]!="cite"]  # 出典は読まずに締めの場面の下に表示
+if sp.get("brand"):scenes.append(dict(sp["brand"],id="brand",head=[]))  # 最後にブランド名とロゴ
+PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6,"brand":1.4}
 def item(s):
     hook=s["id"]=="hook"
     vv={"prePhonemeLength":0.05,"postPhonemeLength":0.1}
     if hook:vv["intonationScale"]=1.15
-    return {"text":s.get("yomi",s["say"]),"speed":1.0 if hook else sp.get("speed",1.12),"vv":vv}
+    return {"text":s.get("yomi",s["say"]),"speed":sp.get("hook_speed",1.0) if hook else sp.get("speed",1.12),"vv":vv}
 nar=Narrator(ep,[item(s) for s in scenes],f"{out}/cache",speaker=sp.get("speaker",13),vv_name=sp.get("voice","青山龍星"),gvoice=sp.get("gvoice"))
 def run():
     t=0;timed=[]
@@ -29,6 +34,6 @@ try:t,timed=run()
 except GoogleFailed as ex:nar.fallback(ex);t,timed=run()
 finally:nar.finish()
 cr=nar.credit()
-json.dump({"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
+json.dump({"follow":sp.get("follow"),"refs":sp.get("no_cite",False),"tag":sp.get("tag"),"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]
 print("キャプションの音声クレジット:",("音声: "+cr) if cr else "（Google の声なので不要。VOICEVOX の行は消す）")
