@@ -75,9 +75,34 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 
 ## Threads にも投稿する（任意）
 
-Instagram と同じ Meta のアプリで、Threads 用のトークンを別に作る。Secrets に `THREADS_USER_ID` と `THREADS_ACCESS_TOKEN`（権限 `threads_basic`, `threads_content_publish`）を登録すると有効になる。
-Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
-長期トークンは60日で切れるので、切れる前に作り直す。
+Secrets に `THREADS_ACCESS_TOKEN` を登録すると、インスタに出した動画を Threads にも同じ時間に自動で投稿する（`THREADS_USER_ID` は任意。空ならトークンの持ち主のアカウントに投稿する）。
+Threads では **スレッド形式** で出す。最初の投稿は実験のフック＋動画、それに返信する形で実験の中身（台本のナレーション）を順に、出典と注意書き、最後にインスタの動画のリンク。
+オーナーが確認したフックの投稿案 `experiments3d/threads/<slug>.json` があればそれを使い、無い動画は台本（`experiments3d/eps/*/script.json`）のナレーションから自動で作る。
+投稿案があると、夜の動画のあと **threads-extra** ワークフローが、同じ実験の別の切り口（文章だけ）を夜22時・朝7時半・昼12時ごろに1本ずつ出す（`posts` の2つ目以降を順に。インスタのリンク付き）。
+さらに、これまでに投稿した動画につなげる短い投稿（80文字以下・絵文字入り）を、朝6時半・10時・15時・17時半ごろに1本ずつ出す。題材は `"archive": true` の投稿案がある過去の動画で、いちばん長く出していない動画から順に回す。
+投稿案の形: `{"tag": "心理学", "posts": [{"text": "最初の投稿（80〜150文字）", "replies": ["返信", ...]}, ...]}`。`posts[0]` が夜の動画つきの投稿。
+出る文章は `python3 -I pipeline/threads.py preview experiments3d/ready/<slug>.caption.txt <slug>` で確かめられる（投稿はしない）。
+
+### トークンの作り方（1回だけ）
+
+1. [Meta for Developers](https://developers.facebook.com/apps/) で、インスタ用とは別に新しいアプリを作る。「ユースケース」で **Threads API にアクセス** を選ぶ
+2. アプリの **ユースケース → Threads API にアクセス → カスタマイズ（設定）** で、権限 `threads_basic` と `threads_content_publish` を追加する
+3. **アプリの役割 → 役割 → メンバーを追加 → Threads テスター** で、投稿したい Threads アカウントを招待する
+4. Threads（アプリかウェブ）で **設定 → アカウント → ウェブサイトのアクセス許可 → 招待** を開き、招待を承認する
+5. 2 の設定画面にある **ユーザートークン生成ツール（User Token Generator）** で、そのアカウントの「アクセストークンを生成」を押し、表示されたトークン（`TH` で始まる長い文字列）をコピーする（60日有効の長期トークン）。画面が見つからないときは、[Graph API エクスプローラ](https://developers.facebook.com/tools/explorer/) でホストを `threads.net` にして同じ2つの権限でトークンを作る
+6. GitHub のこのリポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `THREADS_ACCESS_TOKEN`、値にトークンを貼って保存する
+7. **Actions → ig-check → Run workflow** で、Threads のアカウント名が表示されれば完了（投稿はしない）
+
+### トークンを自動で延長する（おすすめ）
+
+トークンは60日で切れる。**threads-token** ワークフローが毎週月曜に延長して Secrets を書き換えるので、次の個人用トークンを1つ登録しておけば作り直しは要らない。
+
+1. GitHub の **Settings（自分のアカウント）→ Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+2. Repository access は **Only select repositories** で `paper-reels` だけを選び、Permissions の **Secrets** を **Read and write** にする（他は触らない）。有効期限は最長（1年など）にする
+3. できたトークンを、このリポジトリの Secrets に名前 `GH_SECRETS_TOKEN` で登録する（TikTok 用に `TIKTOK_SECRET_WRITER` をもう登録してあれば、それがそのまま使われるので、この 1〜3 は要らない）
+4. **Actions → threads-token → Run workflow** を1回動かして、緑になれば完了（トークンを作ってから24時間以上たってから動かす）
+
+延長に失敗したり、トークンが切れたりしたときは「Threads のトークンを作り直してください」という Issue が立つ。そのときは上の 5〜6 をやり直す。
 
 ## TikTok にも送る（任意）
 

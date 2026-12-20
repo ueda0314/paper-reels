@@ -12,7 +12,9 @@
 
 環境変数:
   TTS_ENGINE           auto（既定）/ google / voicevox   google は枠を超えていても止めずに使う（料金に注意）
-  GOOGLE_TTS_API_KEY   Cloud Text-to-Speech API のキー
+  GOOGLE_TTS_API_KEY   Cloud Text-to-Speech API のキー。クラウド環境の「ネットワークシークレット」に
+                       キーを入れた場合（おすすめ）は不要: プロキシが X-Goog-Api-Key を付けるので、
+                       声の一覧（無料）を1回取ってみて、通れば Google を使う
   GOOGLE_TTS_VOICE     声の名前（既定 ja-JP-Wavenet-D、男性）。台本の "gvoice" が優先
   GOOGLE_TTS_MARGIN    無料枠のうち使ってよい割合（既定 0.9）
 """
@@ -90,13 +92,29 @@ def _cache_path(cache, *key):
     return os.path.join(cache, hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()[:24] + ".wav")
 
 
+def _headers(key):
+    h = {"Content-Type": "application/json"}
+    if key:
+        h["X-Goog-Api-Key"] = key
+    return h
+
+
+def google_reachable(key=""):
+    """キーが使えるか（ネットワークシークレット経由を含む）を、料金のかからない声の一覧で確かめる"""
+    try:
+        r = urllib.request.Request("https://texttospeech.googleapis.com/v1/voices?languageCode=ja-JP", headers=_headers(key))
+        return bool(json.loads(urllib.request.urlopen(r, timeout=20).read()).get("voices"))
+    except Exception:
+        return False
+
+
 def _google(text, voice, rate, key):
     body = {"input": {"text": text},
             "voice": {"languageCode": "-".join(voice.split("-")[:2]), "name": voice},
             "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 48000, "speakingRate": rate}}
     req = urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize",
                                  data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "X-Goog-Api-Key": key})
+                                 headers=_headers(key))
     return base64.b64decode(json.loads(urllib.request.urlopen(req, timeout=60).read())["audioContent"])
 
 
@@ -129,8 +147,8 @@ class Narrator:
         if mode == "voicevox":
             print("声: VOICEVOX（TTS_ENGINE=voicevox）")
             return "voicevox"
-        if not self.key:
-            print("声: VOICEVOX（GOOGLE_TTS_API_KEY が無いため）")
+        if not self.key and not google_reachable():
+            print("声: VOICEVOX（Google のキーが無いため。環境変数 GOOGLE_TTS_API_KEY もネットワークシークレットも見つからない）")
             return "voicevox"
         t = tier(self.gvoice)
         need = sum(len(it["text"]) for it in self.items if not os.path.exists(self._gpath(it)))
@@ -167,9 +185,10 @@ class Narrator:
                 open(c, "wb").write(w)
             data = open(c, "rb").read()
         else:
-            c = _cache_path(self.cache, "voicevox", self.speaker, it["speed"], it.get("vv", {}), it["text"])
+            spk = it.get("speaker", self.speaker)  # 落語などで登場人物ごとにスタイルを変えるとき（同じ青山龍星の中で）
+            c = _cache_path(self.cache, "voicevox", spk, it["speed"], it.get("vv", {}), it["text"])
             if not os.path.exists(c):
-                open(c, "wb").write(_voicevox(it["text"], self.speaker, it["speed"], it.get("vv", {})))
+                open(c, "wb").write(_voicevox(it["text"], spk, it["speed"], it.get("vv", {})))
             data = open(c, "rb").read()
         open(path, "wb").write(data)
 

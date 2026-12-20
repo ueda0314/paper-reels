@@ -26,7 +26,7 @@ fi
 python3 -I pipeline/ig.py publish "$url" "dl/$slug.caption.txt" $cover | tee result.txt
 link=$(sed -n 's/^published: [^ ]* //p' result.txt)
 
-bash pipeline/post_more.sh "$tag" "$slug" | tee more.txt
+IG_LINK="$link" bash pipeline/post_more.sh "$tag" "$slug" | tee more.txt
 more=$(sed -n '/^---more---$/,$p' more.txt | sed 1d)
 
 gh label create posted --color 0E8A16 --description "投稿済み" --force >/dev/null

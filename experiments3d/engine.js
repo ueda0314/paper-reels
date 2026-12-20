@@ -82,6 +82,7 @@ const SHOTS=EPI.SHOTS;
 
 // overlay
 const $=id=>document.getElementById(id);
+if(TIMED.follow)$('follow').textContent=TIMED.follow;
 const headEl=$('head'),capEl=$('cap'),labsEl=$('labs'),cardEl=$('card'),followEl=$('follow');
 if(TIMED.follow)followEl.textContent=TIMED.follow;
 // 出典を読まないとき: 締めの場面の下に参考文献として小さく出す

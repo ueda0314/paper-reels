@@ -14,17 +14,45 @@ def env(d, a=0.005, r=None):
     e = np.minimum(1, k / a)
     return e * np.exp(-k / (r or d / 4))
 
+CUE = T.get("sfx", {})
+RK = CUE.get("rakugo")  # 落語: パッド・ドーン・場面ごとのシュッを使わず、拍子木と三味線ふうの音にする
+
+def hyoshigi(at, g=.5):  # 拍子木: 堅い木を打つ短い高音
+    d = .25; k = np.arange(int(d * SR)) / SR
+    sig = (np.sin(2 * np.pi * 1850 * k) + .6 * np.sin(2 * np.pi * 2730 * k) + .3 * np.sin(2 * np.pi * 4100 * k)) * np.exp(-k / .035)
+    add(sig + .4 * rng.standard_normal(len(k)) * np.exp(-k / .004), at, g)
+
+def pluck(at, f, g=.25, d=1.4):  # 三味線ふうの撥音（Karplus-Strong）
+    N = int(SR / f); buf = rng.uniform(-1, 1, N); out = np.zeros(int(d * SR))
+    for i in range(len(out)):
+        out[i] = buf[i % N]; buf[i % N] = .5 * (buf[i % N] + buf[(i + 1) % N]) * .996
+    add(out * np.minimum(1, np.arange(len(out)) / 40), at, g)
+
+if RK:
+    hyoshigi(0.0); hyoshigi(0.32, .45)
+    if "title" in S:
+        st = S["title"]["start"]
+        for j, f in enumerate([330, 440, 494, 659, 494, 440]):
+            pluck(st + 0.05 + j * 0.22, f, .22)
+    if "yawn" in S:  # のんびりした川の音（やわらかいノイズ）
+        s = S["yawn"]; s0 = S.get("shisho2", s)
+        d = s["start"] + s["len"] - s0["start"]; w = rng.standard_normal(int(d * SR))
+        w = np.convolve(w, np.ones(400) / 400, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** .5
+        add(w, s0["start"], 1.2)
+    if "cite" in S:
+        hyoshigi(S["cite"]["start"] + .05); hyoshigi(S["cite"]["start"] + .4, .45); hyoshigi(S["cite"]["start"] + .6, .4)
+
 # ambient pad: soft minor chord, slow swell; darker during dark scenes
 pad = np.zeros(n)
 for f, g in [(110, 1), (130.8, .6), (164.8, .7), (220, .35), (329.6, .15)]:
     pad += g * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.11 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t + f))
-x += 0.035 * pad * np.minimum(1, t / 0.4)
+x += 0 if RK else 0.035 * pad * np.minimum(1, t / 0.4)
 
 # hook impact: sub drop + noise burst at 0
 d = 1.6; k = np.arange(int(d * SR)) / SR
 boom = np.sin(2 * np.pi * (70 * k - 12 * k * k)) * np.exp(-k / 0.45)
-add(boom, 0.0, 0.55)
-add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0.12)
+add(boom, 0.0, 0 if RK else 0.55)
+add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0 if RK else 0.12)
 
 # heartbeat during hook2 (tension)
 def thump(at, g):
@@ -35,7 +63,7 @@ for b in (np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85) if h else [])
     thump(b, .35); thump(b + .22, .22)
 
 # whoosh on every scene change
-for s in T["scenes"][1:]:
+for s in ([] if RK else T["scenes"][1:]):
     d = .35; w = rng.standard_normal(int(d * SR))
     w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 2
     add(w, s["start"] - 0.12, 0.25)
@@ -44,7 +72,6 @@ for s in T["scenes"][1:]:
 def pop(at, f=880, g=.18):
     d = .12; k = np.arange(int(d * SR)) / SR
     add(np.sin(2 * np.pi * (f + 900 * k) * k) * np.exp(-k / .03), at, g)
-CUE = T.get("sfx", {})
 for sid, at, f in CUE.get("pops", []):
     if sid in S: pop(S[sid]["start"] + at, f)
 for sid in CUE.get("ticks", []):
