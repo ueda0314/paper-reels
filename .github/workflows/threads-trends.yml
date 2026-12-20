@@ -1,0 +1,35 @@
+name: threads-trends
+
+# 週に1回、Threads の「伸びている言葉」をまとめて Issue に書く（投稿文を書くときの材料。自動では投稿に入れない）。
+# 自分の投稿の成績（threads_manage_insights）と、話題の投稿のキーワード検索（threads_keyword_search）。
+on:
+  schedule:
+    - cron: "7 0 * * 1" # 毎週月曜 9:07（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install budoux==0.7.0
+      - name: Report
+        run: |
+          [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }
+          python3 -I pipeline/threads_trends.py report --out trends.md
+          gh label create threads-trends --color 1D76DB --description "Threads の伸びている言葉" --force >/dev/null
+          n=$(gh issue list --label threads-trends --state open --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file trends.md
+          else
+            gh issue create --title "Threads の伸びている言葉（週報）" --label threads-trends --body-file trends.md
+          fi
