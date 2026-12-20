@@ -6,7 +6,7 @@
 # 結果は Markdown の箇条書きで標準出力の最後に「---more---」の後ろに出す。
 # 必要な環境変数: GH_TOKEN, GITHUB_REPOSITORY と、各 SNS の Secrets
 #   YouTube: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN（任意で YT_PRIVACY）
-#   Threads: THREADS_USER_ID, THREADS_ACCESS_TOKEN
+#   Threads: THREADS_ACCESS_TOKEN（任意で THREADS_USER_ID）。IG_LINK があると、スレッドの最後にインスタのリンクを返信する
 #   TikTok: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REFRESH_TOKEN（任意で TIKTOK_MODE, TIKTOK_PRIVACY,
 #           TIKTOK_SECRET_WRITER … リフレッシュトークンが新しくなったとき Secrets を自動で書き換えるためのトークン）
 #   Facebook: FB_PAGE_ID, FB_PAGE_TOKEN（ページアクセストークン）
@@ -48,7 +48,7 @@ for p in $want; do
     threads)
       ( [ -f "dl-more/$slug.caption.txt" ] || gh release download "$tag" --pattern "$slug.caption.txt" --dir dl-more ) &&
       url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$slug.mp4") &&
-      python3 -I pipeline/threads.py publish "$url" "dl-more/$slug.caption.txt" 2>&1 | tee "$log"
+      python3 -I pipeline/threads.py publish "$url" "dl-more/$slug.caption.txt" "$slug" 2>&1 | tee "$log"
       ok=${PIPESTATUS[0]} ;;
     tiktok)
       ( [ -f "dl-more/$slug.mp4" ] || gh release download "$tag" --pattern "$slug.mp4" --dir dl-more ) &&

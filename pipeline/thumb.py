@@ -8,7 +8,8 @@ script.json の "thumb" を使う:
     "t":  40.5,                                        # 動画の何秒目の場面を中央に使うか
     "by": "Darley & Batson",                           # 下に小さく出す著者（任意）
     "year": 1973,                                      # 任意。無ければ出典の文から拾う
-    "band": [540, 1290]                                # 任意。動画(1080x1920)から切り出す縦の範囲
+    "band": [540, 1290],                               # 任意。動画(1080x1920)から切り出す縦の範囲
+    "tag": "古典落語", "stamp": "つづく…"                 # 任意。上の帯と判の文字（実験以外の動画用）
   }
 "thumb" が無いときは、冒頭フックの見出し（scenes[0].head）と動画の 1/3 地点の場面を使う。
 
@@ -165,8 +166,8 @@ def stamp(img, cx, cy, text="結果は…？"):
     img.alpha_composite(bg, (int(cx - bg.width / 2), int(cy - bg.height / 2)))
 
 
-def tag(img, year, y=236):
-    text = f"{year}年の実験" if year else "実在した実験"
+def tag(img, year, y=236, text=None):
+    text = text or (f"{year}年の実験" if year else "実在した実験")
     f = font(44, "Bold")
     tw = int(f.getlength(text))
     x = (W - tw) // 2
@@ -188,10 +189,10 @@ def make(script_path, video, out):
     script = json.load(open(script_path, encoding="utf-8"))
     th = spec(script)
     img = background().convert("RGBA")
-    tag(img, th.get("year"))
+    tag(img, th.get("year"), text=th.get("tag"))  # 実験以外（落語など）は "tag" で上の帯を差し替える
     y = headline(img, th["q"], 340)
     x, cy, cw, ch = card(img, grab(video, th.get("t")), y + 30, 1560, th.get("band") or (540, 1290))
-    stamp(img, x + cw - 170, cy + ch - 30)
+    stamp(img, x + cw - 170, cy + ch - 30, th.get("stamp") or "結果は…？")
     footer(img, th.get("by"), th.get("year"))
     img.convert("RGB").save(out, "JPEG", quality=90, optimize=True)
     print("thumb:", out)
