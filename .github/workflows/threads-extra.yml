@@ -1,0 +1,59 @@
+name: threads-extra
+
+# Threads に文章だけの投稿を出す（中身は experiments3d/threads/<slug>.json、オーナー確認済み）。
+#  ・今の動画の別の切り口: 夜 22:00〜 / 朝 7:30〜 / 昼 12:00〜
+#  ・これまでの動画につなげる投稿: 朝 6:30〜 / 10:00〜 / 15:00〜 / 17:30〜
+# 枠の判定は pipeline/threads_extra.py（日本時間）。
+# GitHub の定期実行は遅れることがあるので、枠の時間帯の中で20分おきに起動し、その枠をまだ使っていないときだけ出す。
+# 毎日の Claude の予約タスクからも起動する（daily-post と同じ考え方）。
+on:
+  schedule:
+    - cron: "*/20 0-9,13,14,21-23 * * *" # UTC。日本時間の 6〜19時・22〜24時
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "時間帯の外でも、いちばん近い枠として今すぐ出す"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: threads-extra
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      FORCE: ${{ inputs.force || false }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick
+        id: pick
+        run: |
+          [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }
+          f=""; [ "$FORCE" = true ] && f="--force"
+          python3 -I pipeline/threads_extra.py pick $f | tee -a "$GITHUB_OUTPUT"
+
+      - name: Post to Threads
+        if: steps.pick.outputs.idx != ''
+        env:
+          IG_LINK: ${{ steps.pick.outputs.ig }}
+        run: |
+          python3 -I pipeline/threads.py extra "${{ steps.pick.outputs.slug }}" "${{ steps.pick.outputs.idx }}" | tee result.txt
+          link=$(sed -n 's/^published: [^ ]* //p' result.txt)
+          [ -n "$link" ] || { echo "投稿のリンクが取れませんでした"; exit 1; }
+          python3 -I pipeline/threads_extra.py mark "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}" "${{ steps.pick.outputs.idx }}" "$link"
+
+      - name: Report failure
+        if: failure() && steps.pick.outputs.issue != ''
+        run: |
+          gh issue comment "${{ steps.pick.outputs.issue }}" --body "❌ Threads の追加投稿（切り口${{ steps.pick.outputs.idx }}）に失敗しました。次の枠でもう一度試します。ログ: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

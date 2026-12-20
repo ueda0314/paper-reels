@@ -152,7 +152,9 @@ jobs:
           esac
           PLATFORMS=$(printf '%s' "$PLATFORMS" | sed 's/thumb//g' | xargs)
           if [ -n "$PLATFORMS" ]; then
-            bash pipeline/post_more.sh "$tag" "$slug" $PLATFORMS | tee more.txt
+            # Threads の最後の返信に付けるインスタのリンク（この Issue の投稿済みコメントから探す）
+            IG_LINK=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments?per_page=100" --jq '.[].body' | grep -oE 'https://www\.instagram\.com/reel/[A-Za-z0-9_-]+/?' | tail -1 || true)
+            IG_LINK="$IG_LINK" bash pipeline/post_more.sh "$tag" "$slug" $PLATFORMS | tee more.txt
             more="$more
           $(sed -n '/^---more---$/,$p' more.txt | sed 1d)"
           fi
