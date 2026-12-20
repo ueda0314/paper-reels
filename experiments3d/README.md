@@ -66,6 +66,23 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
+## クイズ形式（`quiz.js`）
+
+動画が始まった瞬間に「スタート！ 問題です。」と出し、3択の問題 → 実験の説明（上に選択肢の帯を残す）→ 3・2・1 → 正解に 〇・ほかに × → 数字と解釈 →「コメントで教えて」の順にする。
+scene.js で `import quiz from '../../quiz.js'` し、`update()` の中で毎フレーム `Q.frame(mode,u,s,{revealAt:0.8})` を呼ぶ。
+
+| mode | 画面 |
+|---|---|
+| `start` | 「スタート！」の札と光の放射、「問題」の札（台本の最初の場面 `hook`） |
+| `ask` | 問題と A・B・C の選択肢のパネル（`rowsAt` で1つずつ出す） |
+| `strip` | 画面の上に小さな「答えは？ A… B… C…」の帯（説明のあいだ答えを待たせる） |
+| `count` | ナレーションのあとの無音に 3・2・1（台本で `"pad": 3.5`、効果音 `"countdown": ["count"]`） |
+| `reveal` | 正解に赤い 〇、ほかに ×（塗りつぶさない） |
+
+- 効果音: `"fanfare": [["hook",0]]`（スタート）、`"countdown": ["count"]`、`"ding": [["reveal",0.85]]`（`sfx.py`）
+- 選択肢は数字ではなく「下がる／変わらない／上がる」のような言葉にする（予想の場面で本当の数字を出さないため）。帯に入りきらないときは `short` で短い言い方を渡す
+- 2問目を出すときは `quiz({...,label:'Q2'})` をもう1つ作る（例: `eps/quiz_copy`）
+
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |
@@ -91,3 +108,6 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
+| quiz_wallet | クイズ: 落とした財布（お金入りだと戻る？） | Cohn et al. (2019) Science 365(6448) 70–73 |
+| quiz_copy | クイズ: コピー機の「〜なので」（2問） | Langer, Blank & Chanowitz (1978) JPSP 36(6) 635–642 |
+| quiz_ox | クイズ: 牛の重さ当て（800人の真ん中） | Galton (1907) Nature 75 450–451 |

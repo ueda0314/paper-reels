@@ -83,6 +83,23 @@ for sid, at in CUE.get("coins", []):  # coin shower: bright metallic clinks
         for j in range(9):
             d = .18; k = np.arange(int(d * SR)) / SR; f = 2400 + 700 * rng.random()
             add((np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 2.76 * k)) * np.exp(-k / .04), S[sid]["start"] + at + j * 0.07 + 0.03 * rng.random(), .07)
+# クイズ用（quiz.js）: fanfare=スタート！の合図 / countdown=語りのあとの 3・2・1 の電子音 / ding=正解の音
+def tone(fs, d, g, at, decay=None):
+    k = np.arange(int(d * SR)) / SR
+    add(sum(np.sin(2 * np.pi * f * k) for f in fs) / len(fs) * np.minimum(1, k / 0.005) * np.exp(-k / (decay or d / 3)), at, g)
+for sid, at in CUE.get("fanfare", []):
+    if sid in S:
+        for j, f in enumerate([523, 659, 784]): tone([f, f * 2], .16, .16, S[sid]["start"] + at + j * .1)
+        tone([1047, 1319, 1568], .9, .2, S[sid]["start"] + at + .3, .35)
+for sid in CUE.get("countdown", []):
+    if sid not in S: continue
+    s = S[sid]
+    for j in range(3): tone([880], .14, .2, s["start"] + s["dur"] + j)
+    tone([1760], .45, .2, s["start"] + s["dur"] + 3)
+for sid, at in CUE.get("ding", []):
+    if sid in S:
+        tone([988, 1976], .5, .22, S[sid]["start"] + at, .2); tone([1319, 2637], 1.0, .22, S[sid]["start"] + at + .14, .4)
+
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
