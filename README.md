@@ -169,6 +169,22 @@ Facebook の Secrets が無いあいだは何もしない。登録すると、�
 7. Actions → ig-check → Run workflow で「ページ: ◯◯」と「期限: なし」が出れば完了
 8. 最初の投稿のあと、ログインしていないブラウザ（シークレットウィンドウ）でページを開き、動画が見えるか確かめる。見えないときはアプリが「開発」モードのままなので、アプリの画面上部で **「公開」（Live）** に切り替える（プライバシーポリシーの URL には `docs/privacy.md` が使える）
 
+## Notion の「動画管理」表とつなぐ（任意）
+
+Notion の表で、候補・制作中・確認待ち・投稿待ち・投稿済み・見送りと成績をまとめて見られる。**notion-sync** ワークフローが1日1回、状況と成績を書き込む（AI は使わない）。`NOTION_TOKEN` が無いあいだは何もしない。
+
+- 「操作」で **投稿待ちに入れる** / **見送る** を選ぶと、`/approve` / `/reject` と同じことをする。読み取るのは毎朝の notion-sync と、daily-post が動くとき（毎晩の投稿の直前を含む）
+- 炎上リスク・理由・次の一手の欄は人が書く場所で、プログラムは変えない。リポジトリは公開なので、こうしたメモは Issue ではなく Notion に書く
+- 「見直し候補」は、投稿から7日たった動画のうち、Instagram の再生が同じジャンルの中央値の半分以下のものに付く（同じジャンルで5本たまってから）
+- Instagram の再生・保存・シェアには、`instagram_manage_insights` の権限が付いた `IG_ACCESS_TOKEN` が要る。無ければいいねとコメントだけ入る
+
+### 設定（1回だけ）
+
+1. [Notion の Developer connections](https://app.notion.com/developers/connections) → **New connection**。名前を入れ、Authentication method は **API token** を選び、**Create connection**
+2. **Content access** タブ → **Edit access** で「動画管理」の表だけを選ぶ。**Configuration** タブで **API token** をコピーする
+3. GitHub の Settings → Secrets and variables → Actions → **New repository secret** で、名前 `NOTION_TOKEN` として登録する
+4. Actions → **notion-sync** → Run workflow で動かし、最後に「Notion: 完了」と出れば完了
+
 ## AI ラベル（自動で付く）
 
 動画は 3DCG と合成音声（AI）で作っているので、自動投稿では各 SNS に AI 使用を申告する。
