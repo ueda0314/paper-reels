@@ -30,6 +30,8 @@ def words(texts):
     parser = budoux.load_default_japanese_parser()
     c = collections.Counter()
     for t in texts:
+        # 毎回付ける定型文（AI 表記・論文のリンク）は数えない
+        t = "\n".join(l for l in t.splitlines() if th.AI_NOTE not in l and not l.startswith("📄"))
         seen = set()
         for chunk in parser.parse(re.sub(r"https?://\S+|#\S+|\s+", " ", t)):
             w = re.sub(r"[\s、。！？!?「」『』（）()…・,.:：;；\"'“”]+", "", chunk)
