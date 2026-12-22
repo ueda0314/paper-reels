@@ -22,6 +22,7 @@ Threads では「スレッド形式」で出す（最初の数行のインパク
 
   python3 -I pipeline/threads.py preview <キャプションファイル> [slug]   # 投稿する文章を表示するだけ
 """
+import base64
 import json
 import os
 import re
@@ -36,8 +37,11 @@ USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
 ROOT = "https://graph.threads.net"
 BASE = ROOT + "/v1.0"
 LIMIT = 500
-# 1投稿だけで出す（既定）。THREADS_REPLIES=1 にすると「返信でつなげる」形にする
-SINGLE = os.environ.get("THREADS_REPLIES", "").strip() not in ("1", "true", "yes")
+# 返信でつなげる（既定）。THREADS_REPLIES=0 にすると、返信なしの1投稿だけで出す
+SINGLE = os.environ.get("THREADS_REPLIES", "").strip() in ("0", "false", "no")
+# 返信は、最初の投稿から少し時間をあけて付ける（すぐ付けるとプロフィールで2つ目まで並んで見えるため。試している設定）
+# 0 にすると、すぐ続けて付ける
+REPLY_DELAY = int(os.environ.get("THREADS_REPLY_DELAY", "60") or 0)  # 分
 HOOK_MAX = 30  # 最初の投稿（フック）の文字数の目安。プロフィールやフィードでぱっと読める長さ
 DEFAULT_TAG = "心理学"  # 話題タグ（投稿案の "tag" で変えられる）
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
@@ -286,18 +290,45 @@ def post_chain(posts, video_url="", tag="", link=""):
     p = call("POST", f"{USER}/threads_publish", creation_id=c["id"])
     link = call("GET", p["id"], fields="permalink").get("permalink", "")
     print("published:", p["id"], link)
-    # 続きを返信でつなげる。途中で失敗しても最初の投稿は出ているので、警告だけにする
-    parent = p["id"]
-    for i, text in enumerate(posts[1:], 2):
+    if len(posts) > 1:
+        if REPLY_DELAY > 0 and later(p["id"], posts[1:]):
+            print(f"返信 {len(posts) - 1} 件は {REPLY_DELAY} 分後に付けます（threads-replies）")
+        else:
+            reply_chain(p["id"], posts[1:])
+    return link
+
+
+def reply_chain(parent, texts):
+    """parent に texts を順に返信でつなげる。途中で失敗しても最初の投稿は出ているので、警告だけにする"""
+    need()
+    for i, text in enumerate(texts, 2):
         try:
             r = call("POST", f"{USER}/threads", media_type="TEXT", text=text, reply_to_id=parent)
             wait_ready(r["id"], "返信")
             parent = call("POST", f"{USER}/threads_publish", creation_id=r["id"])["id"]
-            print(f"reply {i}/{len(posts)}:", parent)
+            print(f"reply {i}/{len(texts) + 1}:", parent)
         except SystemExit as e:
             print(f"WARNING: {i}つ目の返信に失敗しました（最初の投稿は出ています）: {e}")
             break
-    return link
+
+
+def later(root, texts):
+    """返信を threads-replies ワークフローにまかせる（REPLY_DELAY 分待ってから付ける）。頼めなかったら False"""
+    repo, gh = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GH_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
+    if not (repo and gh):
+        return False
+    body = json.dumps({"ref": os.environ.get("THREADS_REPLIES_REF", "main"), "inputs": {
+        "root": root, "delay": str(REPLY_DELAY),
+        "replies": base64.b64encode(json.dumps(texts, ensure_ascii=False).encode()).decode()}}).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/workflows/threads-replies.yml/dispatches",
+                                 data=body, method="POST", headers={
+                                     "Authorization": f"Bearer {gh}", "Accept": "application/vnd.github+json"})
+    try:
+        urllib.request.urlopen(req, timeout=30).read()
+        return True
+    except (urllib.error.URLError, OSError) as e:
+        print(f"WARNING: 返信をあとで付ける予約ができなかったので、すぐ付けます: {e}")
+        return False
 
 
 def publish(video_url, caption_file, slug=""):
@@ -336,6 +367,8 @@ if __name__ == "__main__":
         publish(*sys.argv[2:])
     elif sys.argv[1:2] == ["extra"] and len(sys.argv) == 4:
         publish_extra(sys.argv[2], sys.argv[3])
+    elif sys.argv[1:2] == ["replies"] and len(sys.argv) == 4:  # threads-replies から: replies 最初の投稿のID BASE64のJSON
+        reply_chain(sys.argv[2], json.loads(base64.b64decode(sys.argv[3]).decode()))
     elif sys.argv[1:2] == ["preview"] and len(sys.argv) in (3, 4):
         preview(*sys.argv[2:])
     else:
