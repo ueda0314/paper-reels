@@ -1,0 +1,30 @@
+{
+ "slug": "cm_gevolt_family",
+ "title": "GEVolt CM「家族ドライブ」",
+ "cast": {
+  "dad":  {"gvoice": "ja-JP-Chirp3-HD-Achird", "speed": 1.0},
+  "mom":  {"gvoice": "ja-JP-Chirp3-HD-Aoede", "speed": 1.05},
+  "girl": {"gvoice": "ja-JP-Chirp3-HD-Leda", "speed": 0.95, "pitch": 1.22},
+  "boy":  {"gvoice": "ja-JP-Chirp3-HD-Zephyr", "speed": 0.92, "pitch": 1.32},
+  "narr": {"gvoice": "ja-JP-Chirp3-HD-Charon", "speed": 1.0}
+ },
+ "scenes": [
+  {"id": "drive", "pad": 0.5, "lines": [{"who": "girl", "text": "ねえねえ、おなかすいたー！", "at": 0.9}]},
+  {"id": "ask", "pad": 0.25, "lines": [{"who": "mom", "text": "お昼、なに食べよっか？", "at": 0.2}]},
+  {"id": "want", "pad": 0.35, "lines": [{"who": "boy", "text": "ハンバーグ！", "at": 0.1}, {"who": "girl", "text": "わたし、オムライス！", "at": "+0.12"}]},
+  {"id": "dash", "pad": 0.5, "lines": [{"who": "dad", "text": "あっ、充電が……。", "cap": "あっ、充電が……", "at": 0.9}]},
+  {"id": "dad", "pad": 0.35, "lines": [{"who": "dad", "text": "車も、おなか、空いてるみたい。", "cap": "車も、お腹空いてるみたい", "at": 0.25}]},
+  {"id": "growl", "len": 1.7, "lines": []},
+  {"id": "eh", "pad": 0.3, "lines": [{"who": "girl", "text": "ええーーっ！", "cap": "えーーーっ！", "at": 0.05}, {"who": "boy", "text": "ええーーっ！", "cap": "", "at": 0.12}]},
+  {"id": "sorry", "pad": 0.5, "lines": [{"who": "dad", "text": "ごめん……。先に、充電しに行ってもいい？", "cap": "ごめん……先に充電しに行ってもいい？", "at": 0.35}]},
+  {"id": "wait", "pad": 0.4, "lines": [{"who": "mom", "text": "ちょっと待って。", "at": 0.25}]},
+  {"id": "phone", "pad": 0.45, "lines": [{"who": "mom", "text": "充電できる、レストラン……。", "cap": "充電できるレストラン……", "at": 0.5}, {"who": "mom", "text": "あった！ここなら、どっちもできるよ！", "cap": "あった！ここなら、どっちもできるよ！", "at": "+0.45"}]},
+  {"id": "yay", "pad": 0.4, "lines": [{"who": "boy", "text": "やったー！", "at": 0.05}, {"who": "girl", "text": "やったー！", "cap": "", "at": 0.12}]},
+  {"id": "arrive", "pad": 0.6, "lines": [{"who": "dad", "text": "よし。車も、いただきます！", "cap": "よし。車も、いただきます！", "at": 2.1}]},
+  {"id": "eat", "pad": 0.2, "lines": [{"who": "mom", "text": "いただきまーす！", "at": 0.2}, {"who": "boy", "text": "いただきまーす！", "cap": "", "at": 0.25}, {"who": "girl", "text": "いただきまーす！", "cap": "", "at": 0.22}, {"who": "dad", "text": "いただきまーす！", "cap": "", "at": 0.24}, {"who": "girl", "text": "おいしいー！", "at": "+0.35"}]},
+  {"id": "window", "pad": 0.7, "lines": [{"who": "boy", "text": "見て！車も、もりもり食べてる！", "at": 0.3}]},
+  {"id": "b2b", "pad": 0.5, "lines": [{"who": "narr", "text": "駐車場に、充電器があること。それが、お店を選ぶ理由になる。", "cap": "駐車場に充電器があること。|それが、お店を選ぶ理由になる。", "at": 0.5}]},
+  {"id": "brand", "pad": 1.6, "lines": [{"who": "narr", "text": "充電時間を、幸せ時間に。", "cap": "", "at": 0.45}, {"who": "narr", "text": "ジーボルト。", "cap": "", "at": "+0.35"}]}
+ ],
+ "citation": {"text": ""}
+}
