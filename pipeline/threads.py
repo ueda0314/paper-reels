@@ -36,8 +36,9 @@ USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
 ROOT = "https://graph.threads.net"
 BASE = ROOT + "/v1.0"
 LIMIT = 500
-# 1投稿だけで出す（既定）。THREADS_REPLIES=1 にすると、以前の「返信でつなげる」形に戻す
-SINGLE = os.environ.get("THREADS_REPLIES", "").strip() not in ("1", "true", "yes")
+# 返信でつなげる（既定）。THREADS_REPLIES=0 にすると、返信なしの1投稿だけで出す
+SINGLE = os.environ.get("THREADS_REPLIES", "").strip() in ("0", "false", "no")
+HOOK_MAX = 30  # 最初の投稿（フック）の文字数の目安。プロフィールやフィードでぱっと読める長さ
 DEFAULT_TAG = "心理学"  # 話題タグ（投稿案の "tag" で変えられる）
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 AI_NOTE = "🤖 この動画はAIツール（3DCG・合成音声）で作成しています"
@@ -204,7 +205,9 @@ def thread_posts(caption, slug="", ig_link="", which=0, video=None):
     plan = load_plan(slug)
     if plan:
         p = plan["posts"][which]
-        posts = [p["text"].strip()] + [r.strip() for r in p.get("replies", []) if r.strip()]
+        # "hook"（30字以下の1文）があれば、それだけを最初の投稿にして、"text" からは返信で続ける
+        head = [p["hook"].strip(), p["text"].strip()] if p.get("hook", "").strip() else [p["text"].strip()]
+        posts = head + [r.strip() for r in p.get("replies", []) if r.strip()]
         if video:  # 動画つきの投稿には、キャプションの出典も返信で付ける
             srcs = [n for n in caption_notes(caption) if n.startswith("📄")]
             if srcs:
