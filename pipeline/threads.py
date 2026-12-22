@@ -280,7 +280,19 @@ def post_chain(posts, video_url="", tag="", link=""):
     c = create(text=posts[0], **first)
     print("container:", c["id"])
     wait_ready(c["id"], "動画" if video_url else "投稿")
-    p = call("POST", f"{USER}/threads_publish", creation_id=c["id"])
+    try:
+        p = call("POST", f"{USER}/threads_publish", creation_id=c["id"])
+    except SystemExit as e:
+        # リンクのプレビューは、入れ物を作るときは通っても公開のときに断られることがある
+        # （"invalid link attachment"）。そのときはプレビューなしで本文の最後にリンクを書いて出し直す
+        if not (first.get("link_attachment") and "link" in str(e).lower()):
+            raise
+        print("WARNING-LINK: 公開のときにリンクのプレビューを断られたので、本文の最後にリンクを書いて出し直します")
+        text = posts[0] + "\n" + first.pop("link_attachment")
+        c = create(text=text, **first)
+        print("container:", c["id"])
+        wait_ready(c["id"], "投稿")
+        p = call("POST", f"{USER}/threads_publish", creation_id=c["id"])
     link = call("GET", p["id"], fields="permalink").get("permalink", "")
     print("published:", p["id"], link)
     # 続きを返信でつなげる。途中で失敗しても最初の投稿は出ているので、警告だけにする
