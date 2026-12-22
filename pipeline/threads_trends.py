@@ -15,6 +15,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# ワークフローでは BudouX を .deps/ に入れる（python3 -I は site-packages の一部や PYTHONPATH を読まないため）
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".deps"))
 import threads as th  # noqa: E402
 
 KEYWORDS = [k.strip() for k in os.environ.get(
