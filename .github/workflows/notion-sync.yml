@@ -1,0 +1,35 @@
+name: notion-sync
+
+# Notion の「動画管理」表に、動画の状況と成績（再生・いいね・保存など）を1日1回書き込む。AI は使わない。
+# Notion で選んだ「操作」（投稿待ちに入れる・見送る）もここで実行する。操作は daily-post の投稿の直前にも読み取る。
+# Secrets に NOTION_TOKEN が無いあいだは何もしない。
+on:
+  schedule:
+    - cron: "17 21 * * *" # 毎朝 6:17（日本時間）。GitHub の都合で数時間遅れることがある
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -I pipeline/notion_sync.py all
