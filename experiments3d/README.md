@@ -91,3 +91,17 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
+
+## 料理当てクイズ（材料だけ見せて、最後に正解）
+
+論文を使わない別の系統。材料を1つずつ入れる場面 → 3・2・1 → 料理名 → 名前の意味と順位、の順。
+
+- 食材・器・湯気・落下・材料メモ・カウントダウンは `food.js`（各話の `scene.js` から `import food from '../../food.js'`）
+- 調理音と軽い伴奏は `sfx_cook.py`。台本の `"sfx": {"cook": [[場面, 秒, 種類, 長さ], …]}` があると `sfx.py` から呼ばれる
+- 場面の id は `quiz` `c3` `c2` `c1` `ans` `name` `end` を必ず使う（カウントダウン・順位の札・紙ふぶきがこの名前で動く）
+
+| 名前 | 正解 | TasteAtlas 2026/27 の順位 |
+|---|---|---|
+| food_hunkar | ヒュンキャル・ベエンディ（トルコ） | 14位 |
+| food_cochinita | コチニータ・ピビル（メキシコ） | 30位 |
+| food_vori | ボリボリ（パラグアイ） | 57位 |
