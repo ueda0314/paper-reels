@@ -17,6 +17,9 @@ def env(d, a=0.005, r=None):
 CUE = T.get("sfx", {})
 RK = CUE.get("rakugo")  # 落語: パッド・ドーン・場面ごとのシュッを使わず、拍子木と三味線ふうの音にする
 
+FD = CUE.get("food")  # 料理: 暗いパッドとドーンの代わりに、木琴ふうの明るい曲を流す
+QUIET = RK or FD
+
 def hyoshigi(at, g=.5):  # 拍子木: 堅い木を打つ短い高音
     d = .25; k = np.arange(int(d * SR)) / SR
     sig = (np.sin(2 * np.pi * 1850 * k) + .6 * np.sin(2 * np.pi * 2730 * k) + .3 * np.sin(2 * np.pi * 4100 * k)) * np.exp(-k / .035)
@@ -42,17 +45,39 @@ if RK:
     if "cite" in S:
         hyoshigi(S["cite"]["start"] + .05); hyoshigi(S["cite"]["start"] + .4, .45); hyoshigi(S["cite"]["start"] + .6, .4)
 
+if FD:
+    def mallet(at, f, g):
+        d = .9; k = np.arange(int(d * SR)) / SR
+        add((np.sin(2 * np.pi * f * k) * np.exp(-k / .22) + .25 * np.sin(2 * np.pi * f * 4 * k) * np.exp(-k / .05)) * np.minimum(1, k / .002), at, g)
+    beat = 60 / 104; chords = [(48, 52, 55, 60), (45, 48, 52, 57), (41, 45, 48, 53), (43, 47, 50, 55)]
+    seq = [0, 2, 1, 3, 2, 1, 3, 2]; hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+    i = 0
+    while i * beat / 2 < total - 1:
+        c = chords[(i // 8) % 4]; at = i * beat / 2
+        mallet(at, hz(c[seq[i % 8]] + 24), .13 if i % 2 else .17)
+        if i % 4 == 0:  # 低音
+            k = np.arange(int(.5 * SR)) / SR
+            add(np.sin(2 * np.pi * hz(c[0] - 0) * k) * np.exp(-k / .2) * np.minimum(1, k / .005), at, .22)
+        if i % 4 == 2: add(rng.standard_normal(int(.05 * SR)) * env(.05, .001, .012), at, .05)
+        i += 1
+    for sid, at, du in CUE.get("sizzle", []):  # 焼ける音
+        if sid in S:
+            m = int(du * SR); w = rng.standard_normal(m); w = w - np.convolve(w, np.ones(8) / 8, "same")
+            w *= .5 + .5 * np.interp(np.arange(m), np.arange(0, m + 2400, 2400), rng.random(len(np.arange(0, m + 2400, 2400))))
+            w *= np.minimum(1, np.minimum(np.arange(m), m - np.arange(m)) / (.4 * SR))
+            add(w, S[sid]["start"] + at, .06)
+
 # ambient pad: soft minor chord, slow swell; darker during dark scenes
 pad = np.zeros(n)
 for f, g in [(110, 1), (130.8, .6), (164.8, .7), (220, .35), (329.6, .15)]:
     pad += g * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.11 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t + f))
-x += 0 if RK else 0.035 * pad * np.minimum(1, t / 0.4)
+x += 0 if QUIET else 0.035 * pad * np.minimum(1, t / 0.4)
 
 # hook impact: sub drop + noise burst at 0
 d = 1.6; k = np.arange(int(d * SR)) / SR
 boom = np.sin(2 * np.pi * (70 * k - 12 * k * k)) * np.exp(-k / 0.45)
-add(boom, 0.0, 0 if RK else 0.55)
-add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0 if RK else 0.12)
+add(boom, 0.0, 0 if QUIET else 0.55)
+add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0 if QUIET else 0.12)
 
 # heartbeat during hook2 (tension)
 def thump(at, g):
@@ -66,7 +91,7 @@ for b in (np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85) if h else [])
 for s in ([] if RK else T["scenes"][1:]):
     d = .35; w = rng.standard_normal(int(d * SR))
     w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 2
-    add(w, s["start"] - 0.12, 0.25)
+    add(w, s["start"] - 0.12, 0.12 if FD else 0.25)
 
 # pop for labels / bubbles
 def pop(at, f=880, g=.18):
