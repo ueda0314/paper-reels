@@ -23,20 +23,17 @@ rbox(0.2,0.03,0.3,0.015,legM,V(0,0.015,0),pc);rbox(0.04,0.2,0.05,0.015,legM,V(-0
 rbox(0.05,0.42,0.66,0.02,mat(0x22223b),V(0,0.38,0),pc);
 const scrM=new THREE.MeshStandardMaterial({color:0x27406b,emissive:0x4a7ac0,emissiveIntensity:.5});
 const scrP=mesh(new THREE.PlaneGeometry(0.6,0.36),scrM,V(0.027,0.38,0),pc);scrP.rotation.y=Math.PI/2;
-// numeric keypad; the shock key is "5" (as in the paper)
-const KEY=V(-0.66,1.045,0.33);
+// one big shock button (the paper used the "5" key of a numeric keypad; the other keys only confused viewers)
+const KEY=V(-0.66,1.075,0.33);
 const pad=new THREE.Group();pad.position.set(KEY.x,0.965,KEY.z);desk.add(pad);
-rbox(0.46,0.04,0.36,0.015,mat(0x2b2d42,{roughness:.4}),V(0.05,0.02,0),pad);
-const flat=(m,tex,w,h,y,parent)=>{const p=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.5}),V(0,y,0),parent);p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)));p.castShadow=false;return p};
+rbox(0.36,0.06,0.36,0.025,mat(0x2b2d42,{roughness:.4}),V(0,0.03,0),pad);
+mesh(new THREE.CylinderGeometry(0.15,0.155,0.02,48),mat(0xb8bec6,{metalness:.6,roughness:.3}),V(0,0.065,0),pad);
 const keyM=new THREE.MeshStandardMaterial({color:0xffd400,emissive:0xffb000,emissiveIntensity:.2,roughness:.4});
-let key5=null;
-[['7','8','9'],['4','5','6'],['1','2','3'],['0','.','']].forEach((r,i)=>r.forEach((n,j)=>{if(!n)return;
- const g=new THREE.Group();g.position.set((i-1)*0.105,0.055,(1-j)*0.105);pad.add(g);const five=n==='5';
- rbox(0.09,0.05,0.09,0.012,five?keyM:mat(0xf1f3f5),V(0,0,0),g);
- flat(null,canvasTex(128,128,c=>{c.fillStyle='#111';
-  if(five){c.translate(64,64);c.beginPath();boltPts.forEach(([x,y],q)=>c[q?'lineTo':'moveTo'](x*50,-y*50));c.closePath();c.fill()}
-  else{c.font='900 76px JP, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n,64,68)}}),0.08,0.08,0.0262,g);
- if(five)key5=g}));
+const KY=0.085,key5=new THREE.Group();key5.position.y=KY;pad.add(key5);
+mesh(new THREE.CylinderGeometry(0.12,0.125,0.05,48),keyM,V(0,0,0),key5);
+const kt=canvasTex(256,256,c=>{c.fillStyle='#111';c.translate(128,128);c.beginPath();boltPts.forEach(([x,y],q)=>c[q?'lineTo':'moveTo'](x*100,-y*100));c.closePath();c.fill()});
+const kf=mesh(new THREE.PlaneGeometry(0.19,0.19),new THREE.MeshStandardMaterial({map:kt,transparent:true,roughness:.5}),V(0,0.0262,0),key5);
+kf.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(-1,0,0),V(0,1,0)));kf.castShadow=false;
 // chair + student
 const chair=new THREE.Group();room.add(chair);
 rbox(0.6,0.08,0.6,0.04,chairM,V(0.05,0.66,0),chair);rbox(0.08,0.75,0.6,0.04,chairM,V(0.4,1.05,0),chair);limb(V(0.05,0.62,0),V(0.05,0.08,0),0.05,legM,chair);mesh(new THREE.CylinderGeometry(0.28,0.3,0.05,32),legM,V(0.05,0.03,0),chair);
@@ -104,7 +101,7 @@ const UP=V(KEY.x,KEY.y+0.16,KEY.z),HOV=V(KEY.x,KEY.y+0.05,KEY.z),DOWN=V(KEY.x,KE
 let cur=new THREE.Vector3();
 function press(u,at){ // hand at rest height -> hover -> press at `at` -> back up
  if(u<at-0.25)cur.lerpVectors(UP,HOV,eio((u-at+1.6)/1.2));else if(u<at)cur.lerpVectors(HOV,DOWN,eio((u-at+0.25)/0.25));else cur.lerpVectors(DOWN,UP,eio((u-at-0.6)/0.6));
- reach(cur);const d=clamp((u-at+0.1)/0.1)*(1-clamp((u-at-0.65)/0.15));key5.position.y=0.055-0.016*d;return d}
+ reach(cur);const d=clamp((u-at+0.1)/0.1)*(1-clamp((u-at-0.65)/0.15));key5.position.y=KY-0.016*d;return d}
 function shock(u,at,dur=0.8){const k=u-at;if(k<0||k>dur)return false;zap.visible=true;const f=Math.sin(k*46)>-0.35?1:0.35;zl.intensity=7*f;zb.forEach((b,i)=>{b.scale.setScalar(back(k/0.18)*(1+0.12*Math.sin(k*50+i*2)));b.rotation.z=0.25*Math.sin(k*37+i)});
  const j=0.018*Math.sin(k*70)*(1-k/dur);P.g.position.set(j,0.02*Math.exp(-k*5),0);P.head.rotation.z=-0.16*Math.exp(-k*3);return true}
 function update(id,u,t,s){
@@ -112,7 +109,7 @@ function update(id,u,t,s){
  room.visible=inRoom;crowd.visible=id==='result';ruler.visible=id==='counter';note.visible=id==='pay';
  P.g.visible=chair.visible=!['predict','button','end'].includes(id);el.visible=!['predict','button','end','title','cite','outro','alone'].includes(id)||id==='alone';
  desk.visible=!['try','pay'].includes(id);wallE.visible=!['predict','end','button'].includes(id);wallW.visible=['predict','button','end'].includes(id);
- P.g.position.set(0,0,0);P.head.rotation.set(0,0.12*Math.sin(t*0.7),0);rest();zap.visible=false;zl.intensity=0;key5.position.y=0.055;keyM.emissiveIntensity=0.25+0.2*Math.sin(t*4);
+ P.g.position.set(0,0,0);P.head.rotation.set(0,0.12*Math.sin(t*0.7),0);rest();zap.visible=false;zl.intensity=0;key5.position.y=KY;keyM.emissiveIntensity=0.25+0.2*Math.sin(t*4);
  const tag=(k,txt,cls,w,at,o={})=>{const end=o.end??1e9;L[k]=[txt,cls,w,eout((u-at)/0.25)*(1-clamp((u-end)/0.2)),o.dy||0,(o.sc||1)*back((u-at)/0.35),!!o.bub]};
  const headTop=()=>{scene.updateMatrixWorld(true);return wpos(P.head).add(V(-0.72,0.3,0.1))};
  if(id==='hook'){
@@ -120,7 +117,7 @@ function update(id,u,t,s){
   shock(u,at,1.5);
   tag('d','…','',headTop(),0.5,{bub:true,end:3.1})}
  if(id==='hook2'){cur.copy(HOV);cur.y+=-0.01+0.012*Math.sin(u*9)*(1-clamp((u-2.6)/0.4));reach(cur);keyM.emissiveIntensity=0.6+0.4*Math.sin(t*6);
-  tag('a','これを押すと電気','y',V(KEY.x-0.3,KEY.y-0.12,KEY.z+0.05),2.3,{sc:1.2})}
+  tag('a','これを押すと電気','y',scr(0,-0.56),2.3,{sc:1.3})}
  if(id==='title')tag('t','Wilson et al. (2014)','',scr(0,-0.3),0.3);
  if(id==='try'){shock(u,2.0,1.3);
   tag('a','足首に電極','teal',V(-0.45,0.62,0.3),0.5,{sc:1.15});tag('b','弱いけれど、不快な電気','y',scr(0,-0.54),2.5,{sc:1.15})}
