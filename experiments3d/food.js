@@ -106,7 +106,7 @@ const fd=document.createElement('div');fd.id='fd';document.getElementById('ov').
 const memo=document.createElement('div');memo.className='memo';fd.appendChild(memo);const cnt=document.createElement('div');cnt.className='cnt';fd.appendChild(cnt);
 const rk=document.createElement('div');rk.className='rank';fd.appendChild(rk);
 const tag=document.getElementById('tag');tag.textContent='世界の料理ベスト100 に入った一皿';Object.assign(tag.style,{left:'50%',right:'auto',top:'176px',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:'34px',color:'#fff',background:'#c1121f',padding:'4px 28px 8px',borderRadius:'999px',letterSpacing:'.04em'});
-F.overlay=(id,u,t,items,rank)=>{ // items:[[場面,秒,文字]...]
+F.overlay=(id,u,t,items,rank)=>{ if(rank.tag)tag.textContent=rank.tag; // items:[[場面,秒,文字]...]
  if(!memo.children.length)items.forEach(([,,x])=>{const e=document.createElement('span');e.textContent=x;memo.appendChild(e)});
  const off=['hook','cite','outro','ans','name','end'].includes(id);
  items.forEach(([s,d],i)=>{const e=memo.children[i],q=back((t-START[s]-d)/.35);const on=!off&&t>=START[s]+d;e.style.display=on?'':'none';e.style.transform=`scale(${Math.max(0,q)})`});
