@@ -1,0 +1,17 @@
+コンセントの8倍以上、860ボルトを記録したデンキウナギ。体の中に大きな発電機があるわけではなく、わずかな電圧を出す細胞が何千個も並んでいます。電池を縦に並べるのと同じ、電圧の足し算です。電池を発明したボルタも、自分の装置を「人工の電気器官」と呼びました。
+
+🔋 電池を安全に、最大限に活かすシステムも手がけるゴイク電池
+https://goiku.com/
+
+📄 出典:
+de Santana C.D. et al. (2019). Unexpected species diversity in electric eels with a description of the strongest living bioelectricity generator. Nature Communications 10, 4000.
+https://doi.org/10.1038/s41467-019-11690-z
+Schroeder T.B.H. et al. (2017). An electric-eel-inspired soft power source from stacked hydrogels. Nature 552, 214–218.
+https://doi.org/10.1038/nature24670
+ボルタの手紙（1800年、スペイン語訳） https://dialnet.unirioja.es/descarga/articulo/2961105.pdf
+電気自動車の電池 https://www.analog.com/en/thought-leadership/the-amazing-technology-behind-ev-batteries.html
+
+※860ボルトは1匹で記録された最高値で、すべてのデンキウナギが出すわけではありません。体の中の図は模式図です。
+※映像はAIを使って制作した3Dアニメーションです。ゴイク電池の場面はイメージ図で、実際の製品の形とは異なります。
+
+#電池 #デンキウナギ #生き物 #科学 #電気自動車 #雑学 #豆知識 #ゴイク電池

@@ -1,0 +1,15 @@
+電池の始まりは、カエルの足をめぐる言い合いでした。「電気は動物の中にある」と考えたガルバーニに、「いや、触れている2種類の金属だ」と反論したボルタ。自分の舌でも試し、カエルなしで電気を流し続ける装置にたどり着きます。電圧の単位「ボルト」は、このボルタの名前から来ています。
+
+🔋 電池の劣化を診断する装置を開発しているゴイク電池
+https://goiku.com/
+
+📄 参考:
+Linda Hall Library「Luigi Galvani」 https://www.lindahall.org/luigi-galvani
+IEEE Spectrum（ボルタの電池） https://spectrum.ieee.org/voltaic-pile-first-battery
+JSTOR Daily https://daily.jstor.org/electric-fish-and-the-first-battery/
+ボルタの手紙（1800年、スペイン語訳） https://dialnet.unirioja.es/descarga/articulo/2961105.pdf
+
+※会話はわかりやすく言いかえたものです。カエルの実験の年は資料によって幅があるため「18世紀」としました。
+※映像はAIを使って制作した3Dアニメーションです。ゴイク電池の場面はイメージ図で、実際の製品の形とは異なります。
+
+#電池 #バッテリー #ボルタ #発明 #科学 #雑学 #豆知識 #ゴイク電池
