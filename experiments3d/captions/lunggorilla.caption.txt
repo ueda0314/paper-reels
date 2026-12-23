@@ -1,0 +1,14 @@
+画像診断が専門の医師24人に、肺のCT画像から小さな影を探してもらった。最後の画像には、その影の平均の48倍以上あるゴリラの絵。ところが20人が、ゴリラを見たと答えなかった。しかもそのうち12人は、ゴリラの場所に目を向けていた。「見れば気づく」という常識を揺るがした、ドリュー、ヴォー、ウルフの実験。
+
+📄 出典: Drew T., Võ M.L.-H., Wolfe J.M. (2013). The invisible gorilla strikes again: Sustained inattentional blindness in expert observers. Psychological Science 24(9), 1848–1853.
+https://doi.org/10.1177/0956797613479386
+2021年の研究: Williams L. et al. (2021). The invisible breast cancer: Experience does not protect against inattentional blindness to clinically relevant findings in radiology. Psychonomic Bulletin & Review 28, 503–511.
+https://doi.org/10.3758/s13423-020-01826-4
+
+※医師の能力が低いという話ではありません。本来の目的だった小さな影は、医師の方が一般の人よりずっと多く見つけています（平均55%と12%）。論文の著者も、放射線科医への非難と受け取るのは間違いだと書いています。
+※2021年の研究の「50人」と「30人」は、別々の医師のグループです。
+※動画のCT画像は説明用に描いたイラストで、実際の患者の画像や論文の図ではありません。検査が役に立たないという意味ではないので、受診や検査は医師にご相談ください。
+
+このアカウントでは、社会に大きな影響を与えた実験を紹介していきます。
+
+#心理学 #見えないゴリラ #注意力 #脳科学 #医療 #実験 #論文

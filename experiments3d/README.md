@@ -91,3 +91,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
+| lunggorilla | 肺の画像の中のゴリラ | Drew et al. (2013) Psychol Sci 24(9) 1848–1853 ／ Williams et al. (2021) Psychon Bull Rev 28 503–511 |
