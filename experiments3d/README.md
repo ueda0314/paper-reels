@@ -77,6 +77,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
+| lunggorilla | 肺の画像の中のゴリラ | Drew et al. (2013) Psychol Sci 24(9) 1848–1853 ／ Williams et al. (2021) Psychon Bull Rev 28 503–511 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
@@ -91,4 +92,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
-| lunggorilla | 肺の画像の中のゴリラ | Drew et al. (2013) Psychol Sci 24(9) 1848–1853 ／ Williams et al. (2021) Psychon Bull Rev 28 503–511 |
+| fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
