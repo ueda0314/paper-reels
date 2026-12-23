@@ -21,7 +21,7 @@ jobs:
       THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install budoux==0.7.0
+      - run: pip install --target .deps budoux==0.7.0  # python3 -I でも読めるよう、リポジトリ内に入れる
       - name: Report
         run: |
           [ -n "$THREADS_ACCESS_TOKEN" ] || { echo "Threads の Secrets は未登録（スキップ）"; exit 0; }

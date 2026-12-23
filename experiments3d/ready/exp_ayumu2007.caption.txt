@@ -1,0 +1,16 @@
+0.21秒だけ見えた5つの数字の場所を、小さい順に全部当てる。この勝負で、チンパンジーのアユムは約8割正解、大学生9人の平均は約4割だった。「記憶力で人間が負けるはずがない」という常識を揺るがした、京都大学の実験。
+
+あなたは、動画の数字をいくつ覚えられましたか？
+
+📄 出典: Inoue S., Matsuzawa T. (2007). Working memory of numerals in chimpanzees. Current Biology 17(23), R1004–R1005.
+https://doi.org/10.1016/j.cub.2007.10.027
+
+関連する研究:
+・練習した大学生2人は94%と96%: Cook P., Wilson M. (2010). Do young chimpanzees have extraordinary working memory? Psychonomic Bulletin & Review 17(4), 599–600. https://doi.org/10.3758/PBR.17.4.599
+・練習した人がアユム並みに: Silberberg A., Kearns D. (2009). Memory for the order of briefly presented numerals in humans as a function of practice. Animal Cognition. https://doi.org/10.1007/s10071-008-0206-8
+
+※アユムは何年も数字の練習を重ねていて、大学生はほとんど練習していませんでした。数字が見える時間が0.65秒のときは、アユムと大学生の成績はほぼ同じでした。練習した人の研究は、どちらも2人だけの小規模なものです。数字を9個に増やした別の課題では、人は長く練習してもアユムに追いつけないという松沢さんの再反論もあり、決着はついていません。チンパンジー全体が人間より記憶力が良い、という意味ではありません。動画の数字の並びは、説明のために作ったものです。
+
+このアカウントでは、社会に大きな影響を与えた実験を紹介していきます。
+
+#チンパンジー #アユム #記憶力 #心理学 #京都大学 #実験 #論文
