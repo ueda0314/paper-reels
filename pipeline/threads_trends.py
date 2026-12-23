@@ -15,6 +15,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# ワークフローでは BudouX を .deps/ に入れる（python3 -I は site-packages の一部や PYTHONPATH を読まないため）
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".deps"))
 import threads as th  # noqa: E402
 
 KEYWORDS = [k.strip() for k in os.environ.get(
@@ -28,6 +30,8 @@ def words(texts):
     parser = budoux.load_default_japanese_parser()
     c = collections.Counter()
     for t in texts:
+        # 毎回付ける定型文（AI 表記・論文のリンク）は数えない
+        t = "\n".join(l for l in t.splitlines() if th.AI_NOTE not in l and not l.startswith("📄"))
         seen = set()
         for chunk in parser.parse(re.sub(r"https?://\S+|#\S+|\s+", " ", t)):
             w = re.sub(r"[\s、。！？!?「」『』（）()…・,.:：;；\"'“”]+", "", chunk)
