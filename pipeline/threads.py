@@ -36,6 +36,8 @@ USER = os.environ.get("THREADS_USER_ID", "").strip() or "me"
 ROOT = "https://graph.threads.net"
 BASE = ROOT + "/v1.0"
 LIMIT = 500
+# 1投稿だけで出す（既定）。THREADS_REPLIES=1 にすると、以前の「返信でつなげる」形に戻す
+SINGLE = os.environ.get("THREADS_REPLIES", "").strip() not in ("1", "true", "yes")
 DEFAULT_TAG = "心理学"  # 話題タグ（投稿案の "tag" で変えられる）
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 AI_NOTE = "🤖 この動画はAIツール（3DCG・合成音声）で作成しています"
@@ -212,6 +214,16 @@ def thread_posts(caption, slug="", ig_link="", which=0, video=None):
     else:
         raise SystemExit(f"{slug} にはフックの投稿案（experiments3d/threads/{slug}.json）がありません")
     posts = [fit(p) for p in posts]
+    if SINGLE:
+        # 1投稿だけで完結させる（自分への返信でつなげると、プロフィールで2つ並んで見づらいため）
+        first = posts[0]
+        if video:
+            srcs = [l for n in caption_notes(caption) for l in n.splitlines() if re.match(r"https?://", l.strip())]
+            if srcs:
+                first += "\n\n📄 論文: " + srcs[0].strip()
+            if AI_LABEL:
+                first += "\n\n" + AI_NOTE
+        return [fit(first)]
     if video:
         if AI_LABEL:
             posts[0] = fit(posts[0], LIMIT - len(AI_NOTE) - 2) + "\n\n" + AI_NOTE
@@ -248,14 +260,21 @@ def create(**params):
         if params.get("topic_tag") and "topic_tag" in str(e):
             print("WARNING-TAG: 話題タグを付けられなかったので、タグなしで投稿します")
             params.pop("topic_tag")
-            return call("POST", f"{USER}/threads", **params)
+            return create(**params)
+        if params.get("link_attachment") and "link" in str(e).lower():
+            print("WARNING-LINK: リンクのプレビューを付けられなかったので、本文の最後にリンクを書きます")
+            params["text"] = params.get("text", "") + "\n" + params.pop("link_attachment")
+            return create(**params)
         raise
 
 
-def post_chain(posts, video_url="", tag=""):
-    """posts[0] を投稿し、残りを順に返信でつなげる。最初の投稿のリンクを返す"""
+def post_chain(posts, video_url="", tag="", link=""):
+    """posts[0] を投稿し、残りを順に返信でつなげる。最初の投稿のリンクを返す。
+    link は文章だけの投稿に付けるリンクのプレビュー（インスタの動画）"""
     need()
     first = dict(media_type="VIDEO", video_url=video_url) if video_url else dict(media_type="TEXT")
+    if link and not video_url:
+        first["link_attachment"] = link
     if tag:
         first["topic_tag"] = tag
     c = create(text=posts[0], **first)
@@ -285,8 +304,9 @@ def publish(video_url, caption_file, slug=""):
 
 def publish_extra(slug, which):
     """その日のうちに出す、文章だけの投稿（別の切り口のフック）"""
-    posts = thread_posts("", slug, os.environ.get("IG_LINK", "").strip(), int(which), video=False)
-    return post_chain(posts, "", topic_tag(slug))
+    ig = os.environ.get("IG_LINK", "").strip()
+    posts = thread_posts("", slug, ig, int(which), video=False)
+    return post_chain(posts, "", topic_tag(slug), ig if SINGLE else "")
 
 
 def preview(caption_file, slug=""):

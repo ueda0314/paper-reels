@@ -65,6 +65,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read operations from Notion
+        continue-on-error: true # Notion の不調で投稿を止めない
+        timeout-minutes: 5
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python3 -I pipeline/notion_sync.py status
+
       - name: Pick next reel
         id: pick
         run: |
@@ -101,6 +108,14 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           AI_LABEL: ${{ vars.AI_LABEL }}
         run: bash pipeline/post_issue.sh "${{ steps.pick.outputs.issue }}" "${{ steps.pick.outputs.slot }}"
+
+      - name: Write status to Notion
+        if: steps.pick.outputs.issue != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python3 -I pipeline/notion_sync.py status
 
       - name: Report failure
         if: failure() && steps.pick.outputs.issue != ''
