@@ -66,6 +66,17 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
+## 世界の料理シリーズ（food_*）
+
+TasteAtlas「100 Best Dishes in the World」の料理を、作り方と意外な歴史で紹介する。料理の3D部品（皿、肉、ピザ、寿司、窯、炭火、湯気、順位の台など）は `food.js` にまとめてあり、`eps/food_*/scene.js` から `import {makeFood} from '../../food.js'` で使う。
+台本の `"sfx": {"food": true}` で、暗い効果音の代わりに木琴ふうの明るい曲になる（`"sizzle": [[場面, 秒, 長さ]]` で焼ける音）。キャプションは `eps/food_*/caption.txt`。
+
+| 名前 | 料理（26/27年版の順位） | 主な出典 |
+|---|---|---|
+| food_beyti | ベイティ・ケバブ（1位） | TasteAtlas ／ MICHELIN Guide (2023) |
+| food_pizza | ナポリピッツァ（2位） | TasteAtlas ／ Nowak (2014) Food Cult Soc 17(1) 103–124 ／ AVPN 国際規定 |
+| food_chutoro | 中トロの握り（3位） | TasteAtlas ／ 国立国会図書館 ／ 日本食品標準成分表 ほか |
+
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |
@@ -92,14 +103,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
-
-## 世界の料理シリーズ（food_*）
-
-TasteAtlas「100 Best Dishes in the World」の料理を、作り方と意外な歴史で紹介する。料理の3D部品（皿、肉、ピザ、寿司、窯、炭火、湯気、順位の台など）は `food.js` にまとめてあり、`eps/food_*/scene.js` から `import {makeFood} from '../../food.js'` で使う。
-台本の `"sfx": {"food": true}` で、暗い効果音の代わりに木琴ふうの明るい曲になる（`"sizzle": [[場面, 秒, 長さ]]` で焼ける音）。キャプションは `eps/food_*/caption.txt`。
-
-| 名前 | 料理（26/27年版の順位） | 主な出典 |
-|---|---|---|
-| food_beyti | ベイティ・ケバブ（1位） | TasteAtlas ／ MICHELIN Guide (2023) |
-| food_pizza | ナポリピッツァ（2位） | TasteAtlas ／ Nowak (2014) Food Cult Soc 17(1) 103–124 ／ AVPN 国際規定 |
-| food_chutoro | 中トロの握り（3位） | TasteAtlas ／ 国立国会図書館 ／ 日本食品標準成分表 ほか |
+| rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
