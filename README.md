@@ -75,9 +75,35 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 
 ## Threads にも投稿する（任意）
 
-Instagram と同じ Meta のアプリで、Threads 用のトークンを別に作る。Secrets に `THREADS_USER_ID` と `THREADS_ACCESS_TOKEN`（権限 `threads_basic`, `threads_content_publish`）を登録すると有効になる。
-Threads の本文は500文字までなので、長いキャプションは「1行目 + 出典のURL + 音声クレジット」に縮めて投稿する。
-長期トークンは60日で切れるので、切れる前に作り直す。
+Secrets に `THREADS_ACCESS_TOKEN` を登録すると、インスタに出した動画を Threads にも同じ時間に自動で投稿する（`THREADS_USER_ID` は任意。空ならトークンの持ち主のアカウントに投稿する）。
+Threads では **1投稿だけ** で出す（返信でつなげない）。夜の投稿はフック＋動画＋論文のリンク＋AI表記、文章だけの投稿はフック＋インスタの動画のリンクのプレビュー。投稿案の `replies` は、`THREADS_REPLIES=1` で以前の「返信でつなげる」形に戻したときだけ使う。
+オーナーが確認したフックの投稿案 `experiments3d/threads/<slug>.json` があればそれを使い、無い動画は台本（`experiments3d/eps/*/script.json`）のナレーションから自動で作る。
+投稿案があると、夜の動画のあと **threads-extra** ワークフローが、同じ実験の別の切り口（文章だけ）を夜22時・朝7時半・昼12時ごろに1本ずつ出す（`posts` の2つ目以降を順に。インスタのリンク付き）。
+さらに、これまでに投稿した動画につなげる短い投稿（30文字以下・絵文字入り）を、朝6時半・10時・15時・17時半ごろに1本ずつ出す。題材は `"archive": true` の投稿案がある過去の動画で、いちばん長く出していない動画から順に回す。
+投稿文の材料として、**threads-trends** ワークフローが毎週月曜に「伸びている言葉」を Issue にまとめる（自分の投稿の成績＝権限 `threads_manage_insights`、話題の投稿のキーワード検索＝権限 `threads_keyword_search`。無い権限の部分は飛ばす）。
+投稿案の形: `{"tag": "心理学", "posts": [{"text": "最初の投稿（80〜150文字）", "replies": ["返信", ...]}, ...]}`。`posts[0]` が夜の動画つきの投稿。
+出る文章は `python3 -I pipeline/threads.py preview experiments3d/ready/<slug>.caption.txt <slug>` で確かめられる（投稿はしない）。
+
+### トークンの作り方（1回だけ）
+
+1. [Meta for Developers](https://developers.facebook.com/apps/) で、インスタ用とは別に新しいアプリを作る。「ユースケース」で **Threads API にアクセス** を選ぶ
+2. アプリの **ユースケース → Threads API にアクセス → カスタマイズ（設定）** で、権限 `threads_basic` と `threads_content_publish` を追加する
+3. **アプリの役割 → 役割 → メンバーを追加 → Threads テスター** で、投稿したい Threads アカウントを招待する
+4. Threads（アプリかウェブ）で **設定 → アカウント → ウェブサイトのアクセス許可 → 招待** を開き、招待を承認する
+5. 2 の設定画面にある **ユーザートークン生成ツール（User Token Generator）** で、そのアカウントの「アクセストークンを生成」を押し、表示されたトークン（`TH` で始まる長い文字列）をコピーする（60日有効の長期トークン）。画面が見つからないときは、[Graph API エクスプローラ](https://developers.facebook.com/tools/explorer/) でホストを `threads.net` にして同じ2つの権限でトークンを作る
+6. GitHub のこのリポジトリの **Settings → Secrets and variables → Actions → New repository secret** で、名前 `THREADS_ACCESS_TOKEN`、値にトークンを貼って保存する
+7. **Actions → ig-check → Run workflow** で、Threads のアカウント名が表示されれば完了（投稿はしない）
+
+### トークンを自動で延長する（おすすめ）
+
+トークンは60日で切れる。**threads-token** ワークフローが毎週月曜に延長して Secrets を書き換えるので、次の個人用トークンを1つ登録しておけば作り直しは要らない。
+
+1. GitHub の **Settings（自分のアカウント）→ Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
+2. Repository access は **Only select repositories** で `paper-reels` だけを選び、Permissions の **Secrets** を **Read and write** にする（他は触らない）。有効期限は最長（1年など）にする
+3. できたトークンを、このリポジトリの Secrets に名前 `GH_SECRETS_TOKEN` で登録する（TikTok 用に `TIKTOK_SECRET_WRITER` をもう登録してあれば、それがそのまま使われるので、この 1〜3 は要らない）
+4. **Actions → threads-token → Run workflow** を1回動かして、緑になれば完了（トークンを作ってから24時間以上たってから動かす）
+
+延長に失敗したり、トークンが切れたりしたときは「Threads のトークンを作り直してください」という Issue が立つ。そのときは上の 5〜6 をやり直す。
 
 ## TikTok にも送る（任意）
 
@@ -142,6 +168,22 @@ Facebook の Secrets が無いあいだは何もしない。登録すると、�
 6. GitHub のリポジトリ → Settings → Secrets and variables → Actions → **New repository secret** で `FB_PAGE_ID` と `FB_PAGE_TOKEN` を登録
 7. Actions → ig-check → Run workflow で「ページ: ◯◯」と「期限: なし」が出れば完了
 8. 最初の投稿のあと、ログインしていないブラウザ（シークレットウィンドウ）でページを開き、動画が見えるか確かめる。見えないときはアプリが「開発」モードのままなので、アプリの画面上部で **「公開」（Live）** に切り替える（プライバシーポリシーの URL には `docs/privacy.md` が使える）
+
+## Notion の「動画管理」表とつなぐ（任意）
+
+Notion の表で、候補・制作中・確認待ち・投稿待ち・投稿済み・見送りと成績をまとめて見られる。**notion-sync** ワークフローが1日1回、状況と成績を書き込む（AI は使わない）。`NOTION_TOKEN` が無いあいだは何もしない。
+
+- 「操作」で **投稿待ちに入れる** / **見送る** を選ぶと、`/approve` / `/reject` と同じことをする。読み取るのは毎朝の notion-sync と、daily-post が動くとき（毎晩の投稿の直前を含む）
+- 炎上リスク・理由・次の一手の欄は人が書く場所で、プログラムは変えない。リポジトリは公開なので、こうしたメモは Issue ではなく Notion に書く
+- 「見直し候補」は、投稿から7日たった動画のうち、Instagram の再生が同じジャンルの中央値の半分以下のものに付く（同じジャンルで5本たまってから）
+- Instagram の再生・保存・シェアには、`instagram_manage_insights` の権限が付いた `IG_ACCESS_TOKEN` が要る。無ければいいねとコメントだけ入る
+
+### 設定（1回だけ）
+
+1. [Notion の Developer connections](https://app.notion.com/developers/connections) → **New connection**。名前を入れ、Authentication method は **API token** を選び、**Create connection**
+2. **Content access** タブ → **Edit access** で「動画管理」の表だけを選ぶ。**Configuration** タブで **API token** をコピーする
+3. GitHub の Settings → Secrets and variables → Actions → **New repository secret** で、名前 `NOTION_TOKEN` として登録する
+4. Actions → **notion-sync** → Run workflow で動かし、最後に「Notion: 完了」と出れば完了
 
 ## AI ラベル（自動で付く）
 
