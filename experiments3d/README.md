@@ -86,10 +86,12 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
 | choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
+| ayumu | チンパンジーのアユム（＋練習した人間の反論） | Inoue & Matsuzawa (2007) Curr Biol 17(23) R1004–R1005 ／ Cook & Wilson (2010) Psychon Bull Rev 17(4) 599–600 |
 | jam | ジャムの実験（＋2010年メタ分析の反論） | Iyengar & Lepper (2000) JPSP 79(6) 995–1006 ／ Scheibehenne et al. (2010) J Consum Res 37(3) 409–425 |
 | spending | 他人のためにお金を使う | Dunn et al. (2008) Science 319(5870) 1687–1688 |
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
+| rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | reward | ご褒美でやる気が下がる | Lepper, Greene & Nisbett (1973) J Pers Soc Psychol 28(1) 129–137 |
