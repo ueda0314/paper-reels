@@ -66,6 +66,18 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
+## 電池シリーズ（ゴイク電池の認知向上）
+
+共通部品は `battery_kit.js`（電池・炎・稲妻・ボルタの電池・車・締めの診断イメージ）。締めと `outro` は台本側でゴイク電池用に差し替えている。
+
+| 名前 | 話 | 主な出典 |
+|---|---|---|
+| frog | カエルの足と電池の始まり（ガルバーニ、ボルタ） | IEEE Spectrum ／ Linda Hall Library ／ ボルタの手紙 |
+| yai | 屋井先蔵と乾電池 | 国立公文書館 ／ 電気学会 |
+| liion | リチウムイオン電池の誕生（鉄の玉の試験） | ノーベル財団 ／ 吉野彰氏の講演 |
+| bell | 1840年から動き続けるオックスフォードの電鈴 | オックスフォード大学 ／ Smithsonian Magazine |
+| eel | デンキウナギは生きた電池 | de Santana et al. (2019) Nat Commun 10, 4000 |
+
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |
@@ -92,15 +104,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
-
-## 電池シリーズ（ゴイク電池の認知向上）
-
-共通部品は `battery_kit.js`（電池・炎・稲妻・ボルタの電池・車・締めの診断イメージ）。締めと `outro` は台本側でゴイク電池用に差し替えている。
-
-| 名前 | 話 | 主な出典 |
-|---|---|---|
-| frog | カエルの足と電池の始まり（ガルバーニ、ボルタ） | IEEE Spectrum ／ Linda Hall Library ／ ボルタの手紙 |
-| yai | 屋井先蔵と乾電池 | 国立公文書館 ／ 電気学会 |
-| liion | リチウムイオン電池の誕生（鉄の玉の試験） | ノーベル財団 ／ 吉野彰氏の講演 |
-| bell | 1840年から動き続けるオックスフォードの電鈴 | オックスフォード大学 ／ Smithsonian Magazine |
-| eel | デンキウナギは生きた電池 | de Santana et al. (2019) Nat Commun 10, 4000 |
+| rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
