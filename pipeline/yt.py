@@ -9,9 +9,10 @@
   python3 -I pipeline/yt.py thumb <動画ID> <画像>                     # 投稿済みのショートにサムネだけ設定し直す
   python3 -I pipeline/yt.py check                                # 接続テスト（投稿しない）
   python3 -I pipeline/yt.py publish <動画ファイル> <キャプションファイル> [サムネJPEG]   # ショート投稿
+  python3 -I pipeline/yt.py publish-long <動画ファイル> <概要欄ファイル> [サムネJPEG]  # 横長の通常動画（長尺）を投稿
 
-ショートの条件（縦長・3分以内）は投稿前に ffprobe で確かめる。
-タイトルはキャプションの1行目、説明欄はキャプション全文、タグはハッシュタグから作る。
+ショートの条件（縦長・3分以内）は投稿前に ffprobe で確かめる。長尺は横長・15分以内かを確かめる（15分を超えるとチャンネルの確認が要る）。
+タイトルはキャプションの1行目、説明欄はキャプション全文、タグはハッシュタグから作る。長尺のタイトルには #Shorts を付けない。
 """
 import http.server
 import json
@@ -34,6 +35,7 @@ CATEGORY = "27"  # 教育
 # 動画は 3DCG と合成音声（AI）で作っているので、合成コンテンツとして申告する（status.containsSyntheticMedia）
 AI_LABEL = os.environ.get("AI_LABEL", "").strip() not in ("0", "false", "no")
 MAX_SECONDS = 180
+MAX_LONG_SECONDS = 15 * 60
 _token = ""
 
 
@@ -96,15 +98,17 @@ def probe(path):
     return float(j["format"]["duration"]), int(s["width"]), int(s["height"])
 
 
-def metadata(caption):
+def metadata(caption, long=False):
     """キャプションから タイトル・説明・タグ を作る（YouTube の制限に合わせて切る）"""
     clean = caption.replace("<", "＜").replace(">", "＞").strip()
     first = next((l.strip() for l in clean.splitlines() if l.strip()), "")
     tags = re.findall(r"#([^\s#]+)", clean)
     title = re.sub(r"#\S+", "", first).strip()
-    if len(title) > 90:
-        title = title[:89] + "…"
-    title = f"{title} #Shorts"
+    limit = 100 if long else 90
+    if len(title) > limit:
+        title = title[:limit - 1] + "…"
+    if not long:
+        title = f"{title} #Shorts"
     desc = clean
     while len(desc.encode()) > 4900:
         desc = desc[:-50]
@@ -149,18 +153,24 @@ def thumb_cmd(vid, image):
     set_thumbnail(vid, image)
 
 
-def publish(video, caption_file, thumb=""):
+def publish(video, caption_file, thumb="", long=False):
     if PRIVACY not in ("public", "unlisted", "private"):
         raise SystemExit(f"YT_PRIVACY は public / unlisted / private のどれかにしてください（今: {PRIVACY}）")
     info = probe(video)
     if info:
         sec, w, h = info
         print(f"動画: {sec:.1f}秒 {w}x{h}")
-        if sec > MAX_SECONDS:
-            raise SystemExit(f"ショートは{MAX_SECONDS}秒以内です（この動画は{sec:.0f}秒）")
-        if w > h:
-            raise SystemExit("ショートは縦長か正方形の動画だけです")
-    title, desc, tags = metadata(open(caption_file).read())
+        if long:
+            if sec > MAX_LONG_SECONDS:
+                raise SystemExit(f"長尺は{MAX_LONG_SECONDS // 60}分以内にしてください（この動画は{sec:.0f}秒。超える場合はチャンネルの確認が必要）")
+            if w <= h:
+                raise SystemExit("長尺の投稿は横長の動画だけです（縦長は publish でショートとして投稿）")
+        else:
+            if sec > MAX_SECONDS:
+                raise SystemExit(f"ショートは{MAX_SECONDS}秒以内です（この動画は{sec:.0f}秒）")
+            if w > h:
+                raise SystemExit("ショートは縦長か正方形の動画だけです")
+    title, desc, tags = metadata(open(caption_file).read(), long)
     print("title:", title)
     meta = {
         "snippet": {"title": title, "description": desc, "tags": tags, "categoryId": CATEGORY,
@@ -192,7 +202,7 @@ def publish(video, caption_file, thumb=""):
     if thumb and os.path.exists(thumb):
         wait_processed(vid)
         set_thumbnail(vid, thumb)
-    link = f"https://youtube.com/shorts/{vid}"
+    link = f"https://youtu.be/{vid}" if long else f"https://youtube.com/shorts/{vid}"
     print("published:", vid, link)
     return link
 
@@ -253,6 +263,8 @@ if __name__ == "__main__":
         auth()
     elif cmd == ["publish"] and len(sys.argv) in (4, 5):
         publish(*sys.argv[2:])
+    elif cmd == ["publish-long"] and len(sys.argv) in (4, 5):
+        publish(*sys.argv[2:], long=True)
     else:
         print(__doc__)
         sys.exit(2)
