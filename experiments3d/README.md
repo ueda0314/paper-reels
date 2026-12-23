@@ -65,6 +65,7 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 - `"at": [null, "逆でした"]` … `head` と同じ並びで、その言葉を言うときに行を出す。`null` は場面の頭。横長では、`at` が無い行に数字があれば自動でその数字に合わせる。
 - `"cues": {"rp": "準備電位"}` … `scene.js` で `s.cue.rp`（場面の頭からの秒）として使える。ラベルや棒グラフを出す時刻は、手で秒を書かずにこれを使う。
 - 言葉が `say` に無いと `tts.py` が止まる。
+- 効果音（`sfx` の `pops` / `buzz` / `thumps` など）の時刻にも、秒のかわりに `cues` の名前を書ける。例: `["wall1","a",0.9]`
 
 ## 表紙（サムネイル）
 
@@ -89,6 +90,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 |---|---|---|
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
+| milgramlong | ミルグラムの服従実験 完全解説（横長・約11分、YouTube用） | Milgram (1963) ／ (1965) ／ (1974) ／ Perry et al. (2020) ／ Burger (2009) ほか |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
 | hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
