@@ -88,7 +88,8 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
 | jam | ジャムの実験（＋2010年メタ分析の反論） | Iyengar & Lepper (2000) JPSP 79(6) 995–1006 ／ Scheibehenne et al. (2010) J Consum Res 37(3) 409–425 |
 | spending | 他人のためにお金を使う | Dunn et al. (2008) Science 319(5870) 1687–1688 |
+| wallet | 落とした財布 | Cohn et al. (2019) Science 365(6448) 70–73 |
 | olds | 快楽中枢のネズミ | Olds & Milner (1954) J Comp Physiol Psychol 47(6) 419–427 |
 | judges | 空腹の裁判官（反論つき） | Danziger et al. (2011) PNAS 108(17) 6889–6892 ／ 反論 Weinshall-Margel & Shapard (2011) PNAS 108(42) E833 |
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
-| wallet | 落とした財布 | Cohn et al. (2019) Science 365(6448) 70–73 |
+| fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
