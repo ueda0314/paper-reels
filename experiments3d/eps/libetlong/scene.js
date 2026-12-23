@@ -313,12 +313,12 @@ function update(id,u,t,s){
   if(id==='cite'||id==='outro'){panel3.visible=true;line.geometry.setDrawRange(0,Infinity)}
  }
  if(w==='tl'){
-  const rise=(g,t0)=>g.scale.set(1,Math.max(0.001,back((u-t0)/0.5)),1);[pR,pW,pM].forEach(g=>{g.scale.set(1,1,1);g.visible=true;g.position.y=0.12});brk.visible=false;
+  const rise=(g,t0)=>g.scale.set(1,Math.max(0.001,back((u-t0)/0.5)),1);[pR,pW,pM].forEach(g=>{g.scale.set(1,1,1);g.visible=true;g.position.y=0.12;g.position.z=0});brk.visible=false;
   const xR=tx(-0.55),xW=tx(-0.2),xM=tx(0);const eq=[-2.2,0,2.2];baseL2.visible=id==='res5';ticks.forEach((k,i)=>k.visible=!['pre1','expect','res1','ve4'].includes(id)&&(id==='res5'||i>=5));
   const lab3=(g,k,t0,txt,cls,o={})=>L[k]=Lb(u,t0,txt,cls,V(g.position.x,0.72,0.35),{s:1.1,...o});
   if(id==='pre1'){pW.position.x=eq[0];pR.position.x=eq[1];pM.position.x=eq[2];[pW,pR,pM].forEach((g,i)=>g.position.y=0.12);rise(pW,c.a);rise(pR,c.b);rise(pM,c.c);lab3(pW,'a',c.a+.1,'「動こう」と\n思った','red');lab3(pR,'b',c.b+.1,'脳が準備を\n始めた','teal');lab3(pM,'c',c.c+.1,'実際に\n動いた','')}
   if(id==='expect'){pW.position.x=eq[0];pR.position.x=eq[1];pM.position.x=eq[2];rise(pW,c.a);rise(pR,c.b);rise(pM,c.c);lab3(pW,'a',c.a+.1,'① 思う','red');lab3(pR,'b',c.b+.1,'② 脳が準備','teal');lab3(pM,'c',c.c+.1,'③ 動く','')}
-  if(id==='res1'){const k=eio((u-c.r+0.1)/1.0);const hop=Math.sin(Math.PI*clamp((u-c.r+0.1)/1.0));pW.position.x=lerp(eq[0],eq[1],k);pR.position.x=lerp(eq[1],eq[0],k);pR.position.y=0.12+1.5*hop;pM.position.x=eq[2];lab3(pW,'a',-1,'思う','red');L.b=Lb(u,-1,'脳が準備','teal',V(pR.position.x,0.6+pR.position.y,0.35),{s:1.1});lab3(pM,'c',-1,'動く','')}
+  if(id==='res1'){const k=eio((u-c.r+0.1)/1.0);const hop=Math.sin(Math.PI*clamp((u-c.r+0.1)/1.0));pW.position.x=lerp(eq[0],eq[1],k);pR.position.x=lerp(eq[1],eq[0],k);pR.position.y=0.12+0.3*hop;pR.position.z=1.1*hop;pM.position.x=eq[2];lab3(pW,'a',-1,'思う','red');L.b=Lb(u,-1,'脳が準備','teal',V(pR.position.x,0.6+pR.position.y,0.35+pR.position.z),{s:1.1});lab3(pM,'c',-1,'動く','')}
   if(['res2','res3','res4'].includes(id)){const m=id==='res2'?eio(u/0.8):1;pR.position.x=lerp(eq[0],xR,m);pW.position.x=lerp(eq[1],xW,m);pM.position.x=xM;
    L.r0=Lb(u,-1,'準備電位','teal',V(pR.position.x,0.72,0.35),{until:id==='res2'?c.a:-1,s:1.1});if(id==='res2')L.r=Lb(u,c.a,'準備電位\n約0.55秒前','teal',V(xR,0.72,0.35),{s:1.15});else L.r=Lb(u,-1,'準備電位\n約0.55秒前','teal',V(xR,0.72,0.35),{s:1.15});
    if(id==='res2')L.w0=Lb(u,-1,'「動こう」','red',V(pW.position.x,0.72,0.35),{s:1.1});if(id==='res3'){L.w0=Lb(u,-1,'「動こう」','red',V(xW,0.72,0.35),{s:1.1,until:c.b});L.w=Lb(u,c.b,'「動こう」\n約0.2秒前','red',V(xW,0.72,0.35),{s:1.15})}if(id==='res4')L.w=Lb(u,-1,'「動こう」\n約0.2秒前','red',V(xW,0.72,0.35),{s:1.15});
