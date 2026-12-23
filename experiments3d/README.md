@@ -98,6 +98,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 
 - 食材・器・湯気・落下・材料メモ・カウントダウンは `food.js`（各話の `scene.js` から `import food from '../../food.js'`）
 - 調理音と軽い伴奏は `sfx_cook.py`。台本の `"sfx": {"cook": [[場面, 秒, 種類, 長さ], …]}` があると `sfx.py` から呼ばれる
+- 声・静止画の一覧・全コマの描画・書き出しは `food_build.py` でまとめて行う（`python3 food_build.py food_vori all`。使い方はファイルの先頭）
 - 場面の id は `quiz` `c3` `c2` `c1` `ans` `name` `end` を必ず使う（カウントダウン・順位の札・紙ふぶきがこの名前で動く）
 
 | 名前 | 正解 | TasteAtlas 2026/27 の順位 |
