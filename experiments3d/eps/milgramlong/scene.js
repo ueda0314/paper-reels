@@ -100,11 +100,11 @@ const prodP=n=>({sc:1,dy:-10,dx:-330,html:`<div class="pn" style="width:960px;pa
 const PANELS={
  hook3:{blur:4,html:row([X('a',pn('<div class="mid">何人が押した？</div>')),X('b',pn('<div class="mid">なぜ<br>やめられなかった？</div>')),X('c',pn('<div class="mid">実験は<br>正しかった？</div>'))],34)},
  title:{blur:4,html:pn(`<div class="sm">完全解説</div><div class="big" style="font-size:92px">服従実験</div><div class="mid" style="margin-top:14px">スタンレー・ミルグラム（1963）</div>${X('b','<div class="sm" style="margin-top:8px">論文＋その後およそ60年の研究</div>')}`)},
- why1:{blur:3,html:pn(`${X('a','<div class="mid">1933年 〜 1945年</div>')}${X('b','<div class="big r" style="font-size:76px;margin:14px 0">何百万人もの罪のない人</div>')}${X('c','<div class="mid">命令によって、組織的に殺された</div>')}`)},
- why3:{blur:5,html:pn(`${X('b','<div class="big" style="font-size:72px">スタンレー・ミルグラム</div>')}${X('a','<div class="mid" style="margin-top:14px">イェール大学の心理学者</div>')}${X('c','<div class="mid t" style="margin-top:8px">当時20代の後半</div>')}`)},
+ why1:{show:['a',-0.1],blur:3,html:pn(`${X('a','<div class="mid">1933年 〜 1945年</div>')}${X('b','<div class="big r" style="font-size:76px;margin:14px 0">何百万人もの罪のない人</div>')}${X('c','<div class="mid">命令によって、組織的に殺された</div>')}`)},
+ why3:{show:['a',-0.1],blur:5,html:pn(`${X('a','<div class="mid" style="margin-bottom:10px">イェール大学の心理学者</div>')}${X('b','<div class="big" style="font-size:72px">スタンレー・ミルグラム</div>')}${X('c','<div class="mid t" style="margin-top:8px">当時20代の後半</div>')}`)},
  why4:{blur:5,html:pn(`<div class="big" style="font-size:80px;margin-bottom:34px">1961年</div>${row([X('a','<div class="mid" style="border-top:8px solid #0f7a70;padding:18px 10px 0">服従実験が始まる</div>'),X('b','<div class="mid" style="border-top:8px solid #e63946;padding:18px 10px 0">アイヒマンの裁判</div>')],60)}`)},
  who2:{blur:4,html:row([['a','郵便局員'],['b','高校の先生'],['c','営業マン'],['d','技術者'],['e','労働者']].map(([k,h])=>X(k,`<div class="pn" style="padding:26px 24px"><div class="mid" style="font-size:36px;white-space:nowrap">${h}</div></div>`)),18)},
- who3:{blur:5,html:pn(`${X('a','<div class="sm">謝礼</div><div class="big">4ドル50セント</div>')}${X('b','<div class="mid t" style="margin-top:14px">来ただけでもらえる</div>')}`)},
+ who3:{show:['a',-0.1],blur:5,html:pn(`${X('a','<div class="sm">謝礼</div><div class="big">4ドル50セント</div>')}${X('b','<div class="mid t" style="margin-top:14px">来ただけでもらえる</div>')}`)},
  who4:{blur:5,html:pn(`<div class="sm">謝礼</div><div class="big">4ドル50セント</div>${X(1.72,'<div class="mid r" style="margin-top:14px">途中でやめても、もらえる</div>')}`)},
  draw1:{blur:5,html:pn(`<div class="sm">参加者に伝えられた目的</div>${X(1.5,'<div class="mid" style="margin-top:14px;font-size:54px">罰を与えると<br>物覚えはよくなるのか？</div>')}`)},
  draw3:{blur:5,html:pn(row([slip('参加者','a'),slip('もう一人','a')],60))},
@@ -117,7 +117,7 @@ const PANELS={
  var9:{blur:6,html:pn(row([`<div style="width:380px"><div class="mid">男性</div><div class="big">26人</div><div class="sm">40人中</div></div>`,X('a',`<div style="width:380px"><div class="mid">女性</div><div class="big">26人</div><div class="sm">40人中</div></div>`)],50))},
  var10:{blur:7,sc:1.0,dy:20,html:pn(`<h3 style="margin-bottom:6px">40人中、最後まで押した人数</h3>${[['押すのは別の人',37],['最初の実験',26],['同じ部屋',16],['手を押さえつける',12],['実験者が電話で指示',9],['仲間2人がやめる',4]].map(([l,n],i)=>hb(l,n,40,n>30?'#c1121f':n>15?'#e76f51':'#0f7a70',0.3+i*0.35,n+'人',330)).join('').replace(/margin:16px 0/g,'margin:9px 0').replace(/height:62px/g,'height:50px')}`,'padding:24px 40px')},
  crit2:{blur:6,html:pn(`<div class="sm">実験のあとのアンケート</div>${X('a','<div class="big"><span class="t">およそ84%</span></div>')}${X('b','<div class="mid" style="margin-top:12px">「参加してよかった」</div>')}`)},
- crit3:{blur:6,html:pn(`${X('a','<div class="mid">「電気は偽物でした」</div>')}${X(3.6,'<div class="mid r" style="margin-top:20px">その場できちんと知らされずに<br>帰った人が多かった、という指摘</div>')}<div class="sm" style="margin-top:16px">Perry (2013) ほか</div>`)},
+ crit3:{show:['a',-0.1],blur:6,html:pn(`${X('a','<div class="mid">「電気は偽物でした」</div>')}${X(3.6,'<div class="mid r" style="margin-top:20px">その場できちんと知らされずに<br>帰った人が多かった、という指摘</div>')}<div class="sm" style="margin-top:16px">Perry (2013) ほか</div>`)},
  crit4:{blur:6,html:pn(`<div class="sm">残された記録の分析（Perry ほか 2020）</div><div class="mid" style="margin:14px 0">「本当に電気が流れている」と信じきっていた人</div>${X('a','<div class="big r">およそ半分</div>')}`)},
  crit5:{blur:6,html:pn(`<h3>途中でやめた人の割合</h3>${hb('疑いなく<br>信じていた人',62,100,'#e63946','a','62%')}${hb('電気は無いと<br>確信していた人',31,100,'#8d99ae','b','31%')}<div class="sm">Perry ほか 2020　※中間の答えの人は省略</div>`)},
  crit6:{blur:6,html:pn(`<div class="big r">65%</div>${X(3.4,'<div class="mid" style="margin-top:12px">＝「人はここまで残酷」<span class="r"> ？</span></div>')}`)},
@@ -128,7 +128,7 @@ const PANELS={
  now7:{sc:1,dx:-300,dy:-10,html:`<div class="pn" style="width:900px;text-align:center"><div class="mid">4つ目のセリフを聞くのは</div>${X(0.9,'<div class="big r" style="font-size:68px;margin:12px 0">3回断った人だけ</div>')}${X(3.6,'<div class="mid" style="font-size:36px">もともと、やめたかった人たちかもしれない</div>')}</div>`},
  now8:{sc:1,dx:-300,dy:-10,html:row([X('a',`<div class="pn" style="white-space:nowrap;text-align:center"><div class="mid">機械のように<br>命令に従う</div></div>`),X('b',`<div class="pn" style="white-space:nowrap;text-align:center"><div class="mid t">「科学の役に立つ」<br>と信じて協力する</div></div>`)],30)},
 };
-for(let i=0;i<4;i++)PANELS['prod'+(i+1)]=prodP(i);
+for(let i=0;i<4;i++)PANELS['prod'+(i+1)]=prodP(i);PANELS.prod1.show=['a',-0.1];
 function panel(id,u,t,s){const p=PANELS[id];if(!p)return null;const cue=s.cue||{};
  const at=e=>{const c=e.dataset.c??e.dataset.k??e.dataset.out;return c!=null&&isNaN(c)?(cue[c]??0):+(c??e.dataset.t)};
  return {html:`<div style="transform:translate(${p.dx||0}px,${(p.dy??40)}px) scale(${p.sc||1.12})">${p.html}</div>`,op:eout((u-(p.show?cue[p.show[0]]+p.show[1]:0))/0.3),blur:p.blur||0,
