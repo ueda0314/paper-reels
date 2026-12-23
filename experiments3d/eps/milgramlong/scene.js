@@ -146,7 +146,7 @@ function update(id,u,t,s){
  const L={},c=s.cue||{};
  const isC=CROWD.has(id);crowd.visible=isC||id==='why2';lone.g.visible=id==='why2';set.visible=!crowd.visible;
  // 毎フレーム、基本の配置に戻す
- T.root.visible=true;T.root.position.set(0.95,0,0);L_.root.visible=true;L_.root.position.set(-1.75,0,0);L_.root.rotation.y=Math.PI;L_.g.rotation.set(0,0,0);
+ T.root.visible=true;T.root.position.set(0.95,0,0);Q1.root.position.set(0.95,0,0.92);Q2.root.position.set(0.95,0,-0.92);L_.root.visible=true;L_.root.position.set(-1.75,0,0);L_.root.rotation.y=Math.PI;L_.g.rotation.set(0,0,0);
  wall.visible=speaker.visible=true;wall.position.x=-0.65;E.g.visible=true;E.g.position.set(2.35,0,-0.75);E.g.rotation.y=0.35;
  phone.visible=plate.visible=false;Q1.root.visible=Q2.root.visible=W1.g.visible=W2.g.visible=false;straps.visible=elec.visible=true;
  gen.visible=table.visible=true;meter.visible=true;level(0);redGlow.intensity=0;sweat.forEach(x=>x.visible=false);
@@ -206,6 +206,8 @@ function update(id,u,t,s){
  if(PEER.has(id)){wall.visible=speaker.visible=L_.root.visible=false;E.g.position.set(2.5,0,-1.7);E.g.rotation.y=0.35;meter.visible=false;level(id==='var6'?12:10);
   const t1=id==='var6'?c.a:id==='sum3'?c.b:1e9;const walk=(P,W,z,d)=>{const k=clamp((u-t1-d)/2.2);P.root.visible=k<=0;P.root.children.forEach(x=>x.visible=true);W.g.visible=k>0;W.g.position.set(1.5+2.6*k,0,z*(1+0.9*k));W.g.position.y=Math.abs(Math.sin(k*14))*0.04;W.g.rotation.y=Math.PI;const a=0.5*Math.sin(k*14);W.pose(0,a,0.2);W.pose(1,-a,0.2)};
   walk(Q1,W1,0.92,0);walk(Q2,W2,-0.92,0.9);
+  // 2人目は左奥へ歩く。まっすぐ後ろだと参加者の頭に隠れる
+  if(id!=='sum4'){const k=clamp((u-t1-0.9)/2.2);W2.g.position.x=1.5+0.7*k;W2.g.position.z=-0.92-2.4*k;W2.g.rotation.y=-1.86}
   if(id==='var6'){L.a=lab('もうやめる','',(u>t1?wpos(W1.head):wpos(Q1.head)).add(V(0,0.5,0)),u,t1-0.3,{bub:true,until:t1+2});T.head.rotation.y=u>t1?0.5*Math.sin((u-t1)*1.2):0;L.p=lab('参加者','teal',HT(),u,0.6)}
   if(id==='sum3'){L.b=lab('やめる','',(u>t1?wpos(W1.head):wpos(Q1.head)).add(V(0,0.5,0)),u,t1+0.2,{bub:true})}
   if(id==='sum4'){L.p=lab('あなた','teal',HT(),u,4.6,{s:1.3});[Q1,Q2].forEach((P,i)=>reach(P,-0.2,flex((u*0.7+i*0.4)%1)));if(u<4.6)reach(T,0)}}
