@@ -51,16 +51,19 @@ def _hide(text):
     return text
 
 
-def _req(url, data=None, headers=None, method=None, timeout=120):
+def _req(url, data=None, headers=None, method=None, timeout=120):  # 直近の応答ヘッダーを _req.headers に残す
     req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
+            _req.headers = dict(r.headers)
             return r.status, r.read()
     except urllib.error.HTTPError as e:
         body = _hide(e.read().decode(errors="replace"))
         raise SystemExit(f"TikTok API error {e.code} on {method or ('POST' if data else 'GET')} "
                          f"{url.split('?')[0]}: {body}")
 
+
+_req.headers = {}
 
 def _json(body, where):
     j = json.loads(body or b"{}")
@@ -141,12 +144,15 @@ def caption_text(caption):
     return text.rstrip() + "…"
 
 
+CHUNK = 5 * MB  # TikTok の決まり: 1つの塊は 5MB〜64MB（最後の塊だけ余りを含めて大きくてよい）
+
+
 def chunks(size):
-    """(chunk_size, total_chunk_count)。64MB 以下は1回で送る。それより大きいと 10MB ずつ（最後の塊が余りを含む）"""
-    if size <= 64 * MB:
+    """(chunk_size, total_chunk_count)。5MB ずつに分けて送る（最後の塊が余りを含む）。5MB 未満は1回で送る。
+    16.8MB を1回で送ったとき、TikTok 側に先頭の約4MBしか残らず、動画が17秒あたりで止まった（2026-12-24）"""
+    if size < CHUNK:
         return size, 1
-    c = 10 * MB
-    return c, size // c
+    return CHUNK, size // CHUNK
 
 
 def upload(upload_url, path, size, chunk, count):
@@ -166,7 +172,16 @@ def upload(upload_url, path, size, chunk, count):
                     if " error 5" not in str(e) or attempt == 2:
                         raise
                     time.sleep(5)
-            print(f"upload: {i + 1}/{count} ({st})")
+            got = _req.headers.get("Content-Range") or _req.headers.get("content-range") or ""
+            print(f"upload: {i + 1}/{count} bytes {first}-{last}/{size} ({st}) {got}".rstrip())
+
+
+def check_bytes(st, size):
+    """TikTok が受け取ったバイト数が、動画の大きさと合っているか確かめる"""
+    got = st.get("uploaded_bytes")
+    print("uploaded_bytes:", got, "/", size)
+    if got and int(got) < size:
+        raise SystemExit(f"TikTok が受け取ったのは {got} バイトだけでした（動画は {size} バイト）。途中で切れています")
 
 
 def wait(publish_id, done):
@@ -210,10 +225,12 @@ def publish(video, caption_file):
     upload(init["upload_url"], video, size, chunk, count)
 
     if MODE == "inbox":
-        wait(pid, ("SEND_TO_USER_INBOX", "PUBLISH_COMPLETE"))
+        st = wait(pid, ("SEND_TO_USER_INBOX", "PUBLISH_COMPLETE"))
+        check_bytes(st, size)
         print("published:", pid, "受信箱に下書きを送りました（TikTok アプリの通知から投稿してください）")
         return
     st = wait(pid, ("PUBLISH_COMPLETE",))
+    check_bytes(st, size)
     ids = st.get("publicaly_available_post_id") or []
     if ids and user:
         link = f"https://www.tiktok.com/@{user}/video/{ids[0]}"
