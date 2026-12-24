@@ -71,6 +71,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 論文を使わない別の系統。材料を1つずつ入れる場面 → 3・2・1 → 料理名 → 名前の意味と順位、の順。
 
 - 食材・器・湯気・落下・材料メモ・カウントダウンは `food.js`（各話の `scene.js` から `import food from '../../food.js'`）
+- 新しく作るときは `food_parts.js` を使う。注ぐ・角切り・麺・貝・溶けたチーズなどの食材と、ふた・正解・カメラの進行（`F.quiz`）が入っていて、`scene.js` には「どの場面で何を動かすか」だけを書く（例: `eps/food_adobo/scene.js`）
 - 調理音と軽い伴奏は `sfx_cook.py`。台本の `"sfx": {"cook": [[場面, 秒, 種類, 長さ], …]}` があると `sfx.py` から呼ばれる
 - 声・静止画の一覧・全コマの描画・書き出しは `food_build.py` でまとめて行う（`python3 food_build.py food_vori all`。使い方はファイルの先頭）
 - 場面の id は `quiz` `c3` `c2` `c1` `ans` `name` `end` を必ず使う（カウントダウン・順位の札・紙ふぶきがこの名前で動く）
@@ -81,6 +82,16 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | food_cochinita | コチニータ・ピビル（メキシコ） | 30位 |
 | food_vori | ボリボリ（パラグアイ） | 57位 |
 | food_iekei | 横浜家系ラーメン（日本） | 40位 |
+| food_khachapuri | ハチャプリ（ジョージア） | 65位 |
+| food_lohikeitto | ロヒケイット（フィンランド） | 61位 |
+| food_shiro | シロワット（エチオピア） | 42位 |
+| food_alentejana | 豚とあさりのアレンテージョ風（ポルトガル） | 56位 |
+| food_tarasca | ソパ・タラスカ（メキシコ） | 24位 |
+| food_adobo | アドボ（フィリピン） | 49位 |
+| food_pommesanna | ポム・アンナ（フランス） | 47位 |
+| food_khaosoi | カオソーイ（タイ北部） | 20位 |
+| food_kasspatzln | ケーゼシュペッツレ（オーストリア） | 95位 |
+| food_taameya | ターメイヤ（エジプト） | 29位 |
 
 ## 実験一覧
 
