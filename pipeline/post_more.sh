@@ -61,8 +61,11 @@ for p in $want; do
         if [ -n "${TIKTOK_SECRET_WRITER:-}" ] &&
            GH_TOKEN="$TIKTOK_SECRET_WRITER" gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$newtok"; then
           echo "TIKTOK_REFRESH_TOKEN を新しい値に更新しました"
-        else
+        elif [ -n "${TIKTOK_SECRET_WRITER:-}" ]; then
           echo "WARNING-SECRET: Secrets を更新できませんでした" | tee -a "$log"
+        else
+          # 書き込み用トークンが無いとき: 今の TikTok は古いリフレッシュトークンも期限（365日）まで使えるので、ログに残すだけ
+          echo "新しいリフレッシュトークンは保存していません（TIKTOK_SECRET_WRITER 未登録。古いトークンも期限までは使えます）"
         fi
       fi
       rm -f "$newtok" ;;

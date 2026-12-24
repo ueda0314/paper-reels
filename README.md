@@ -135,7 +135,7 @@ TikTok の Secrets が無いあいだは何もしない。登録すると、次�
    - `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REFRESH_TOKEN`
 7. （おすすめ）TikTok はトークンを更新するとき、リフレッシュトークン自体を新しくすることがある。自動で Secrets を書き換えるために、
    [Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
-   登録しないと、トークンが新しくなったときに Issue に ⚠️ が出るので、`auth` をやり直して `TIKTOK_REFRESH_TOKEN` を登録し直す
+   登録しなくても動く（2026-12-24 に確かめたところ、TikTok は毎回新しいトークンを返すが、古いトークンも期限の365日までは使えた）。登録したのに書き換えに失敗したときだけ Issue に ⚠️ が出る
 8. Actions → ig-check → Run workflow で「アカウント: ◯◯」と出れば完了
 
 ### TikTok の公開制限
