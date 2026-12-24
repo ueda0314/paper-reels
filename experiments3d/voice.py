@@ -188,9 +188,10 @@ class Narrator:
                 open(c, "wb").write(w)
             data = open(c, "rb").read()
         else:
-            c = _cache_path(self.cache, "voicevox", self.speaker, it["speed"], it.get("vv", {}), it["text"])
+            spk = it.get("speaker", self.speaker)  # 落語などで登場人物ごとにスタイルを変えるとき（同じ青山龍星の中で）
+            c = _cache_path(self.cache, "voicevox", spk, it["speed"], it.get("vv", {}), it["text"])
             if not os.path.exists(c):
-                open(c, "wb").write(_voicevox(it["text"], self.speaker, it["speed"], it.get("vv", {})))
+                open(c, "wb").write(_voicevox(it["text"], spk, it["speed"], it.get("vv", {})))
             data = open(c, "rb").read()
         open(path, "wb").write(data)
 

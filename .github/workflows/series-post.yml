@@ -15,6 +15,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write  # Threads の返信を、時間をあけて別のワークフロー（threads-replies）で付けるため
 
 concurrency:
   group: series-post
@@ -122,7 +123,7 @@ jobs:
           url=$(curl -sIL -o /dev/null -w '%{url_effective}' "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$SLUG.mp4")
           python3 -I pipeline/ig.py publish "$url" "dl/$SLUG.caption.txt" | tee result.txt
           link=$(sed -n 's/^published: [^ ]* //p' result.txt)
-          bash pipeline/post_more.sh "$TAG" "$SLUG" | tee more.txt
+          IG_LINK="$link" bash pipeline/post_more.sh "$TAG" "$SLUG" | tee more.txt
           more=$(sed -n '/^---more---$/,$p' more.txt | sed 1d | sed 's#（`/retry [a-z]*` とコメントすると、この SNS だけやり直します）##')
           gh issue comment "$ISSUE" --body "✅ 第${N}話（${N}/${TOTAL}）を投稿しました
           - Instagram: $link
