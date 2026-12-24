@@ -76,27 +76,16 @@ const foodPt=V(-0.5,0.62,0);
 // grid of 8
 const grid=new THREE.Group();scene.add(grid);
 const G=[...Array(8).keys()].map(i=>{const C=cage(grid);const P=pigeon(C.g,i);return {C,P}});
-function layout(n){G.forEach((o,i)=>{o.C.g.visible=i<n;if(i>=n)return;
- if(n===8){const r=Math.floor(i/3),c=i%3;o.C.g.position.set(((r===2?c+0.5:c)-1)*1.62,(2-r)*1.27,0)}
- else o.C.g.position.set((i%2-0.5)*1.62,(1-Math.floor(i/2))*1.3,0)})}
-// human: card table
-const hum=new THREE.Group();scene.add(hum);
-const Pn=person({parent:hum,pos:V(-0.35,0,-0.55),rotY:PI/2,shirt:0x7b3f61,pants:0x2b2d42,hair:0x2b2118});
-rbox(0.62,0.08,0.6,0.04,mat(0x8d6e63),V(-0.35,0.62,-0.62),hum);rbox(0.62,0.8,0.08,0.04,mat(0x8d6e63),V(-0.35,1.05,-1.0),hum);
-rbox(2.5,0.08,1.0,0.05,mat(0x2f7d57,{roughness:.9}),V(0.1,0.9,0.28),hum);rbox(2.6,0.06,1.1,0.05,mat(0x6b4530),V(0.1,0.85,0.28),hum);
-for(const x of [-0.95,1.15])for(const z of [-0.1,0.65])limb(V(x,0.84,z),V(x,0.03,z),0.05,mat(0x6b4530),hum);
-const cardM=mat(0xffffff,{roughness:.5}),cBack=mat(0x3558a8,{roughness:.5});
-function pcard(parent,p){const g=new THREE.Group();g.position.copy(p);parent.add(g);rbox(0.17,0.25,0.008,0.004,cardM,V(0,0,0),g);const b=mesh(new THREE.PlaneGeometry(0.145,0.225),cBack,V(0,0,0.0055),g);b.castShadow=false;return g}
-const deck=new THREE.Group();deck.position.set(-0.17,0.95,0.12);hum.add(deck);for(let i=0;i<9;i++){const c=pcard(deck,V(0,0.011*i,0));c.rotation.x=-PI/2;c.rotation.z=0.04*Math.sin(i*2)}
-const fan=new THREE.Group();hum.add(fan);for(let i=0;i<5;i++){const c=pcard(fan,V(0.07*(i-2),-0.012*(i-2)*(i-2),0.004*i));c.rotation.z=-0.2*(i-2)}
-for(const [x,z,n,c] of [[-0.95,0.4,5,0xe63946],[-0.8,0.52,3,0xffd166],[-0.68,0.38,4,0x457b9d]])for(let i=0;i<n;i++)mesh(new THREE.CylinderGeometry(0.06,0.06,0.022,28),mat(c),V(x,0.95+0.025*i,z),hum);
-const hBird=pigeon(hum,0);
-// end: person + pigeon doing the same ritual
+G.forEach((o,i)=>{const r=Math.floor(i/3),c=i%3;o.C.g.position.set(((r===2?c+0.5:c)-1)*1.62,(2-r)*1.27,0)});
+// end: 紙くずをゴミ箱に投げる人（たまたま入った → もう1回）
 const fin=new THREE.Group();scene.add(fin);
-const Pe=person({parent:fin,seated:false,pos:V(-0.5,0,0),rotY:PI/2,shirt:0xe63946,pants:0x2f3e5c,hair:0x2b2118});
-const star=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?0.055:0.13,a=i*PI/5+PI/2;s[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}const m=mesh(new THREE.ExtrudeGeometry(s,{depth:0.02,bevelEnabled:false}),mat(0xffd166),V(-0.31,1.32,0),Pe.g);m.rotation.y=-PI/2;return m})();
-mesh(new THREE.CylinderGeometry(0.42,0.46,0.75,48),mat(0xf7f3ea),V(0.62,0.375,0),fin);
-const eBird=pigeon(fin,0);
+const Pe=person({parent:fin,seated:false,pos:V(-0.55,0,0),rotY:PI*0.74,shirt:0x2a9d8f,pants:0x2f3e5c,hair:0x2b2118});
+const bin=new THREE.Group();bin.position.set(0.8,0,0.25);fin.add(bin);
+const binM=mat(0x5b7db1,{roughness:.5,side:THREE.DoubleSide});
+mesh(new THREE.CylinderGeometry(0.31,0.24,0.62,40,1,true),binM,V(0,0.31,0),bin);mesh(new THREE.CylinderGeometry(0.24,0.24,0.02,40),binM,V(0,0.02,0),bin);
+const rimB=mesh(new THREE.TorusGeometry(0.31,0.022,12,48),mat(0x3f5a86),V(0,0.62,0),bin);rimB.rotation.x=PI/2;
+const paperG=new THREE.IcosahedronGeometry(0.1,1);{const q=paperG.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),k=1+0.16*Math.sin(x*91+y*57+z*73);q.setXYZ(i,x*k,y*k,z*k)}paperG.computeVertexNormals()}
+const paper=mesh(paperG,mat(0xffffff,{roughness:.9,flatShading:true}),V(0,0,0),fin);
 const SHOTS={
  hook:[V(1.0,0.95,2.35),V(0,0.42,0),V(0.7,0.8,2.0),V(0,0.42,0),'dark',38],
  hook2:[V(1.87,1.16,3.30),V(-0.08,0.5,0),V(1.59,1.04,3.03),V(-0.08,0.5,0),'dark',38],
@@ -110,10 +99,9 @@ const SHOTS={
  swing:[V(-0.11,1.49,3.08),V(-0.02,0.42,0),V(-0.06,1.38,2.86),V(-0.02,0.42,0),'lav',38],
  why:[V(1.54,1.32,3.74),V(0,0.52,0),V(1.32,1.16,3.41),V(0,0.52,0),'cream',38],
  stop:[V(1.87,1.16,3.30),V(-0.08,0.5,0),V(1.59,1.04,3.03),V(-0.08,0.5,0),'dark',38],
- human:[V(0.5,2.3,7.2),V(0.12,1.62,0),V(0.3,2.2,6.7),V(0.12,1.62,0),'dark',38],
- counter:[V(1.24,1.96,8.55),V(0,1.12,0),V(0.82,1.75,8.14),V(0,1.12,0),'gray',38],
+ name:[V(1.54,1.32,3.74),V(0,0.52,0),V(1.32,1.16,3.41),V(0,0.52,0),'lav',38],
  nature:[V(1.43,0.88,2.86),V(-0.2,0.48,0.05),V(0.99,0.77,2.31),V(-0.25,0.46,0.08),'sky',38],
- end:[V(0,1.8,7.5),V(0,1.4,0),V(0,1.75,7.0),V(0,1.4,0),'dark',38],
+ end:[V(0.1,1.75,7.3),V(0.08,1.35,0),V(0.1,1.7,6.8),V(0.08,1.35,0),'cream',38],
  cite:[V(1.76,1.32,3.96),V(0,0.52,0),V(1.54,1.16,3.63),V(0,0.52,0),'cream',38],
 };
 const scr=(x,y)=>V(x,y,0.5).unproject(camera);
@@ -121,9 +109,8 @@ const win=(u,a,b,f=0.18)=>clamp((u-a)/f)*clamp((b-u)/f);
 const PEC=[(P,u)=>D.turn(P,u*3.4),(P,u)=>D.corner(P,u),(P,u)=>D.toss(P,u),(P,u)=>D.swing(P,u),(P,u)=>D.idle(P,u,1),(P,u)=>D.swing(P,u+0.5),(P,u)=>D.brush(P,u),(P,u)=>D.idle(P,u,3)];
 function update(id,u,t,s){
  const L={};
- const isGrid=id==='result'||id==='counter';scene.fog.near=isGrid?16:9;scene.fog.far=isGrid?34:24;
- const isG_=isGrid,isH=id==='human',isE=id==='end';
- main.g.visible=!isGrid&&!isH&&!isE;grid.visible=isGrid;hum.visible=isH;fin.visible=isE;
+ const isGrid=id==='result',isE=id==='end';scene.fog.near=isGrid?16:9;scene.fog.far=isGrid?34:24;
+ main.g.visible=!isGrid&&!isE;grid.visible=isGrid;fin.visible=isE;
  const tag=(k,txt,cls,w,at,sc=1,bub=false,until=1e9)=>{L[k]=[txt,cls,w,eout((u-at)/0.25)*clamp((until-u)/0.15),0,sc*back((u-at)/0.35),bub]};
  let B=birds[0];const use=i=>{B=birds[i]};
  if(id==='corner')use(1);if(id==='swing')use(2);if(id==='stop'||id==='hook2')use(3);if(id==='nature')use(1);
@@ -144,7 +131,7 @@ function update(id,u,t,s){
   tag('a','動いても','',V(0.05,0.82,0.1),0.15,1.15,false,1.12);tag('b','じっとしても','',V(0.05,0.82,0.1),1.2,1.15,false,2.2);
   tag('f','同じようにエサ','teal',foodPt.clone().add(V(0.1,0.22,0.1)),2.25,1.15)}
  if(id==='predict'){D.idle(B,u,0.2);tag('w','じーっ…','',V(0.02,0.85,0),0.8,1,true)}
- if(id==='result'){layout(8);G.forEach((o,i)=>{o.P.reset();o.C.food(0);o.C.time((t/6)%1);if(u<1.3)D.idle(o.P,u,i);else PEC[i](o.P,u+i*0.37)});
+ if(id==='result'){G.forEach((o,i)=>{o.P.reset();o.C.food(0);o.C.time((t/6)%1);if(u<1.3)D.idle(o.P,u,i);else PEC[i](o.P,u+i*0.37)});
   scene.updateMatrixWorld(true);let j=0;G.forEach((o,i)=>{if(i===4||i===7)return;tag('g'+i,'くり返す','y',o.C.g.localToWorld(V(-0.12,0.84,0.5)),2.6+0.15*j++,0.75)});}
  if(id==='turn')D.turn(B,0.8+u*3.6);
  if(id==='corner')D.corner(B,u);
@@ -156,22 +143,19 @@ function update(id,u,t,s){
   else if(u<F2+0.12)D.turn(B,a0+4*PI*clamp((u-T1)/(F2+0.12-T1)));else D.eat(B,u);
   tag('a','たまたま','',V(0.05,0.82,0.1),T0,1.2,false,F1);tag('f','エサが出た！','teal',foodPt.clone().add(V(0.1,0,0.1)),F1,1.2,false,4.4);
   tag('b','また回る','',V(0.05,0.82,0.1),4.66,1.2,false,F2);tag('e','またエサ！','teal',foodPt.clone().add(V(0.1,0,0.1)),F2,1.2)}
- if(id==='human'){Pn.pose(1,0.75,1.75);const tp=Math.max(0,Math.sin((u-0.7)*7.5))*(u>0.7?1:0);Pn.pose(0,0.95+0.12*tp,0.75+0.3*tp);
-  Pn.head.rotation.set(0,0.12*Math.sin(t*2),0.22);
-  hBird.reset();D.turn(hBird,u*3.4);hBird.g.scale.setScalar(1.15);hBird.g.position.multiplyScalar(1.1).add(V(0.72,0.9,0.28));
-  scene.updateMatrixWorld(true);const hw=wpos(Pn.arms[1].hand);fan.position.copy(hw).add(V(0,0.1,0.12));fan.rotation.set(-0.25,0.15,0);
-  tag('a','いいカード来い…！','',wpos(Pn.head).add(V(0.1,0.42,0)),0.9,0.85,true);tag('h','おまじない','y',V(-0.4,1.2,0.3),2.55,1.0);tag('p','ハトの「儀式」','teal',V(0.75,1.84,0.28),2.55,0.95)}
- if(id==='counter'){layout(4);const T=5.05;const f=u<T?0.1+0.75*clamp(u/T):0.85+0.1*clamp((u-T)/3.4);
-  G.slice(0,4).forEach((o,i)=>{o.P.reset();o.C.food(0);o.C.time(f);if(u<T-0.1)[(P,v)=>D.turn(P,v*3),(P,v)=>D.brush(P,v),(P,v)=>D.idle(P,v,2),(P,v)=>D.toss(P,v)][i](o.P,u);else D.wall(o.P,u,i*1.3)});
-  scene.updateMatrixWorld(true);
-  tag('t','エサの直前','y',V(0,1.22,0.6),3.66,1.15);
-  G.slice(0,4).forEach((o,i)=>tag('g'+i,'壁をつつく','',o.C.g.localToWorld(V(0.1,0.92,0.5)),5.87+0.12*i,0.9))}
+ if(id==='name')D.turn(B,1.2+u*3.2);
  if(id==='nature'){D.wall(B,u);main.time(0.85+0.12*clamp(u/4.6));}
- if(id==='end'){const a=2*PI*eio(clamp((u-1.45)/1.5));Pe.g.rotation.y=PI/2+a;Pe.pose(0,0.35+0.5*win(u,1.4,3),0.9);Pe.pose(1,0.35+0.5*win(u,1.4,3),0.9);
-  Pe.g.position.y=0.05*Math.abs(Math.sin(a*2));if(u>3.4)Pe.head.rotation.x=0.18*eout((u-3.4)/0.4);else Pe.head.rotation.x=0;
-  eBird.reset();const ea=PI/2+PI+a;D.turn(eBird,ea);eBird.g.scale.setScalar(1.35);eBird.g.position.multiplyScalar(0.9).add(V(0.57,0.71,0));
-  if(a<=0||a>=2*PI-0.001){eBird.legs.forEach(l=>l.rotation.z=0);eBird.head.rotation.y=0.3*Math.sin(t*2)}
-  tag('a','勝った日と同じ服','',V(-0.5,0.98,0.45),0.28,0.95);tag('b','いつもの順番','',V(0.62,1.76,0),1.49,0.95);}
+ if(id==='end'){const T1=0.25,F=0.75,T2=4.45; // 1投目が入る → もう1回かまえる → 2投目
+  const joy=win(u,T1+F,2.3),two=u>2.0,T=two?T2:T1;
+  const sw=eout((u-T)/0.18),rest=clamp((u-T-0.6)/0.4);Pe.pose(1,lerp(0.15,2.6,joy),0.3);
+  Pe.pose(0,lerp(lerp(1.5,2.2,sw),lerp(0.15,2.6,joy),two?0:rest),lerp(1.5,0.25,sw));
+  Pe.g.position.y=0.12*Math.abs(Math.sin((u-T1-F)*7))*joy;
+  scene.updateMatrixWorld(true);const h=fin.worldToLocal(wpos(Pe.arms[0].hand)).add(V(0.05,-0.02,0.1));
+  const k=clamp((u-T)/F),st=V(-0.05,1.75,0.35),en=V(0.8,0.3,0.25);
+  if(u<T)paper.position.copy(h);else{paper.position.lerpVectors(st,en,k);paper.position.y+=1.9*k*(1-k)}
+  paper.rotation.set(u*5*(u>T?1:0),u*4*(u>T?1:0),0);paper.visible=two?u<T2+F:u<T1+F+0.05;
+  bin.rotation.z=0.05*Math.sin((u-T1-F)*22)*Math.exp(-Math.max(0,u-T1-F)*6)*(u>T1+F?1:0);
+  tag('a','入った！','',V(0.72,1.5,0.2),T1+F,1.1,true,2.0);tag('b','もう1回！','',V(0.72,1.5,0.2),2.1,1.1,true)}
  if(id==='cite'||id==='outro')D.turn(B,t*3);
  return L;
 }
