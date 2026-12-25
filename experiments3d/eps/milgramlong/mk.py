@@ -92,7 +92,11 @@ s("sum2","でも、条件が変わると、最後まで押す人は、40人中37
 s("sum3","相手がすぐ近くにいること。先に「やめる」と言う人がいること。それだけで、断れる人は、増えたんです。",["断れる人を増やしたのは","近さと、先にやめる人"],at=["断れる","増えた"],cues={"a":"相手が","b":"先に"})
 s("sum4","もし、おかしいと思いながら、みんなが従っている場面にいたら。最初の一人に、あなたは、なれるでしょうか。",["最初の一人に","なれるだろうか"],at=["最初","なれる"])
 s("end","悪いのは、その人？それとも、状況？",["悪いのは","人？ 状況？"],at=[None,"その人"],cues={"a":"その人","b":"状況"},pad=1.0)
-for x in S:x["say"]=x["say"]
+# VOICEVOX の読み間違いを直す（字幕は say のまま、読みだけ変える）
+YOMI={"pred2":[("学生14人","学生、14人"),("1.2人","いってんにーにん")],"wall3":[("何の音","なんの音")],"var7":[("37人","さんじゅうななにん")],"sum2":[("37人","さんじゅうななにん")],"var9":[("行った","おこなった")],"crit2":[("行った","おこなった")],"crit5":[("疑いなく","うたがいなく、")]}
+for x in S:
+    for a,b in YOMI.get(x["id"],[]):
+        assert a in x["say"],(x["id"],a);x["yomi"]=x.get("yomi",x["say"]).replace(a,b)
 pops=[[x["id"],k,600+80*(i%5)] for x in S for i,k in enumerate(x.get("cues",{}))]
 sfx={"pops":pops,"ticks":["hook2"],"tick_every":0.18,"buzz":[["hook2",0.2],["gen3","b"],["sample","a"],["task2","a"]],"thumps":[["wall1","a",0.9],["wall3","a",0.7]]}
 small="<span style='font-size:.72em;line-height:1.35;display:block;margin-top:12px;color:#444'>"
