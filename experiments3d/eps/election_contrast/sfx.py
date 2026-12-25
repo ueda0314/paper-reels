@@ -1,4 +1,4 @@
-"""「無言の対比」の音: 声なし。低い持続音、心音、シャッター、1秒の秒読み、当選の和音（48kHz ステレオ）
+"""「無言の対比」の音: 低い持続音、心音、シャッター、1秒の秒読み、当選の和音（48kHz ステレオ）
 usage: python3 sfx.py timing.json out.wav   ※全部ここで合成している（外部の音源は使わない）"""
 import json, sys, wave
 import numpy as np
@@ -72,15 +72,24 @@ add(tone(660, .3, .06), T["off"] + .32, .14, .6)
 for b in np.arange(T["off"] + .7, T["real"] - .3, .6):
     heart(b, .55)
 boom(T["real"], .3)
-add(tone(520, .3, .06), T["real"] + .5, .12)
-add(tone(520, .3, .06), T["then"], .12)
-add(tone(780, .35, .08), T["then"] + .35, .16, -.4)
-riser(T["then"], T["win"], .3)
-boom(T["win"], .7)
+shutter(T["photo"], .35)
+for j in range(40):  # 参加者40人が並ぶ
+    add(tone(700 + 12 * j, .04, .01), T["ask"] + .025 * j, .05)
+shutter(T["ask"] + 2, .3)
+add(tone(520, .3, .06), T["expect"], .12)
+add(tone(420, .3, .06), T["half"] + .2, .12)
+add(tone(780, .35, .08), T["then"] + .7, .16, -.4)
+W = T["num"]  # 「約68%」と言うところ
+riser(T["then"] + .3, W, .22)
+boom(W, .7)
 for j, f in enumerate((261.6, 329.6, 392, 523.3, 784)):  # 当選の和音
-    add(tone(f, 3.0, .9, .01) + .3 * tone(2 * f, 3.0, .5, .01), T["win"] + j * .035, .13, -.3 + .15 * j)
+    add(tone(f, 3.0, .9, .01) + .3 * tone(2 * f, 3.0, .5, .01), W + j * .035, .13, -.3 + .15 * j)
 for j in range(14):  # 数字が上がる音
-    add(tone(900 + 45 * j, .05, .012), T["win"] + .7 * (1 - (1 - j / 14) ** .5), .06)
+    add(tone(900 + 45 * j, .05, .012), W + .7 * (1 - (1 - j / 14) ** .5), .06)
+for j in range(6):  # 投票用紙
+    add(tone(600 + 40 * (j % 3), .06, .015), T["mean"] + .3 + .55 * j, .08, .4 - .15 * j)
+add(tone(520, .3, .06), T["caveat"], .12)
+add(tone(330, .4, .1), T["caveat"] + .5, .12)
 add(tone(440, .5, .12), T["end"], .16)
 add(tone(330, .8, .2), T["end"] + .15, .16)
 heart(T["total"] - .9, .4)

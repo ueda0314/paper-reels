@@ -137,36 +137,52 @@ function level(P,face,rim,gold){
  P.keyL.intensity=2.7*face;P.fill.intensity=.75*face;for(const m of P.mats)m.envMapIntensity=.32*face+.004;
  P.rimO.intensity=lerp(15,13,gold)*rim;P.rimI.intensity=lerp(12,13,gold)*rim;
  for(const l of [P.rimO,P.rimI])l.color.set(0x9db8ff).lerp(new THREE.Color(0xffb62e),gold)}
+// 参加者40人と、投票用紙
+for(let i=0;i<40;i++)$('crowd').insertAdjacentHTML('beforeend',`<svg viewBox="0 0 44 52" style="left:${70+(i%20)*47.3}px;top:${1440+Math.floor(i/20)*66}px"><circle cx="22" cy="14" r="12" fill="#fff"/><path d="M2 52c0-16 9-23 20-23s20 7 20 23z" fill="#fff"/></svg>`);
+for(let i=0;i<14;i++)$('votes').appendChild(document.createElement('i'));
+const cut=(t,a,b)=>t>=a&&t<b?Math.min(1,(t-a)/.15,(b-t)/.12):0;
 window.renderAt=t=>{
  // 顔の明るさ: 最初と「選んだ？」は影だけ、T.on〜T.off のちょうど1秒だけ見える
- const lit=t>=T.on&&t<T.off?1:t>=T.real?eout((t-T.real)/.45):0;
- const win=eout((t-T.win)/.35);
- const fade=1-smooth(T.total-.3,T.total-.2,t),off=t<T.win?1:0; // off: Bの明かりは当選の瞬間にパッと消す
+ const hid=t>=T.ask+2&&t<T.expect; // 参加者に見せたのも1秒だけ
+ const lit=hid?0:t>=T.on&&t<T.off?1:t>=T.real?eout((t-T.real)/.45):0;
+ const win=eout((t-T.num)/.35);
+ const fade=1-smooth(T.total-.3,T.total-.2,t),off=t<T.num||(t>=T.mean&&t<T.end)?1:0; // off: Bの明かりは当選の瞬間にパッと消す
   // 最後は影に戻り、頭につながる（ループ）
  level(A,lit*lerp(1,1.12,win)*fade,1,win*fade);
  level(B,lit*off*fade,lerp(1,.45,win*fade),0);
- glow.material.opacity=.85*win*fade*(.93+.07*Math.sin(t*5));ring.material.opacity=win*fade;ring.scale.setScalar(lerp(.7,1,back((t-T.win)/.45)));
+ glow.material.opacity=.85*win*fade*(.93+.07*Math.sin(t*5));ring.material.opacity=win*fade;ring.scale.setScalar(lerp(.7,1,back((t-T.num)/.45)));
  const dark=1-lit*fade;cool[0].material.opacity=lerp(.22,.6,dark)*(1-win*fade);cool[1].material.opacity=lerp(.22,.6,dark)*lerp(1,.35,win*fade);
- const w=2*Math.PI/T.total;
+ const w=2*Math.PI*Math.round(T.total/16)/T.total;
  for(const [P,s] of [[A,0],[B,2.1]]){
   P.head.rotation.set(.018*Math.sin(3*w*t+s),.045*Math.sin(2*w*t+s),.012*Math.sin(2*w*t+s+1));
   P.g.position.y=.012*Math.sin(4*w*t+s);
-  const bl=[T.real+.9+s*.35,T.end+1.1+s*.2].reduce((m,b)=>Math.max(m,1-Math.abs(clamp((t-b)/.09,-1,1))),0);
+  const bl=[T.real+.9+s*.35,T.ask+1+s*.3,T.mean+1+s*.2,T.end+1.1+s*.2].reduce((m,b)=>Math.max(m,1-Math.abs(clamp((t-b)/.09,-1,1))),0);
   for(const l of P.lids)l.rotation.x=lerp(-P.f.open,.55,bl);
   for(const i of P.irises)i.userData.gl.visible=lit*fade*(P===B?off:1)>.3;
  }
- const push=smooth(T.then,T.win+.5,t)*fade;
+ const push=smooth(T.then,T.num,t)*fade;
  camera.position.set(0,-.04,lerp(18.2,17.6,push));camera.lookAt(0,-.04,0);camera.updateProjectionMatrix();
  show('q1',t,0,T.off);show('q2',t,0,T.off);
  $('timer').style.opacity=t>=T.on&&t<T.off?1:0;$('timer').firstElementChild.style.transform=`scaleX(${1-clamp(t-T.on)})`;
  show('pick',t,T.off+.08,T.real);show('la',t,T.off+.2,T.real,{from:.5});show('lb',t,T.off+.32,T.real,{from:.5});
- for(const [id,x] of [['ha',285],['hb',795]]){const on=t<T.on||(t>=T.off&&t<T.real)||t>T.total-.2;$(id).style.opacity=on?(t>T.total-.2?clamp((t-T.total+.2)/.17):1):0;$(id).style.transform='none'}
- show('real',t,T.real,T.then);show('real2',t,T.real+.5,T.then);
- show('then',t,T.then,T.win);show('tag',t,T.then+.35,T.end,{from:.6,base:'translate(-50%,0)'});
- show('res1',t,T.win,T.end);show('res2',t,T.win,T.end,{from:.6});show('res3',t,T.win+.35,T.end);
- $('num').textContent=Math.round(68*eout((t-T.win)/.7));
- show('bar',t,T.win+.1,T.end);$('bar').firstElementChild.style.width=68*eout((t-T.win-.1)/.8)+'%';
+ for(const [id,x] of [['ha',285],['hb',795]]){const on=t<T.on||(t>=T.off&&t<T.real)||hid||t>T.total-.2;$(id).style.opacity=on?(t>T.total-.2?clamp((t-T.total+.2)/.17):1):0;$(id).style.transform='none'}
+ show('real',t,T.real,T.photo);show('photo',t,T.photo,T.ask);show('ask',t,T.ask,T.expect);
+ // 実験と同じ「白黒の顔写真」に見せる
+ const ph=clamp((t-T.photo)/.25)*(1-clamp((t-T.then+.05)/.2));renderer.domElement.style.filter=ph>0?`grayscale(${ph})`:'none';
+ for(const [id,rot] of [['fa',-1.2],['fb',1.2]]){$(id).style.opacity=ph;$(id).style.transform=`rotate(${rot}deg) scale(${lerp(1.12,1,back((t-T.photo)/.35))})`}
+ $('crowd').style.opacity=cut(t,T.ask,T.expect);[...$('crowd').children].forEach((e,k)=>{e.style.opacity=clamp((t-T.ask-.025*k)/.1);e.style.transform=`translateY(${-9*Math.max(0,Math.sin((t*5)-k*.9))}px)`});
+ show('ex1',t,T.expect,T.half);show('ex2',t,T.half,T.then);
+ show('then',t,T.then,T.win);show('tag',t,T.then+.7,T.mean,{from:.6,base:'translate(-50%,0)'});
+ show('res1',t,T.win,T.mean);show('res2',t,T.num,T.mean,{from:.6});show('res3',t,T.num+1.1,T.mean);
+ $('num').textContent=Math.round(68*eout((t-T.num)/.7));
+ // 予想の場面では50%まで、結果の場面で68%まで伸びる
+ if(t<T.win){show('bar',t,T.half+.2,T.then);$('bar').firstElementChild.style.width=50*eout((t-T.half-.3)/.8)+'%'}
+ else{show('bar',t,T.win+.2,T.mean);$('bar').firstElementChild.style.width=68*eout((t-T.num)/.8)+'%'}
+ show('mean',t,T.mean,T.caveat);$('votes').style.opacity=cut(t,T.mean,T.caveat);
+ [...$('votes').children].forEach((e,k)=>{const u=((t-T.mean)*.62+k/14)%1,x0=120+((k*367)%840);e.style.left=lerp(x0,262,u*u)+'px';e.style.top=lerp(1640,1190,eout(u))+'px';e.style.opacity=clamp(u/.12)*clamp((1-u)/.25);e.style.transform=`rotate(${(k%5-2)*9*(1-u)}deg) scale(${lerp(1,.55,u)})`});
+ show('cv1',t,T.caveat,T.end);show('cv2',t,T.caveat+.5,T.end);
  show('end1',t,T.end,T.total-.2);show('end2',t,T.end+.15,T.total-.2);
+ const c=T.caps.find(c=>t>=c[0]&&t<c[1]);$('cap').textContent=c?c[2]:'';
  // 1人ずつ、その人の照明だけで描いて重ねる（隣の人に光がもれないように）
  const saved=[A,B].map(P=>LIGHTS.map(k=>P[k].intensity));
  [A,B].forEach((P,i)=>{const Q=i?A:B;P.g.visible=true;Q.g.visible=false;LIGHTS.forEach((k,j)=>{P[k].intensity=saved[i][j];Q[k].intensity=0});

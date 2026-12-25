@@ -86,7 +86,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
 | fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
-| election_contrast | 1秒で選挙結果を予測（無言の対比版・声なし16秒。`eps/election_contrast/build.sh` で作る） | 同上 |
+| election_contrast | 1秒で選挙結果を予測（無言の対比版・42秒。前半は無言、後半はナレーション。`eps/election_contrast/build.sh` で作る） | 同上 |
 | choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
 | ayumu | チンパンジーのアユム（＋練習した人間の反論） | Inoue & Matsuzawa (2007) Curr Biol 17(23) R1004–R1005 ／ Cook & Wilson (2010) Psychon Bull Rev 17(4) 599–600 |

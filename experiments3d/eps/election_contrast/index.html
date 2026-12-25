@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="UTF-8">
-<!-- 「無言の対比」型: 黒い背景に2人、声なし、最後に片方が光る。3Dの共通エンジンは使わず、この1ファイルで完結する -->
+<!-- 「無言の対比」型: 黒い背景に2人。前半は無言で見る人に選ばせ、後半はナレーションで実験を説明する。3Dの共通エンジンは使わず、この1ファイルで完結する -->
 <style>
 @font-face{font-family:"JP";src:url("../../NotoSansJP.ttf");font-weight:100 900}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -13,11 +13,18 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#050507;font-fam
 #shade{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(transparent,rgba(5,5,7,.78) 40%,#050507 88%)}
 .q{top:760px;font-size:280px;line-height:1;color:rgba(255,255,255,.92)}
 .ab{right:auto;width:200px;margin-left:-100px}
-#tag{position:absolute;top:1330px;left:290px;transform:translate(-50%,0);font-size:54px;font-weight:900;color:#ffd54a;border:5px solid #ffd54a;border-radius:18px;padding:4px 28px 10px;white-space:nowrap;opacity:0;background:#050507}
-#bar{position:absolute;left:140px;top:1465px;width:800px;height:44px;border-radius:22px;background:#2a2a31;opacity:0}
+#tag{position:absolute;top:1205px;left:290px;transform:translate(-50%,0);font-size:54px;font-weight:900;color:#ffd54a;border:5px solid #ffd54a;border-radius:18px;padding:4px 28px 10px;white-space:nowrap;opacity:0;background:#050507}
+#bar{position:absolute;left:140px;top:1450px;width:800px;height:44px;border-radius:22px;background:#2a2a31;opacity:0}
 #bar i{position:absolute;left:0;top:0;bottom:0;border-radius:22px;background:#ffd54a}
 #bar b{position:absolute;left:50%;top:-12px;height:68px;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
 #bar span{position:absolute;left:50%;top:66px;transform:translateX(-50%);font-size:38px;font-weight:800;white-space:nowrap}
+#cap{position:absolute;top:1318px;left:40px;right:40px;text-align:center;font-size:58px;font-weight:900;line-height:1.35;white-space:nowrap;-webkit-text-stroke:12px #050507;paint-order:stroke fill}
+.frame{position:absolute;top:596px;width:502px;height:690px;border:16px solid #f1eee6;border-radius:6px;box-shadow:0 0 40px #000;opacity:0}
+.chip{display:inline-block;border:4px solid #fff;border-radius:16px;padding:0 24px 8px}
+#crowd,#votes{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0}
+#crowd svg{position:absolute;width:44px;height:52px}
+#votes i{position:absolute;width:58px;height:40px;border-radius:5px;background:#f4f1ea;box-shadow:0 4px 16px #000}
+#votes i:after{content:"";position:absolute;left:12px;right:12px;top:17px;height:6px;border-radius:3px;background:#8a8a90}
 </style>
 <script type="importmap">{"imports":{"three":"../../node_modules/three/build/three.module.js","three/addons/":"../../node_modules/three/examples/jsm/"}}</script>
 </head><body>
@@ -31,15 +38,25 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#050507;font-fam
 <div class="t" id="pick" style="top:330px;font-size:140px">選んだ？</div>
 <div class="t ab" id="la" style="top:1330px;left:275px;font-size:130px">A</div>
 <div class="t ab" id="lb" style="top:1330px;left:805px;font-size:130px">B</div>
-<div class="t" id="real" style="top:330px;font-size:78px">本物の選挙の候補者で<br><span class="g">同じことをした実験</span></div>
-<div class="t" id="real2" style="top:1410px;font-size:52px">見せたのは 顔写真だけ<br>時間は <span class="g">たった1秒</span></div>
-<div class="t" id="then" style="top:330px;font-size:78px"><span class="g">「有能そう」</span>と<br>選ばれた人は…</div>
+<div class="frame" id="fa" style="left:22px"></div><div class="frame" id="fb" style="left:556px"></div>
+<div class="t" id="real" style="top:300px;font-size:84px">これ、2005年の<br><span class="g">本物の実験</span>と同じ</div>
+<div class="t" id="photo" style="top:300px;font-size:84px">実際の候補者2人の<br><span class="g">顔写真だけ</span></div>
+<div class="t" id="ask" style="top:300px;font-size:84px">40人が 1秒だけ見て<br><span class="g">有能そうな方を選ぶ</span></div>
+<div id="crowd"></div>
+<div class="t" id="ex1" style="top:300px;font-size:84px">政策も経歴も<br>知らない</div>
+<div class="t" id="ex2" style="top:300px;font-size:84px">普通なら<br><span class="g">当たるのは半分</span>のはず</div>
+<div class="t" id="then" style="top:300px;font-size:84px"><span class="g">「有能そう」</span>と<br>選ばれた人は…</div>
 <div id="tag">有能そう</div>
 <div class="t" id="res1" style="top:240px;font-size:62px">アメリカ上院選の</div>
 <div class="t g" id="res2" style="top:300px;font-size:200px;line-height:1.15">約<span id="num">68</span>%</div>
 <div class="t" id="res3" style="top:520px;font-size:68px">で 当選していた</div>
 <div id="bar"><i></i><b></b><span>偶然なら50%</span></div>
+<div class="t" id="mean" style="top:300px;font-size:84px">投票した人も<br><span class="g">顔に引っぱられた？</span></div>
+<div id="votes"></div>
+<div class="t" id="cv1" style="top:300px;font-size:84px">わかったのは<br><span class="g">「関係」だけ</span></div>
+<div class="t" id="cv2" style="top:1440px;font-size:56px"><span class="chip">顔の印象</span>　<span id="arrow">→ ？</span>　<span class="chip">票</span></div>
 <div class="t" id="end1" style="top:290px;font-size:98px">あなたの一票<br><span class="g">顔で決めてない？</span></div>
-<div class="t" id="end2" style="top:1420px;font-size:32px;font-weight:700;color:#d5d5dc;line-height:1.55">出典：Todorov et al. (2005) Science 308, 1623–1626<br>顔の印象と当選の「関係」を調べた研究です<br>（顔が票を動かしたとは限りません）<br>2人の顔は架空のイラストです</div>
+<div class="t" id="end2" style="top:1450px;font-size:32px;font-weight:700;color:#d5d5dc;line-height:1.55">出典：Todorov et al. (2005) Science 308, 1623–1626<br>2人の顔は架空のイラストです ／ 音声：VOICEVOX:青山龍星</div>
+<div id="cap"></div>
 <script type="module" src="scene.js"></script>
 </body></html>
