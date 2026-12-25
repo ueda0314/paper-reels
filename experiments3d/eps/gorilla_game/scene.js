@@ -150,8 +150,8 @@ function update(id,u,t,s){
  if(id==='leave'){const r=clamp(u/0.7);world(lerp(END,0,r));const sw=u>1.7;if(sw)world(END);
   if(u>0.8)black.forEach((D,i)=>{if(!sw||i!==1)lab((sw?'n':'m')+i,String(sw&&i===2?2:i+1),'y',wpos(D.head).add(V(0,0.5,0)),(sw?1.75:0.8)+0.1*i)});
   if(sw)lab('x','いない','red',V(1.25,2.0,-1.0),2.0)}
- if(id==='result'){const k=Math.round(44*clamp((u-3.7)/0.9));people(100,10,0.285,0.315,i=>order.indexOf(i)<k)}
- if(id==='r2010'){const k=Math.round(23*clamp((u-3.7)/0.8));people(23,6,0.46,0.62,i=>i<k)}
+ if(id==='result'){const k=Math.round(44*clamp((u-3.55)/0.85));people(100,10,0.285,0.315,i=>order.indexOf(i)<k)}
+ if(id==='r2010'){const k=Math.round(23*clamp((u-3.5)/0.8));people(23,6,0.46,0.62,i=>i<k)}
  if(id==='r2010b'){const h=s.hlAt;people(23,6,0.46,0.62,i=>u<h-0.9+0.035*i||[2,9,13,19].includes(i))}
  if(id==='meaning'){world((u*1.0+1.6)%END);clearFront()}
  if(id==='end'||id==='cite'||id==='outro'){world(99);clearFront();if(id!=='end')gorPose(0,'idle',u)}
@@ -171,9 +171,9 @@ function overlay(id,u,t,s){
  if((id==='replay'&&u>1.7)||id==='predict'){const d=camera.position.distanceTo(V(0,1.2,0.15)),k=1920/(2*Math.tan(camera.fov*Math.PI/360))/d;
   const j=id==='replay'?1+0.5*(1-eout((u-1.7)/0.3)):1;put(V(0,1.22,0.15),1.75*k*j,2.5*k*j,'#ffe14d')}
  if(id==='predict')l='▶ さっきの映像';
- if(id==='result'){l='記録 1999年';if(u>4.55)r='気づいた '+Math.round(44*clamp((u-3.7)/0.9))+'%'}
+ if(id==='result'){l='記録 1999年';if(u>4.42)r='気づいた '+Math.round(44*clamp((u-3.55)/0.85))+'%'}
  if(id==='know')l='隠し任務あり';
- if(id==='r2010'){l='記録 2010年';if(u>3.75)r='ゴリラ '+Math.round(23*clamp((u-3.7)/0.8))+'/23人'}
+ if(id==='r2010'){l='記録 2010年';if(u>3.55)r='ゴリラ '+Math.round(23*clamp((u-3.5)/0.8))+'/23人'}
  if(id==='r2010b'){l='記録 2010年';if(u>(s.hlAt||0))r='ほかの変化 17%'}
  if(id==='meaning')l='解説';
  if(id==='end')l='次の任務';
