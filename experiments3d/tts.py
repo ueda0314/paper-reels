@@ -9,7 +9,9 @@ ep=sys.argv[1];d=f"eps/{ep}";out=f"{d}/out";os.makedirs(out,exist_ok=True)
 sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
 OUTRO=sp.get("outro",OUTRO)  # 実験以外（落語など）は台本で差し替える
-scenes=sp["scenes"]+[{"id":"cite","say":sp["citation"]["say"],"head":[]},OUTRO]
+CITE={"id":"cite","say":sp["citation"]["say"],"head":[]}
+if "pad" in sp["citation"]:CITE["pad"]=sp["citation"]["pad"]  # 短い動画で出典カードを出す長さを変える
+scenes=sp["scenes"]+[CITE,OUTRO]
 PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
 def item(s):
     hook=s["id"]=="hook"
