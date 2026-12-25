@@ -51,6 +51,7 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 - 出典カードのクレジットは自動で切り替わる。キャプションの「音声: …」の行は `tts.py` が最後に表示する内容に合わせる（Google の声なら消す）
 - 声を変える: 台本に `"gvoice": "ja-JP-Neural2-C"` など（無料枠を知っている種類だけ: Standard / Wavenet 月400万、Neural2 / Chirp3-HD / Studio 月100万）。知らない種類は使わない
 - 強制: `TTS_ENGINE=voicevox ./build.sh <名前>` / `TTS_ENGINE=google`（枠を見ないので料金に注意）
+- VOICEVOX の読みは、聞かなくても文字で確かめられる: `/audio_query?speaker=13&text=…` の返事の `kana`。「1.2人」がイッテンフタリ、「何の音」がナニノオト、「行った」がイッタになりやすい。直すときは台本の場面に `yomi` を書く（字幕は `say` のまま）
 - 割合を変える: `GOOGLE_TTS_MARGIN=0.8`
 - 同じ請求先アカウントで、このリポジトリ以外から Text-to-Speech を使うと、その分は数えられない。Google Cloud 側でも予算アラート（例: 1円）を付けておく
 
