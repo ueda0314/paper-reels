@@ -110,6 +110,19 @@ for sid, at in CUE.get("coins", []):  # coin shower: bright metallic clinks
         for j in range(9):
             d = .18; k = np.arange(int(d * SR)) / SR; f = 2400 + 700 * rng.random()
             add((np.sin(2 * np.pi * f * k) + .5 * np.sin(2 * np.pi * f * 2.76 * k)) * np.exp(-k / .04), S[sid]["start"] + at + j * 0.07 + 0.03 * rng.random(), .07)
+for sid, at in CUE.get("crash", []):  # car bump: dull body thud + crumpling metal (no glass sound)
+    if sid in S:
+        d = .9; k = np.arange(int(d * SR)) / SR
+        nz = np.convolve(rng.standard_normal(len(k)), np.ones(24) / 24, "same")
+        sig = np.sin(2 * np.pi * (85 - 30 * k) * k) * np.exp(-k / .16) + 2.2 * nz * np.exp(-k / .09)
+        for f, a in [(173, .35), (291, .25), (437, .15)]:
+            sig += a * np.sin(2 * np.pi * f * k) * np.exp(-k / .12)
+        add(sig, S[sid]["start"] + at, .75)
+for sid, at, du in CUE.get("rewinds", []):  # tape rewind: rising warbled chirps
+    if sid in S:
+        k = np.arange(int(du * SR)) / SR
+        f = 500 + 900 * k / du + 160 * np.sign(np.sin(2 * np.pi * 14 * k))
+        add(np.sin(2 * np.pi * np.cumsum(f) / SR) * (.6 + .4 * np.sin(2 * np.pi * 28 * k)) * np.minimum(1, np.minimum(k, du - k) / .04), S[sid]["start"] + at, .1)
 # outro chime
 if "outro" in S:
     for j, f in enumerate([784, 988, 1175]):
