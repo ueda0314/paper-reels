@@ -32,6 +32,11 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 # 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
 
+### 1語ずつの字幕（`capStyle`）
+
+台本に `"capStyle": "pop"` と書くと、字幕を短いまとまりごとに1つずつ、大きく弾ませて出す（「この町では」型など、カットの速い動画向け）。書かなければ今までどおり。
+場面に `"capAt": [0, 1.15, …]`（場面の頭からの秒、まとまりの数と同じ個数）を書くと、字幕を声にぴったり合わせられる。
+
 ## ナレーションの声（Google の無料枠 → VOICEVOX）
 
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
@@ -74,6 +79,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
+| asch_room | アッシュの同調実験「この部屋では」版（一人称・ブロック人形。asch の作り替え） | Asch (1956) Psychol Monogr 70(9) 1–70 ／ 味方の条件 Asch (1955) Sci Am 193(5) 31–35 |
 | hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
 | shock | 電気ショックと「考えるだけ」の15分（反論つき） | Wilson et al. (2014) Science 345(6192) 75–77 ／ 反論 Fox et al. (2014) Front Psychol 5, 1427 |
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
