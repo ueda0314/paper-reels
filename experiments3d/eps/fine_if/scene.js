@@ -122,10 +122,6 @@ const heart=new THREE.Group();wy.add(heart);const hg=new THREE.ExtrudeGeometry(h
 const tag=new THREE.Group();wy.add(tag);const ts=new THREE.Shape();[[-.75,-.42],[.4,-.42],[.8,0],[.4,.42],[-.75,.42]].forEach(([x,y],i)=>i?ts.lineTo(x,y):ts.moveTo(x,y));
 bake([[new THREE.ExtrudeGeometry(ts,{depth:.1,bevelEnabled:false}),0xffc93c],[cyl(.08,.08,.13,8),0x6b4a10,V(.5,0,.05),E(Math.PI/2)]],tag);
 const tagT=textPlane(1.0,.7,(c,w,h)=>{c.fillStyle='#5a3a00';font(c,h*.5);c.fillText('約3',w*.5,h*.34);font(c,h*.3);c.fillText('ドル',w*.5,h*.78)});tagT.position.set(-.18,0,.11);tag.add(tagT);
-// コインの山
-const pile=new THREE.Group();scene.add(pile);
-const coinG=()=>[cyl(.42,.42,.11,12),0xffc300];const oneC=bake([[...coinG(),V(-.75,.06,1.6)]],pile,.1);
-const stack=[...Array(16)].map((_,i)=>bake([[...coinG(),V(.7+Math.sin(i*1.7)*.04,.06+i*.115,1.6+Math.cos(i)*.03),E(0,i*.4)]],pile,.1));
 
 // ---------- 週カウンター（画面に固定）
 const TEST=[8.33,7.83,8.00,7.83,6.50,11.33,14.17,17.17,20.17,14.17,18.00,18.00,19.17,20.00,19.50,19.17,16.17,19.33,20.50,18.83]; // Table 1 の6園平均
@@ -159,66 +155,63 @@ const SHOTS={
  real:[V(0,8.6,12.2),V(0,.9,0),V(.8,8.2,12.6),V(0,.9,0),'soft',36],
  ctrl:[V(.8,8.2,12.6),V(0,.9,0),V(.2,7.8,12.2),V(0,.9,0),'soft',36],
  why:[V(.6,2.4,10.4),V(0,1.65,0),V(0,2.3,9.8),V(0,1.65,0),'paper',36],
- but:[V(-.6,2.9,10.6),V(0,1.45,1.0),V(0,2.7,10.2),V(0,1.45,1.0),'day',36],
  end:[V(1.4,2.3,7.4),V(0,1.65,.2),V(.6,2.6,8.6),V(0,1.75,.2),'eve',36],
 };
 const SUNC={day:[0xffffff,0xffffff],eve:[0xffb070,0xffe2c4],alert:[0xffb98f,0xffe4d6],paper:[0xffffff,0xffffff],soft:[0xffffff,0xffffff]};
 const sc=(u,d,w=.35)=>back((u-d)/w),op=(u,d,w=.2)=>eout((u-d)/w);
 const hero=crowd[0],WK={w5:[5,7,8,0],w6:[6,11,7,11],w7:[7,14,11,14],w8:[8,17,14,17],w9:[9,20,17,20]};
-const CUT={w1:4.45,w5:1.55,w6:1.65,w7:.9,w8:.85,w9:1.15,w17:3.2};// 数字を言う時刻（場面の頭から）
+const CUT={w1:2.6,w5:1.1,w6:1.14,w7:.05,w8:.05,w9:1.03,w17:.87};// 数字を言う時刻（場面の頭から）
 function update(id,u,t,s){
  const L={};hemi.intensity=.5;scene.environmentIntensity=.34;sun.intensity=2.5;const shot=SHOTS[id]||SHOTS.end;const [a,b]=SUNC[shot[4]];sun.color.set(a);hemi.color.set(b);
  const isTen=id==='real'||id==='ctrl';town.visible=!isTen;ten.visible=isTen;hud.style.opacity=0;
- wy.visible=id==='why';pile.visible=id==='but';sign.visible=false;sign.position.set(0,0,0);sign.rotation.set(0,0,0);sign.scale.setScalar(1);
+ wy.visible=id==='why';sign.visible=false;sign.position.set(0,0,0);sign.rotation.set(0,0,0);sign.scale.setScalar(1);
  crowd.forEach(P=>{P.g.visible=false;P.coin.visible=false;P.rest();P.up.scale.setScalar(1)});tchr.g.visible=kid.g.visible=false;tchr.rest();kid.rest();
- clouds.position.x=Math.sin(t*.1)*.8;car.position.set(((t*1.6+3)%22)-11,0,5.0);car.visible=!['predict','fine','but','hook'].includes(id);setClock(0);
+ clouds.position.x=Math.sin(t*.1)*.8;car.position.set(((t*1.6+3)%22)-11,0,5.0);car.visible=!['predict','fine','hook'].includes(id);setClock(0);
  if(id==='hook'){// 夕方、走ってくる親の前に「罰金」が落ちてくる
   setClock(12+u*2);tchr.g.visible=kid.g.visible=true;tchr.g.position.set(-1.3,0,.2);tchr.g.rotation.y=.35;kid.g.position.set(-.8,0,.75);kid.g.rotation.y=.5;
   kid.arms[1].rotation.z=2.5+Math.sin(t*9)*.25;
-  const D=2.75,run=clamp(u/D);hero.g.visible=true;hero.g.position.set(lerp(1.25,1.12,run),0,lerp(2.7,1.0,run));hero.g.rotation.y=-2.2+.9;
+  const D=2.55,run=clamp(u/D);hero.g.visible=true;hero.g.position.set(lerp(1.25,1.12,run),0,lerp(2.7,1.0,run));hero.g.rotation.y=-2.2+.9;
   if(u<D){hero.g.rotation.y=-Math.PI/2+.45;hero.walk(t*14+1.3,.95,.18)}else{hero.g.rotation.y=-.55;hero.arms[0].rotation.set(-2.6,0,-.5);hero.arms[1].rotation.set(-2.6,0,.5);hero.g.position.y=.22*Math.max(0,Math.sin((u-D)*7))*Math.exp(-(u-D)*3)}
   const f=clamp((u-D+.25)/.3);if(f>0){sign.visible=true;sign.position.set(.12,(1-f*f)*5,.85);sign.rotation.y=.08;const q=u-D-.05;sign.scale.setScalar(.72);if(q>0)sign.scale.set(.72+.1*Math.exp(-q*9)*Math.cos(q*24),.72-.13*Math.exp(-q*9)*Math.cos(q*24),.72)}
-  if(u<2.3)L.p=['遅れる〜！','',headTop(hero).add(V(-.12,0,0)),1,0,1,true]}
- if(id==='w1'){setCrowd(8,0,u,t,false,{u0:.7,gap:.4,d:.7});setHud('1週目',u>CUT.w1?8:null,sc(u,CUT.w1,.3),clamp((u-CUT.w1)/.4),{about:true})}
+  if(u<2.1)L.p=['遅れる〜！','',headTop(hero).add(V(-.12,0,0)),1,0,1,true]}
+ if(id==='w1'){setCrowd(8,0,u,t,false,{u0:.1,gap:.24,d:.6});setHud('1週目',u>CUT.w1?8:null,sc(u,CUT.w1,.3),clamp((u-CUT.w1)/.4),{about:true})}
  if(id==='wait'){setClock(lerp(0,24,clamp(u/(s.len-.3))));tchr.g.visible=kid.g.visible=true;
   tchr.g.position.set(.45,0,.25);tchr.g.rotation.y=-.2;kid.g.position.set(-.35,0,.55);kid.g.rotation.y=.15+Math.sin(t*1.3)*.35;
   tchr.arms[0].rotation.set(-.5,0,-.35);tchr.up.rotation.x=.06+.03*Math.sin(t*2);
-  L.c=['閉園 16:00','',V(-.92,2.05,HZ+1.3),op(u,.2),0,sc(u,.2)];L.k=['まだかなあ？','',headTop(kid),op(u,2.5),0,sc(u,2.5),true];L.t=['先生も帰れない','red',V(.72,2.0,.25),op(u,1.1),0,sc(u,1.1)]}
+  L.c=['閉園 16:00','',V(-.92,2.05,HZ+1.3),op(u,.2),0,sc(u,.2)];L.k=['まだかなあ？','',headTop(kid),op(u,1.2),0,sc(u,1.2),true];L.t=['先生も帰れない','red',V(.72,2.0,.25),op(u,.9),0,sc(u,.9)]}
  if(id==='fine'){sign.visible=true;const f=clamp((u-.55)/.35);sign.position.set(0,(1-f*f)*6,1.4);sign.visible=f>0;const q=u-.9;if(q>0)sign.scale.set(1+.12*Math.exp(-q*8)*Math.cos(q*22),1-.16*Math.exp(-q*8)*Math.cos(q*22),1);
   const ps=[[-1.25,1.1,.6],[1.3,1.0,-.6],[-1.45,.0,.4],[1.5,-.1,-.4]];ps.forEach(([x,z,r],i)=>{const P=crowd[i+1];P.g.visible=true;P.g.position.set(x,0,z);P.g.rotation.y=r;const j=u-1.0;if(j>0){P.g.position.y=.2*Math.max(0,Math.sin(j*8))*Math.exp(-j*2.6);P.arms[i%2].rotation.set(-2.3,0,i%2?.35:-.35)}});
-  L.a=['子ども1人につき・1回','y',V(0,2.06,1.4),op(u,3.3),0,sc(u,3.3)]}
+  L.a=['子ども1人につき・1回','y',V(0,2.06,1.4),op(u,3.1),0,sc(u,3.1)]}
  if(id==='predict'){sign.visible=true;sign.position.set(-1.0,0,-.3);sign.rotation.y=.2;sign.scale.setScalar(.8);setClock(-4);
-  [0,1,2,3,4,5].forEach(i=>{const P=crowd[i];P.g.visible=true;const x=2.3+i*.95-u*1.7;P.g.position.set(Math.max(-2.0+i*.12,x),0,1.05+(i%3)*.62);P.g.rotation.y=-Math.PI/2+.35;P.walk(t*15+i*1.1,1.0,.24);P.g.visible=x>-3.4;P.g.position.x=x});
-  if(u>1.45)L.b=['急げ！','',headTop(crowd[2]),op(u,1.45)*(crowd[2].g.position.x>-1.7?1:0),0,sc(u,1.45),true]}
+  [0,1,2,3,4,5].forEach(i=>{const P=crowd[i];P.g.visible=true;const x=2.3+i*.95-u*2.6;P.g.position.set(Math.max(-2.0+i*.12,x),0,1.05+(i%3)*.62);P.g.rotation.y=-Math.PI/2+.35;P.walk(t*15+i*1.1,1.0,.24);P.g.visible=x>-3.4;P.g.position.x=x});
+  if(u>1.1)L.b=['急げ！','',headTop(crowd[2]),op(u,1.1)*(crowd[2].g.position.x>-1.7?1:0),0,sc(u,1.1),true]}
  if(WK[id]){const [w,n,from,to]=WK[id];sign.visible=true;sign.position.set(-1.75,0,-.35);sign.rotation.y=.3;sign.scale.setScalar(.8);
   const c=CUT[id];const at=u>c;
-  if(id==='w5'){setCrowd(7,9,u,t,true);const P=crowd[7];if(u<1.7){P.g.visible=true;P.g.position.copy(P.home);P.g.position.x+=eio((u-.5)/1.1)*4;P.g.rotation.y=Math.PI/2;P.walk(t*12,.7)}}
-  else setCrowd(to,from,u,t,true,{u0:Math.max(0,c-.45),gap:.08,d:.5});
+  if(id==='w5'){setCrowd(7,9,u,t,true);const P=crowd[7];if(u<1.05){P.g.visible=true;P.g.position.copy(P.home);P.g.position.x+=eio((u-.05)/1.0)*4;P.g.rotation.y=Math.PI/2;P.walk(t*12,.7)}}
+  else setCrowd(to,from,u,t,true,c<.5?{u0:0,gap:.03,d:.35}:{u0:c-.45,gap:.08,d:.5});
   setHud(w+'週目',at?n:null,at?1.0+.35*(1-eout((u-c)/.35)):1,w-1+(at?clamp((u-c)/.35):0),{about:id==='w5'||id==='w9',hot:w>5,band:id==='w5'?eout(u/.5):1,base:w>5});
-  if(id==='w5')L.q=['減った…？','y',V(.9,2.2,.6),op(u,2.85),0,sc(u,2.85)];
-  if(id==='w9')L.q=['罰金前の2倍以上','red',V(0,2.35,.4),op(u,3.9),0,1.35*sc(u,3.9)]}
- if(id==='remove'){setCrowd(20,99,u,t,false);crowd.forEach((P,i)=>{if(i>9)P.g.visible=false;else{P.g.position.z-=.2;P.g.position.x*=1.05}});sign.visible=true;const f=clamp((u-1.25)/.6);sign.position.set(0,f*f*7+(u>.9&&u<1.25?.05*Math.sin(u*70):0),1.35);sign.rotation.z=f*.5;sign.visible=f<1}
+  if(id==='w5')L.q=['減った…？','y',V(.9,2.2,.6),op(u,2.0),0,sc(u,2.0)];
+  if(id==='w9')L.q=['罰金前の2倍以上','red',V(0,2.35,.4),op(u,2.45),0,1.35*sc(u,2.45)]}
+ if(id==='remove'){setCrowd(20,99,u,t,false);crowd.forEach((P,i)=>{if(i>9)P.g.visible=false;else{P.g.position.z-=.2;P.g.position.x*=1.05}});sign.visible=true;const f=clamp((u-1.0)/.55);sign.position.set(0,f*f*7+(u>.6&&u<1.0?.05*Math.sin(u*70):0),1.35);sign.rotation.z=f*.5;sign.visible=f<1}
  if(id==='w17'){const c=CUT.w17;setCrowd(19,99,u,t,false);const at=u>c;
-  setHud('17〜20週目',at?19:null,at?1+.35*(1-eout((u-c)/.35)):1,at?20:16+clamp((u-.6)/2.4)*4,{about:true,hot:true,band:1,base:true});
-  L.q=['罰金なしに戻しても…','',V(0,2.35,.4),op(u,.5)*(u<4.7?1:0),0,sc(u,.5)];L.r=['元に戻らない','red',V(0,2.35,.4),op(u,4.75),0,1.35*sc(u,4.75)]}
- if(isTen){mini.forEach((m,i)=>{const k=id==='real'?sc(u,.15+i*.12,.4):1;m.g.scale.setScalar(Math.max(.001,k)*1.0);m.g.visible=k>.01;
+  setHud('17〜20週目',at?19:null,at?1+.35*(1-eout((u-c)/.35)):1,at?20:16+clamp(u/.6)*4,{about:true,hot:true,band:1,base:true});
+  L.q=['罰金なしに戻しても…','',V(0,2.35,.4),op(u,.1)*(u<1.93?1:0),0,sc(u,.1)];L.r=['元に戻らない','red',V(0,2.35,.4),op(u,1.97),0,1.35*sc(u,1.97)]}
+ if(isTen){mini.forEach((m,i)=>{const k=id==='real'?sc(u,.05+i*.08,.35):1;m.g.scale.setScalar(Math.max(.001,k)*1.0);m.g.visible=k>.01;
    const q=id==='real'?0:sc(u,.1+.05*i,.3);m.s.visible=m.f&&q>.01;m.s.scale.setScalar(Math.max(.001,q));
    if(id==='ctrl'&&!m.f)m.g.position.y=.12*Math.max(0,Math.sin((u-.6)*6))*Math.exp(-Math.max(0,u-.6)*1.6)*(u>.6?1:0)});
-  if(id==='real')L.a=['イスラエル・ハイファ','',V(0,.2,-1.55),op(u,1.6),0,sc(u,1.6)];
-  if(id==='real')L.b=['2000年に発表','y',V(0,.2,1.55),op(u,3.6),0,sc(u,3.6)];
-  if(id==='ctrl')mini.forEach((m,i)=>{if(!m.f)L['n'+i]=['変化なし','',wpos(m.g).add(V(0,1.15,.1)),op(u,1.9+i*.05),0,.85*sc(u,1.9+i*.05)]})}
- if(id==='why'){const f=eio((u-2.0)/.7);const P=crowd[2];P.g.visible=true;P.g.position.set(-.95,0,.6);P.g.rotation.y=.45;P.g.scale.setScalar(1.2);
+  if(id==='real')L.a=['イスラエル・ハイファ','',V(0,.2,-1.55),op(u,.9),0,sc(u,.9)];
+  if(id==='real')L.b=['2000年に発表','y',V(0,.2,1.55),op(u,2.85),0,sc(u,2.85)];
+  if(id==='ctrl')mini.forEach((m,i)=>{if(!m.f)L['n'+i]=['変化なし','',wpos(m.g).add(V(0,1.15,.1)),op(u,2.05+i*.02),0,.85*sc(u,2.05+i*.02)]})}
+ if(id==='why'){const f=eio((u-1.25)/.5);const P=crowd[2];P.g.visible=true;P.g.position.set(-.95,0,.6);P.g.rotation.y=.45;P.g.scale.setScalar(1.2);
   heart.visible=f<.5;tag.visible=f>=.5;heart.position.set(.55,1.75+Math.sin(t*2)*.05,.6);tag.position.copy(heart.position);heart.rotation.y=f*Math.PI;tag.rotation.y=(f-1)*Math.PI-.1;
   heart.scale.setScalar(Math.max(.001,sc(u,.05,.35))*(1+.05*Math.sin(t*6))*.92);tag.scale.setScalar(.95);
   if(f>=.5){P.coin.visible=true;P.arms[1].rotation.set(-1.7,0,.1)}else P.up.rotation.x=.22*eout(u/.4);
-  L.a=['先生に悪いな…','',V(.45,2.62,.6),op(u,.25)*(u<2.1?1:0),0,1.1*sc(u,.25)];L.b=['払えば遅れてOK','y',V(.45,2.62,.6),op(u,2.5),0,1.1*sc(u,2.5)];L.c=['研究者の解釈','',V(.6,.95,.8),op(u,4.6),0,.9*sc(u,4.6)]}
+  L.a=['先生に悪いな…','',V(.45,2.62,.6),op(u,.25)*(u<1.4?1:0),0,1.1*sc(u,.25)];L.b=['払えば遅れてOK','y',V(.45,2.62,.6),op(u,1.7),0,1.1*sc(u,1.7)];L.c=['研究者の解釈','',V(.6,.95,.8),op(u,2.1),0,.9*sc(u,2.1)]}
  else crowd[2].g.scale.setScalar(1);
- if(id==='but'){oneC.visible=true;stack.forEach((m,i)=>{const k=eout((u-1.0-i*.07)/.22);m.visible=k>.01;m.position.y=(1-k)*1.2});
-  L.a=['今回の罰金','',V(-.75,.5,1.6),op(u,.2),0,sc(u,.2)];L.b=['もっと高ければ？','y',V(.55,2.2,1.6),op(u,1.9),0,sc(u,1.9)]}
  if(id==='end'||id==='cite'||id==='outro'){const v=id==='end'?u:9;setClock(25);tchr.g.visible=kid.g.visible=true;
   hero.g.visible=true;const e=eio(v/1.3);hero.g.position.set(lerp(2.6,.75,e),0,.95);hero.g.rotation.y=-Math.PI/2+.75*e;if(v<1.3)hero.walk(t*11,.6);else{hero.coin.visible=true;hero.arms[1].rotation.set(-1.75,0,-.1)}
   tchr.g.position.set(-.65,0,.35);tchr.g.rotation.y=.7;kid.g.position.set(-.02,0,.95);kid.g.rotation.y=.5;
-  if(id==='end'&&u>2.5)L.p=['…','',headTop(tchr),op(u,2.7),0,sc(u,2.7),true]}
+  if(id==='end'&&u>1.6)L.p=['…','',headTop(tchr),op(u,1.7),0,sc(u,1.7),true]}
  return L;
 }
 return {SHOTS,BG,update};
