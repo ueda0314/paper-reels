@@ -1,6 +1,6 @@
-"""ナレーションの声を作る。基本は VOICEVOX 青山龍星（2026-12-25 オーナー指定）。
+"""ナレーションの声を作る。Google Cloud TTS を毎月の無料枠の中だけで使い、枠が足りなくなったら VOICEVOX に戻す。
 
-TTS_ENGINE=auto のときだけ、Google Cloud TTS を毎月の無料枠の中で使う。その決め方（1本の動画ごと。途中で声が混ざらないように、動画の頭で1回だけ決める）:
+決め方（1本の動画ごと。途中で声が混ざらないように、動画の頭で1回だけ決める）:
   1. 環境変数 GOOGLE_TTS_API_KEY が無い → VOICEVOX
   2. 今月これまでに Google に送った文字数 + この動画で送る文字数 が「無料枠 × GOOGLE_TTS_MARGIN（既定 0.9）」以下 → Google
      超える → VOICEVOX（その動画から。翌月の1日（米国太平洋時間）になると自動で Google に戻る）
@@ -11,7 +11,7 @@ TTS_ENGINE=auto のときだけ、Google Cloud TTS を毎月の無料枠の中�
 数えるときは手元のファイルと origin/main のファイルを合わせる（同じファイル名は1回だけ数える）。
 
 環境変数:
-  TTS_ENGINE           voicevox（既定）/ auto / google   google は枠を超えていても止めずに使う（料金に注意）
+  TTS_ENGINE           auto（既定）/ google / voicevox   google は枠を超えていても止めずに使う（料金に注意）
   GOOGLE_TTS_API_KEY   Cloud Text-to-Speech API のキー。クラウド環境の「ネットワークシークレット」に
                        キーを入れた場合（おすすめ）は不要: プロキシが X-Goog-Api-Key を付けるので、
                        声の一覧（無料）を1回取ってみて、通れば Google を使う
@@ -143,9 +143,9 @@ class Narrator:
         return _cache_path(self.cache, "google", self.gvoice, it["speed"], it["text"])
 
     def _decide(self):
-        mode = os.environ.get("TTS_ENGINE", "voicevox")
+        mode = os.environ.get("TTS_ENGINE", "auto")
         if mode == "voicevox":
-            print("声: VOICEVOX（基本の声。Google を使うときだけ TTS_ENGINE=auto）")
+            print("声: VOICEVOX（TTS_ENGINE=voicevox）")
             return "voicevox"
         if not self.key and not google_reachable():
             print("声: VOICEVOX（Google のキーが無いため。環境変数 GOOGLE_TTS_API_KEY もネットワークシークレットも見つからない）")
