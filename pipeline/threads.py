@@ -125,6 +125,7 @@ REPLY_SIZE = 150  # 返信1つあたりの目安の文字数（スマホでさ�
 def find_script(slug):
     """exp_hans1907 → experiments3d/eps/hans/script.json（台本の slug が hans1907_3d のように始まるもの）"""
     key = re.sub(r"^exp_", "", slug or "")
+    key = re.sub(r"_v\d+$", "", key)  # 差し替え版（例: exp_ayumu2007_v2）も元の台本に合わせる
     if not key:
         return None
     names = {key, re.sub(r"\d+$", "", key)}  # hans1907 と hans のどちらの書き方にも合わせる

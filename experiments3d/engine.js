@@ -98,7 +98,12 @@ function segChunks(segs,maxc=WIDE?24:14){const sg=[];for(const p of segs){if(sg.
  const out=[];let line=[];let n=0;const flush=()=>{if(line.length)out.push(line);line=[];n=0};
  for(const g of groups){if(n&&n+g.length>maxc)flush();line.push(g);n+=g.length;if(/[。？！]$/.test(g))flush()}flush();
  return out.map(l=>l.map(g=>g.replace(/、$/,'').replace(/、/g,GAP)).join(GAP).replace(/[。]$/,''))}
-const CAPS=[];for(const s of SC){if(s.id==='cite')continue;const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;if(s.ct){let n=0;const plain=s.cap?null:s.say.replace(/[、。？！\s]/g,'');if(plain){const map=[];[...s.say].forEach((ch,q)=>{if(!/[、。？！\s]/.test(ch))map.push(q)});cs.forEach((c,k)=>{const L=c.replace(/[、。？！\s\u2002]/g,'').length;const a=k?Math.max(0,s.ct[map[n]]-0.08):0;n+=L;const b=k===cs.length-1?s.len:s.ct[map[n]]-0.08;CAPS.push({t0:s.start+a,t1:s.start+b,txt:c.replace(/[、。]$/,'')})});continue}}cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
+// capStyle:"pop" … 短いまとまりを1つずつ、大きく弾ませて出す（「この町では」型）。句読点の間（ま）も時間に数える
+const POP=TIMED.capStyle==='pop';if(POP)document.body.classList.add('pop');
+const popChunks=segs=>{const out=[];let cur='';for(const p of segs){if(cur&&(cur+p).replace(/[、。]/g,'').length>8){out.push(cur);cur=p}else cur+=p;if(/[、。？！]$/.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
+const CAPS=[];for(const s of SC){if(s.id==='cite')continue;
+ if(POP&&s.segs){const cs=popChunks(s.segs),w=c=>c.length+(/。$/.test(c)?2:/、$/.test(c)?1:0);const tot=cs.reduce((a,c)=>a+w(c),0);const at=s.capAt&&s.capAt.length===cs.length?s.capAt:null;let t=s.start;cs.forEach((c,k)=>{if(at)t=s.start+at[k];const d=at?(at[k+1]??0)-at[k]:s.dur*w(c)/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]+$/,''),pop:true});t+=d});continue}
+ const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;if(s.ct){let n=0;const plain=s.cap?null:s.say.replace(/[、。？！\s]/g,'');if(plain){const map=[];[...s.say].forEach((ch,q)=>{if(!/[、。？！\s]/.test(ch))map.push(q)});cs.forEach((c,k)=>{const L=c.replace(/[、。？！\s\u2002]/g,'').length;const a=k?Math.max(0,s.ct[map[n]]-0.08):0;n+=L;const b=k===cs.length-1?s.len:s.ct[map[n]]-0.08;CAPS.push({t0:s.start+a,t1:s.start+b,txt:c.replace(/[、。]$/,'')})});continue}}cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
 function lab_(key,txt,cls,world,op,dy=0,scale=1,bub=false){let el=labPool[key];if(!el){el=document.createElement('div');el.className=bub?'bub':'lab '+cls;el.textContent=txt;labsEl.appendChild(el);labPool[key]=el}
  const cn=bub?'bub':'lab '+cls;if(el.textContent!==txt)el.textContent=txt;if(el.className!==cn)el.className=cn;// 途中で変わる文字（電圧など）も反映する
@@ -129,7 +134,7 @@ window.renderAt=function(t){
  else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter=window._blur?`blur(${window._blur}px)`:'none';setHead(i);
   // hlAt: 答えを含む強調行を、ナレーションが言うまで出さない（秒、場面の頭から）
   [...headEl.children].forEach((el,j)=>{const ha=(s.head_at||[])[j];const d=(j===s.hl&&s.hlAt)?s.hlAt:ha??0.05+0.12*j;const now=i===0&&!(ha>0.2);const q=now?1:back((u-d)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=now?1:clamp((u-d)/0.12)})}
- const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';
+ const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';if(POP)capEl.style.transform=c&&c.pop?`scale(${0.7+0.3*back((t-c.t0)/0.16)})`:'none';
  for(const key in labPool){if(!(key.startsWith(id+'_')&&key.slice(id.length+1) in L))labPool[key].style.opacity=0}
  for(const kk in L){const [txt,cls,w,op,dy,sc,bub]=L[kk];lab_(id+'_'+kk,txt,cls,w,op,dy,Math.max(0,sc),bub)}
  renderer.render(scene,camera);
