@@ -1,6 +1,6 @@
 // usage: node shot.js <outdir> <fps> [t1,t2,...]  (stills if list given, else all frames)
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const root=__dirname;const types={'.html':'text/html','.css':'text/css','.woff2':'font/woff2','.js':'text/javascript','.json':'application/json','.ttf':'font/ttf'};
+const root=__dirname;const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.ttf':'font/ttf'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
 (async()=>{
  const [ep,out,fps,list]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});

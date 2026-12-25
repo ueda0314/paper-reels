@@ -42,46 +42,23 @@ if RK:
     if "cite" in S:
         hyoshigi(S["cite"]["start"] + .05); hyoshigi(S["cite"]["start"] + .4, .45); hyoshigi(S["cite"]["start"] + .6, .4)
 
-CHIP = CUE.get("chip")  # 昔のゲーム風: パッドとドーンの代わりに、矩形波の曲と短い合図音
-def beep(at, f, d=.09, g=.1, duty=.5):
-    k = np.arange(int(d * SR)) / SR
-    sig = np.where((f * k) % 1 < duty, 1.0, -1.0) * np.minimum(1, k / .002) * np.minimum(1, (d - k) / .01)
-    add(np.convolve(sig, np.ones(5) / 5, "same"), at, g)
-if CHIP:
-    A = [220, 261.6, 329.6, 440, 329.6, 261.6]; F = [174.6, 220, 261.6, 349.2, 261.6, 220]; G = [196, 246.9, 293.7, 392, 293.7, 246.9]
-    for sid, step, g in CHIP.get("bgm", []):  # [場面, 1音の秒数, 音量]
-        if sid not in S: continue
-        s = S[sid]
-        for j in range(int(s["len"] / step)):
-            ch = [A, A, F, G][(j // 12) % 4]
-            beep(s["start"] + j * step, ch[j % 6], step * .7, g, .25)
-            if j % 3 == 0: beep(s["start"] + j * step, ch[0] / 2, step * 1.6, g * 1.3)
-    for sid, at, kind in CHIP.get("cues", []):
-        if sid not in S: continue
-        b = S[sid]["start"] + at
-        seq = {"start": [(0, 523, .1), (.14, 523, .1), (.28, 1047, .3)], "stop": [(0, 660, .12), (.13, 440, .25)],
-               "clear": [(0, 523, .1), (.11, 659, .1), (.22, 784, .1), (.33, 1047, .35)],
-               "alert": [(0, 880, .08), (.12, 880, .08), (.24, 880, .16)],
-               "rewind": [(j * .035, 1400 - 45 * j, .03) for j in range(20)]}[kind]
-        for o, f, d in seq: beep(b + o, f, d, .13)
-
 # ambient pad: soft minor chord, slow swell; darker during dark scenes
 pad = np.zeros(n)
 for f, g in [(110, 1), (130.8, .6), (164.8, .7), (220, .35), (329.6, .15)]:
     pad += g * np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 0.11 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.07 * t + f))
-x += 0 if RK or CHIP else 0.035 * pad * np.minimum(1, t / 0.4)
+x += 0 if RK else 0.035 * pad * np.minimum(1, t / 0.4)
 
 # hook impact: sub drop + noise burst at 0
 d = 1.6; k = np.arange(int(d * SR)) / SR
 boom = np.sin(2 * np.pi * (70 * k - 12 * k * k)) * np.exp(-k / 0.45)
-add(boom, 0.0, 0 if RK or CHIP else 0.55)
-add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0 if RK or CHIP else 0.12)
+add(boom, 0.0, 0 if RK else 0.55)
+add(rng.standard_normal(int(.4 * SR)) * env(.4, .002, .06), 0.0, 0 if RK else 0.12)
 
 # heartbeat during hook2 (tension)
 def thump(at, g):
     d = .25; k = np.arange(int(d * SR)) / SR
     add(np.sin(2 * np.pi * 55 * k) * np.exp(-k / .06), at, g)
-h = None if CHIP else S.get("hook2")
+h = S.get("hook2")
 for b in (np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85) if h else []):
     thump(b, .35); thump(b + .22, .22)
 

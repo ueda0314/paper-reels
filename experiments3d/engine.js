@@ -79,9 +79,6 @@ const K={THREE,scene,camera,renderer,V,mat,mesh,rbox,limb,clamp,eio,eout,back,le
 const mod=await import(`./eps/${EP}/scene.js`);
 const EPI=mod.default(K);
 const SHOTS=EPI.SHOTS;
-// 昔のゲーム風など: EPI.PIXEL=3 なら 1/3 の解像度で描いて粗く拡大する。EPI.ready は文字の読み込みなどを待つ
-if(EPI.PIXEL>1){renderer.setPixelRatio(1/EPI.PIXEL);renderer.setSize(W,H,false);renderer.domElement.style.imageRendering='pixelated'}
-if(EPI.ready)await EPI.ready;
 
 // overlay
 const $=id=>document.getElementById(id);
@@ -134,7 +131,6 @@ window.renderAt=function(t){
  const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';if(POP)capEl.style.transform=c&&c.pop?`scale(${0.7+0.3*back((t-c.t0)/0.16)})`:'none';
  for(const key in labPool){if(!(key.startsWith(id+'_')&&key.slice(id.length+1) in L))labPool[key].style.opacity=0}
  for(const kk in L){const [txt,cls,w,op,dy,sc,bub]=L[kk];lab_(id+'_'+kk,txt,cls,w,op,dy,Math.max(0,sc),bub)}
- if(EPI.overlay)EPI.overlay(id,u,t,s);  // 任務や残り時間など、その回だけの画面表示
  renderer.render(scene,camera);
 };
 window.TOTAL=TOTAL;

@@ -71,15 +71,6 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
-## 昔のゲーム風の見た目（gorilla_game）
-
-`scene.js` の戻り値に足すと使える（無ければ今までどおり）。
-
-- `PIXEL: 3` … 1/3 の解像度で描いて粗く拡大する
-- `overlay(id,u,t,s)` … 任務・残り時間など、その回だけの画面表示を毎フレーム更新する
-- `ready` … 文字の読み込みなどを待つ Promise（ドット文字は `@fontsource/dotgothic16`、OFL ライセンス）
-- 台本の `sfx.chip` … 矩形波の曲（`bgm`）と合図音（`cues`: start / stop / clear / alert / rewind）
-
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |
@@ -94,7 +85,6 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
-| gorilla_game | 見えないゴリラ実験（「あなたが主人公」×昔のゲーム風の作り替え版） | 同上（1999 ／ 2010） |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
