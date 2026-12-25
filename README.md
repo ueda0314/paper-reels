@@ -132,9 +132,9 @@ TikTok の Secrets が無いあいだは何もしない。登録すると、次�
    （`direct` を使うなら `TIKTOK_MODE=direct python3 -I pipeline/tiktok.py auth`）。最後に表示される長い文字列がリフレッシュトークン（365日有効）
 6. GitHub の Settings → Secrets and variables → Actions → **New repository secret** で3つ登録
    - `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REFRESH_TOKEN`
-7. （おすすめ）TikTok はトークンを更新するとき、リフレッシュトークン自体を新しくすることがある。自動で Secrets を書き換えるために、
-   [Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
-   登録しないと、トークンが新しくなったときに Issue に ⚠️ が出るので、`auth` をやり直して `TIKTOK_REFRESH_TOKEN` を登録し直す
+7. **（必須）** TikTok はつなぐたびにリフレッシュトークンを新しくし、古いものは少しあとで使えなくなる（2026-12-24 に、古いトークンのままで翌日の投稿が `invalid_grant` で失敗した）。
+   新しいトークンを自動で Secrets に保存するために、[Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
+   Threads 用の `GH_SECRETS_TOKEN` をもう登録してあれば、それが使われるので要らない。保存できなかったときは Issue に ⚠️ が出る
 8. Actions → ig-check → Run workflow で「アカウント: ◯◯」と出れば完了
 
 ### TikTok の公開制限
