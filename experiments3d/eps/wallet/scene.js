@@ -114,21 +114,21 @@ function update(id,u,t,s){
   W1.visible=true;const b=Math.abs(Math.sin(u*7))*0.18*Math.exp(-u*3.2),k=eio(clamp((u-1.5)/1.3));hold(you,W1,0.62,0,lerp(0.12,0.6,k),lerp(0.3,1.15,k));const to=W1.position.clone();
   W1.position.lerpVectors(V(0,0.36+b,0.75),to,k);W1.scale.setScalar(lerp(0.95,0.62,k));W1.rotation.set(-0.22+0.12*k,0.1+0.05*Math.sin(t*1.3),0.04+b*0.4);you.head.rotation.z=lerp(0.42,0.12,k);
   scene.updateMatrixWorld(true);bub('q','どうする？',above(you,0.72,0.02),3.3)}
- if(id==='hook2'){field.visible=true;tag('a','40カ国','',V(-0.75,0.5,-0.6),0.35,1.2);tag('n','17,303個','y',V(0.0,0.35,1.0),1.9,1.7)}
+ if(id==='hook2'){field.visible=true;tag('a','40カ国','',V(-0.75,0.5,-0.6),0.35,1.2);tag('n','17,303個','y',V(0.0,0.35,1.0),1.65,1.7)}
  if(id==='drop'){place();asst.g.visible=true;const k=eio(clamp(u/1.9));asst.g.position.x=lerp(2.6,1.0,k);clerk.head.rotation.z=0.08;
   W1.visible=true;
   if(k<1)walk(asst,t,8);
   if(u<2.9){asst.pose(1,k<1?0.7:1.0,0.75);scene.updateMatrixWorld(true);const h=wpos(asst.arms[1].hand);W1.position.copy(h).add(V(-0.16,0.08,0.12));W1.rotation.set(0,0.15,0);W1.scale.setScalar(0.42)}
   else{const q=eio(clamp((u-2.9)/0.6));asst.pose(1,lerp(1.0,0.12,clamp((u-3.4)/0.5)),lerp(0.75,0.3,clamp((u-3.4)/0.5)));W1.position.lerpVectors(V(0.42,1.5,0.35),V(0.05,TOP+0.03,0.35),q);W1.rotation.set(-PI/2*q*0.82,0.15*(1-q),0);W1.scale.setScalar(0.42)}
   scene.updateMatrixWorld(true);tag('a','助手','',above(asst,0.05,0.49),0.4,1);tag('b','受付の人','',above(clerk,0,0.49),1.0,1);
-  if(u>4.2){L.a[3]=0;L.b[3]=0;bub('s',u<5.5?'道で拾いました':'急いでいるので！',V(0.08,1.72,0.3),4.2,1e9,0.72);if(u>=5.5){L.s2=L.s;delete L.s}}}
+  if(u>4.0){L.a[3]=0;L.b[3]=0;bub('s',u<5.2?'道で拾いました':'急いでいるので！',V(0.08,1.72,0.3),4.0,1e9,0.72);if(u>=5.2){L.s2=L.s;delete L.s}}}
  if(id==='leave'){place();asst.g.visible=true;W1.visible=true;W1.scale.setScalar(0.42);W1.position.set(0.05,TOP+0.03,0.35);W1.rotation.set(-PI/2*0.82,0,0);
   const k=clamp((u-0.7)/2.2);asst.g.rotation.y=lerp(AY,PI*0.9,eio(clamp((u-0.2)/0.6)));asst.g.position.x=1.0+2.6*k*k;if(u>0.6)walk(asst,t,10);
   clerk.head.rotation.z=0.1;clerk.pose(1,0.5+0.3*eout(u),0.9);scene.updateMatrixWorld(true);tag('n','連絡先：なし','red',V(0.75,0.72,0.9),0.9,0.95);if(u>1.6)bub('s','えっ…',above(clerk,0.45,0.32),1.6,1e9,0.9)}
  if(id==='inside'){W0.visible=true;const k=eio(clamp((u-1.1)/0.6));W0.scale.setScalar(lerp(1.25,0.85,k));W0.position.set(0,lerp(1.3,1.78,k),0);W0.rotation.set(0,0.3*Math.sin(t*1.1),0);
   const pop=(o,at,x,y)=>{o.visible=u>at;const q=back((u-at)/0.4);o.scale.setScalar(Math.max(0.001,q)*0.9);o.position.set(lerp(0,x,eout((u-at)/0.5)),lerp(1.7,y,eout((u-at)/0.5)),0.3);o.rotation.set(0,0.2*Math.sin(t*1.3+x),0)};
-  pop(big.card,1.6,-0.55,1.08);pop(big.memo,2.95,0.27,1.05);pop(big.key,4.0,0.8,1.08);
-  tag('a','持ち主の名刺','y',V(-0.55,0.62,0.3),1.75,0.85);tag('b','買い物メモ','',V(0.27,0.62,0.3),3.1,0.75);tag('c','鍵','',V(0.8,0.62,0.3),4.1,0.85)}
+  pop(big.card,1.7,-0.55,1.08);pop(big.memo,3.0,0.27,1.05);pop(big.key,4.1,0.8,1.08);
+  tag('a','持ち主の名刺','y',V(-0.55,0.62,0.3),1.85,0.85);tag('b','買い物メモ','',V(0.27,0.62,0.3),3.1,0.75);tag('c','鍵','',V(0.8,0.62,0.3),4.2,0.85)}
  if(id==='two'){[[W0,-0.63,0.85],[W1,0.63,2.6]].forEach(([w,x,at])=>{w.visible=u>at-0.05;w.scale.setScalar(Math.max(0.001,back((u-at)/0.35))*1.05);w.position.set(x,1.35+0.03*Math.sin(t*2+x),0);w.rotation.set(0,-0.18*Math.sign(x)+0.08*Math.sin(t*1.5),0)});
   tag('a','お金なし','',V(-0.63,0.78,0.1),1.0,1);tag('b','約13ドル入り','y',V(0.63,0.78,0.1),2.8,1)}
  if(id==='mail'||id==='why'){place()}
@@ -137,20 +137,20 @@ function update(id,u,t,s){
  if(id==='predict'){desk.visible=hands.visible=W1.visible=true;sign.visible=true;W1.scale.setScalar(0.75);
   W1.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)));W1.position.set(0.1,TOP+0.05,0);
   tag('a','連絡する？','',V(0.6,1.2,-0.3),2.5,0.9);tag('b','黙っておく？','',V(0.6,1.2,0.3),3.2,0.9)}
- if(id==='result'){st.visible=true;bars[2].visible=false;const v0=40*eout((u-3.3)/0.7),v1=51*eout((u-5.6)/0.8);setBar(bars[0],-0.62,v0);setBar(bars[1],0.62,v1);
-  L.v0=['40%','',V(-0.62,BASE+40*BS+0.2,0.3),eout((u-3.6)/0.2),0,1.35*back((u-3.6)/0.3)];L.v1=['51%','y',V(0.62,BASE+51*BS+0.2,0.3),eout((u-6.1)/0.2),0,1.35*back((u-6.1)/0.3)];
+ if(id==='result'){st.visible=true;bars[2].visible=false;const v0=40*eout((u-3.4)/0.7),v1=51*eout((u-5.4)/0.8);setBar(bars[0],-0.62,v0);setBar(bars[1],0.62,v1);
+  L.v0=['40%','',V(-0.62,BASE+40*BS+0.2,0.3),eout((u-3.65)/0.2),0,1.35*back((u-3.65)/0.3)];L.v1=['51%','y',V(0.62,BASE+51*BS+0.2,0.3),eout((u-5.9)/0.2),0,1.35*back((u-5.9)/0.3)];
   tag('x0','お金なし','',V(-0.62,0.43,0.46),0.2,0.95);tag('x1','約13ドル入り','y',V(0.62,0.43,0.46),0.2,0.95);tag('c','持ち主に連絡が来た割合','',V(0,-0.35,0.5),0.5,0.9)}
  if(id==='countries'){nat.visible=true;const n=eio(clamp((u-1.5)/1.1))*40;arrows.forEach((o,i)=>{const on=clamp(n-i);o.g.scale.setScalar(Math.max(0.001,back((u-0.1-i*0.018)/0.25)));o.d.visible=on<0.5;o.a.visible=on>=0.5;o.a.scale.setScalar(0.6+0.4*back(on))});
   tag('a','▲ お金入りの方が多い 38','teal',V(-0.4,0.43,0.2),2.7,0.72);tag('b','▼ 逆 2','',V(0.95,0.43,0.2),2.9,0.72)}
- if(id==='big'){st.visible=true;const X=[-0.95,0,0.95],v=[46,61,72],at=[0.7,1.0,3.5];X.forEach((x,i)=>{setBar(bars[i],x,v[i]*eout((u-at[i])/0.7));const a=i===2?3.97:at[i]+0.3;
+ if(id==='big'){st.visible=true;const X=[-0.95,0,0.95],v=[46,61,72],at=[0.7,1.0,3.4];X.forEach((x,i)=>{setBar(bars[i],x,v[i]*eout((u-at[i])/0.7));const a=i===2?3.85:at[i]+0.3;
    L['v'+i]=[v[i]+'%',i===2?'y':'',V(x,BASE+v[i]*BS+0.2,0.3),eout((u-a)/0.2),0,1.3*back((u-a)/0.3)]});
   tag('x0','お金なし','',V(-0.95,0.43,0.46),0.2,0.85);tag('x1','約13ドル','',V(0,0.43,0.46),0.2,0.85);tag('x2','約94ドル','y',V(0.95,0.43,0.46),1.9,0.95);tag('c','アメリカ・イギリス・ポーランドの結果','',V(0,-0.35,0.5),0.8,0.8)}
- if(id==='why'){W1.visible=true;hold(clerk,W1,0.42,0.35);clerk.head.rotation.z=0.18;clerk.head.rotation.y=u>5.4?0.12*Math.sin(t*9)*Math.exp(-(u-5.4)):0;
-  pile.forEach((b,i)=>{const a=2.6+i*0.09,k=eout((u-a)/0.3);b.visible=u>a;b.position.set(0.1,TOP+0.012+i*0.03+0.6*(1-k),0.2)});
-  const k=eio(clamp((u-4.0)/1.4));thief.g.visible=u>4.0;thief.g.position.set(lerp(-0.95,-1.72,k),0,-1.2);thief.g.rotation.y=PI*0.68;thief.g.scale.setScalar(lerp(0.85,1.1,k));thief.pose(0,0.5,1.6);
-  scene.updateMatrixWorld(true);bub('s','このまま黙っていたら…',above(clerk,0.8,0.25),3.0,5.3,0.62);tag('n','「泥棒」のような自分？','red',V(0.25,2.12,0),5.4,0.78)}
+ if(id==='why'){W1.visible=true;hold(clerk,W1,0.42,0.35);clerk.head.rotation.z=0.18;clerk.head.rotation.y=u>5.6?0.12*Math.sin(t*9)*Math.exp(-(u-5.6)):0;
+  pile.forEach((b,i)=>{const a=2.8+i*0.09,k=eout((u-a)/0.3);b.visible=u>a;b.position.set(0.1,TOP+0.012+i*0.03+0.6*(1-k),0.2)});
+  const k=eio(clamp((u-4.1)/1.4));thief.g.visible=u>4.1;thief.g.position.set(lerp(-0.95,-1.72,k),0,-1.2);thief.g.rotation.y=PI*0.68;thief.g.scale.setScalar(lerp(0.85,1.1,k));thief.pose(0,0.5,1.6);
+  scene.updateMatrixWorld(true);bub('s','このまま黙っていたら…',above(clerk,0.8,0.25),3.3,5.5,0.62);tag('n','「泥棒」のような自分？','red',V(0.25,2.12,0),5.6,0.78)}
  if(id==='end'){you.g.visible=W1.visible=true;you.g.rotation.y=PI/2;hold(you,W1,0.62,0,0.6,1.15);W1.rotation.set(-0.1,0.12*Math.sin(t*1.4),0);you.head.rotation.x=0;you.head.rotation.y=0.12*Math.sin(t*1.1);
-  if(cid==='end'){scene.updateMatrixWorld(true);tag('a','優しいから？','teal',V(-0.69,2.0,0.1),1.35,0.85);tag('b','泥棒に\nなりたくないから？','red',V(0.69,2.0,0.1),3.37,0.7)}}
+  if(cid==='end'){scene.updateMatrixWorld(true);tag('a','優しいから？','teal',V(-0.69,2.0,0.1),1.42,0.85);tag('b','泥棒に\nなりたくないから？','red',V(0.69,2.0,0.1),3.35,0.7)}}
  return L;
 }
 return {SHOTS,update};
