@@ -100,7 +100,7 @@ function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&
 const POP=TIMED.capStyle==='pop';if(POP)document.body.classList.add('pop');
 const popChunks=segs=>{const out=[];let cur='';for(const p of segs){if(cur&&(cur+p).replace(/[、。]/g,'').length>8){out.push(cur);cur=p}else cur+=p;if(/[、。？！]$/.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
 const CAPS=[];for(const s of SC){if(s.id==='cite')continue;
- if(POP&&s.segs){const cs=popChunks(s.segs),w=c=>c.length+(/。$/.test(c)?2:/、$/.test(c)?1:0);const tot=cs.reduce((a,c)=>a+w(c),0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*w(c)/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]+$/,''),pop:true});t+=d});continue}
+ if(POP&&s.segs){const cs=popChunks(s.segs),w=c=>c.length+(/。$/.test(c)?2:/、$/.test(c)?1:0);const tot=cs.reduce((a,c)=>a+w(c),0);const at=s.capAt&&s.capAt.length===cs.length?s.capAt:null;let t=s.start;cs.forEach((c,k)=>{if(at)t=s.start+at[k];const d=at?(at[k+1]??0)-at[k]:s.dur*w(c)/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]+$/,''),pop:true});t+=d});continue}
  const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
 function lab_(key,txt,cls,world,op,dy=0,scale=1,bub=false){let el=labPool[key];if(!el){el=document.createElement('div');el.className=bub?'bub':'lab '+cls;el.textContent=txt;labsEl.appendChild(el);labPool[key]=el}

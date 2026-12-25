@@ -10,7 +10,7 @@ const inkM=mat(0x16181f,{roughness:.5});
 const room=new THREE.Group();scene.add(room);
 const wallM=mat(0xe6dcc6,{roughness:.95}),wainM=mat(0x7c9a92,{roughness:.9}),woodM=mat(0xc79a63,{roughness:.8}),wood2=mat(0xb98a54,{roughness:.8});
 const flat=o=>{o.castShadow=false;return o};
-for(let i=0;i<18;i++)flat(box(0.5,0.04,13,i%2?woodM:wood2,V(-4.25+i*0.5,-0.005,2.6),room));
+for(let i=0;i<18;i++){for(let k=0;k<13;k++)flat(box(0.5,0.04,1,i%2?woodM:wood2,V(-4.25+i*0.5,-0.005,-3.4+k),room))} // 1枚の長い板だと、一部のコマで板が消える（ソフト描画）
 flat(box(9,8,0.1,wallM,V(0,4,-2.6),room));flat(box(9,1.1,0.12,wainM,V(0,0.55,-2.59),room));
 for(const s of [-1,1]){flat(box(0.1,8,13,wallM,V(3.6*s,4,2.6),room));flat(box(0.12,1.1,13,wainM,V(3.59*s,0.55,2.6),room))}
 const front=new THREE.Group();room.add(front);flat(box(9,8,0.1,wallM,V(0,4,6.6),front));flat(box(9,1.1,0.12,wainM,V(0,0.55,6.59),front));
@@ -92,17 +92,17 @@ const CUTS={
  t3:[[0,[1.1,1.7,4.1],[0.5,1.5,0],36,[1.05,1.65,3.4],[0.49,1.5,0]]],
  t4:[[0,[-2.9,3.4,5.4],[0.05,1.75,-0.8],44,[-2.5,3.3,4.9],[0.1,1.75,-0.8]]],
  me:[[0,[0.48,2.6,3.4],[0.48,2.5,-1.5],34,[0.48,2.5,1.9],[0.48,2.55,-1.5]]],
- me2:[[0,[0.48,2.6,-1.2],[0,1.8,6],52,[0.1,2.3,0.6],[-0.1,1.8,6]],[1.5,[1.5,2.7,2.4],[0.48,2.55,-1.5],34,[1.3,2.65,2.0],[0.48,2.55,-1.5]]],
+ me2:[[0,[0.48,2.6,-1.2],[0,1.8,6],52,[0.1,2.3,0.6],[-0.1,1.8,6]],[1.72,[1.5,2.7,2.4],[0.48,2.55,-1.5],34,[1.3,2.65,2.0],[0.48,2.55,-1.5]]],
  ans:[[0,[0.48,2.45,1.5],[0.48,2.45,-1.5],32,[0.48,2.42,0.5],[0.48,2.45,-1.5]]],
  ans2:[[0,[0.48,2.55,1.9],[0.48,2.42,-1.5],34,[0.48,2.55,2.2],[0.48,2.42,-1.5]]],
  ans3:[[0,[0,2.3,8.2],[0,1.75,-0.6],36,[0,2.3,9.4],[0,1.75,-0.6]]],
- rev:[[0,[0,2.3,9.2],[0,1.95,-0.6],36,[0,2.3,8.4],[0,1.95,-0.6]],[1.32,[0.4,3.75,-2.35],[0.0,1.55,0.8],74,[0.4,3.85,-2.4],[0.0,1.5,0.8]]],
+ rev:[[0,[0,2.3,9.2],[0,1.95,-0.6],36,[0,2.3,8.4],[0,1.95,-0.6]],[1.62,[0.4,3.75,-2.35],[0.0,1.55,0.8],74,[0.4,3.85,-2.4],[0.0,1.5,0.8]]],
  rev2:[[0,[0.48,3.9,3.6],[0.48,2.2,-1.3],36,[0.48,4.4,5.6],[0.3,2.0,-1.1]]],
  title:[[0,[-3.0,4.2,6.6],[0.1,2.0,-0.6],42,[-1.8,4.0,7.2],[0.05,2.05,-0.6]]],
  r1:[[0,[0,1.7,10.0],[0,1.05,0],34,[0,1.7,9.6],[0,1.05,0]]],
  r2:[[0,[0,1.7,9.6],[0,1.05,0],34,[0,1.7,9.3],[0,1.05,0]]],
  ind:[[0,[0,1.6,11.2],[0,1.3,0],32,[0,1.55,10.6],[0,1.3,0]]],
- ally:[[0,[-0.9,2.75,2.6],[-0.4,2.72,-1.5],38,[-0.8,2.75,2.3],[-0.36,2.72,-1.5]],[1.86,[0,2.8,4.2],[0.0,2.85,-1.5],40,[0,2.8,3.7],[0.0,2.85,-1.5]]],
+ ally:[[0,[-0.9,2.75,2.6],[-0.4,2.72,-1.5],38,[-0.8,2.75,2.3],[-0.36,2.72,-1.5]],[2.05,[0,2.8,4.2],[0.0,2.85,-1.5],40,[0,2.8,3.7],[0.0,2.85,-1.5]]],
  end:[[0,[0,2.3,9.4],[0,1.75,-0.6],36,[0,2.3,8.6],[0,1.75,-0.6]]],
  end2:[[0,[0.48,2.55,2.6],[0.48,2.56,-1.5],34,[0.48,2.5,2.1],[0.48,2.53,-1.5]]],
  cite:[[0,[0,2.4,9.4],[0,1.8,-0.6],36,[0,2.4,9.0],[0,1.8,-0.6]]],
@@ -130,43 +130,43 @@ function update(id,u,t,s){
  const all=(at,txt,w)=>w.forEach(P=>{const i=ppl.indexOf(P);up(P,at);P.talk(t,u>at&&u<at+0.6);say(P,txt,at,'b'+i,0.62)});
  if(id==='hook'){all(-1,'1番',others);me.worry(1);me.sweat(t);me.head.rotation.y=0.55*Math.sin(t*2.6);others.forEach(P=>P.talk(t,true))}
  if(id==='hook2'){others.forEach(P=>P.raise(1));me.worry(1);me.sweat(t);me.head.rotation.y=u<0.45?0.5*(1-u/0.45):0;me.eyes.forEach(e=>e.scale.set(1.15,1.2,1))}
- if(id==='easy'){L.o=['左の線','y',anchor(0,3.2),eout((u-1.1)/0.12),0,back((u-1.1)/0.25)];
-  L.x=['同じ長さ','teal',anchor(2,3.2),eout((u-2.1)/0.12),0,back((u-2.1)/0.25)]}
- if(id==='easy2'){all(1.0,'2番',ppl);ppl.forEach(P=>P.happy(u>1.6))}
- if(id==='q3'){L.q=['同じ長さは？','y',board.localToWorld(V(0,3.2,0.1)),eout((u-0.6)/0.12),0,back((u-0.6)/0.25)]}
- const T={t1:[0,0.98],t2:[1,0.89],t3:[2,0.84]}[id];
+ if(id==='easy'){L.o=['左の線','y',anchor(0,3.2),eout((u-1.25)/0.12),0,back((u-1.25)/0.25)];
+  L.x=['同じ長さ','teal',anchor(2,3.2),eout((u-2.31)/0.12),0,back((u-2.31)/0.25)]}
+ if(id==='easy2'){all(1.26,'2番',ppl);ppl.forEach(P=>P.happy(u>1.86))}
+ if(id==='q3'){L.q=['同じ長さは？','y',board.localToWorld(V(0,3.2,0.1)),eout((u-0.7)/0.12),0,back((u-0.7)/0.25)]}
+ const T={t1:[0,1.10],t2:[1,0.98],t3:[2,0.94]}[id];
  const done={t1:0,t2:1,t3:2,t4:3}[id];
  if(done!=null)for(let i=0;i<done;i++)ppl[i].raise(1);
  if(T){const P=ppl[T[0]];up(P,T[1]);P.talk(t,u>T[1]&&u<T[1]+0.45);say(P,'1番',T[1],'s');me.worry(id==='t1'?0:1);me.head.rotation.y=id==='t1'?0:-0.4}
- if(id==='t4'){others.forEach((P,k)=>{const at=k<3?-1:0.4+0.1*(k-3);up(P,at);say(P,'1番',at,'b'+k,0.62)});me.worry(1);me.sweat(t);me.head.rotation.y=0.7*Math.sin(t*4)}
+ if(id==='t4'){others.forEach((P,k)=>{const at=k<3?-1:0.7+0.1*(k-3);up(P,at);say(P,'1番',at,'b'+k,0.62)});me.worry(1);me.sweat(t);me.head.rotation.y=0.7*Math.sin(t*4)}
  if(id==='me'){others.forEach(P=>{P.raise(1);lookAtMe(P,eio(u/0.5))});me.worry(1);me.sweat(t)}
  if(id==='me2'){others.forEach(P=>lookAtMe(P,1));me.worry(0.6);me.g.visible=ci===1;
-  if(ci===0)L.o=['〇','y',anchor(3,3.15),eout((u-0.73)/0.1),0,1.35*back((u-0.73)/0.25)];
-  else{say(me,'3番のはず…',2.15,'s',0.78)}}
+  if(ci===0)L.o=['〇','y',anchor(3,3.15),eout((u-0.83)/0.1),0,1.35*back((u-0.83)/0.25)];
+  else{say(me,'3番のはず…',2.54,'s',0.78)}}
  if(id==='ans'){me.worry(1);me.sweat(t);me.head.rotation.x=0.04*Math.sin(t*22);others.forEach(P=>lookAtMe(P,1));me.mouth.scale.set(0.8,1+Math.max(0,Math.sin(t*9)),1)}
  if(id==='ans2'){others.forEach(P=>lookAtMe(P,1));me.worry(1);me.sweat(t);me.raise(0.8*back((u)/0.3));me.talk(t,u<0.6);me.head.rotation.x=0.22*eout((u-0.6)/0.4);say(me,'1番',0,'s',0.8)}
  if(id==='ans3'){all(-1,'1番',ppl);me.worry(1);others.forEach(P=>P.happy(u>0.9));me.head.rotation.x=0.2}
  if(id==='rev'){others.forEach((P,k)=>{const q=ci===0?eio((u-0.55)/0.5):1;P.raise(1-eout(u/0.3));lookAtMe(P,q);P.happy(true);
-   if(ci===1){const at=1.45+0.09*k;L['k'+k]=['サクラ','red',wpos(P.head).add(V(0,0.78,0)),eout((u-at)/0.1),0,back((u-at)/0.22)]}});
+   if(ci===1){const at=1.8+0.09*k;L['k'+k]=['サクラ','red',wpos(P.head).add(V(0,0.78,0)),eout((u-at)/0.1),0,back((u-at)/0.22)]}});
   me.worry(1);if(ci===1){me.g.visible=false}}
  if(id==='rev2'){others.forEach(P=>{lookAtMe(P,1);P.happy(true)});me.worry(1);me.sweat(t);me.head.rotation.y=0.6*Math.sin(t*3);
   L.m=['本当の参加者','y',wpos(me.head).add(V(0,0.95,0)),eout((u-0.15)/0.1),0,back((u-0.15)/0.25)]}
  if(id==='title'){others.forEach((P,k)=>{lookAtMe(P,0.25);if(u>1.3){const at=1.9+0.06*k;L['k'+k]=['サクラ','',wpos(P.head).add(V(0,0.72,0)),eout((u-at)/0.1),0,back((u-at)/0.22)]}});me.worry(0.6);
   L.m=['本当の参加者','y',wpos(me.head).add(V(0,0.78,0)),eout((u-1.7)/0.1),0,back((u-1.7)/0.25)]}
- if(stats){const H=3.6,k2=id==='r2';const a=0.007*H*(k2?1:back((u-3.27)/0.4))+0.012,b=k2?0.368*H*back((u-2.6)/0.6)+0.012:0.012;bA.scale.y=a;bB.scale.y=b;
-  dA.reset();dB.reset();dA.g.position.set(-0.6,0.14+a,0);dB.g.position.set(0.6,0.14+b,0);dA.happy(true);dB.g.visible=k2;bB.visible=k2;dB.worry(1);if(u>2.6)dB.sweat(t);
+ if(stats){const H=3.6,k2=id==='r2';const a=0.007*H*(k2?1:back((u-3.35)/0.4))+0.012,b=k2?0.368*H*back((u-2.74)/0.6)+0.012:0.012;bA.scale.y=a;bB.scale.y=b;
+  dA.reset();dB.reset();dA.g.position.set(-0.6,0.14+a,0);dB.g.position.set(0.6,0.14+b,0);dA.happy(true);dB.g.visible=k2;bB.visible=k2;dB.worry(1);if(u>2.74)dB.sweat(t);
   L.a=['紙に書いて\n答えた人','',V(-0.6,-0.8,0.6),1,0,1];
-  L.an=['1%未満','teal',V(-0.6,1.3+a,0),k2?1:eout((u-3.27)/0.1),0,1.25*(k2?1:back((u-3.27)/0.25))];
-  if(k2){L.b=['周りがそろって\n間違えたとき','',V(0.6,-0.8,0.6),eout((u-0.6)/0.1),0,back((u-0.6)/0.25)];L.bn=['36.8%','red',V(0.6,0.14+b*0.5,0.45),eout((u-2.75)/0.1),0,1.3*back((u-2.75)/0.25)]}}
- if(ind){fs.forEach((P,i)=>{P.reset();const on=i===2;if(on){P.raise(back((u-2.18)/0.25));P.happy(u>2.18);P.body.position.y=0.72;if(u>2.18)P.g.position.y=0.18*Math.max(0,Math.sin((u-2.18)*9))*Math.exp(-(u-2.18)*2);else P.g.position.y=0}
-   else{const q=eout((u-2.18)/0.4);P.head.rotation.x=0.35*q;P.worry(q);P.top.color.set(0xffb400).lerp(new THREE.Color(GRAY),q)}});
-  L.f=['123人中 29人','y',V(0.45,2.3,0),eout((u-2.35)/0.1),0,back((u-2.35)/0.25)]}
+  L.an=['1%未満','teal',V(-0.6,1.3+a,0),k2?1:eout((u-3.35)/0.1),0,1.25*(k2?1:back((u-3.35)/0.25))];
+  if(k2){L.b=['周りがそろって\n間違えたとき','',V(0.6,-0.8,0.6),eout((u-0.6)/0.1),0,back((u-0.6)/0.25)];L.bn=['36.8%','red',V(0.6,0.14+b*0.5,0.45),eout((u-2.9)/0.1),0,1.3*back((u-2.9)/0.25)]}}
+ if(ind){fs.forEach((P,i)=>{P.reset();const on=i===2;if(on){P.raise(back((u-2.53)/0.25));P.happy(u>2.53);P.body.position.y=0.72;if(u>2.53)P.g.position.y=0.18*Math.max(0,Math.sin((u-2.53)*9))*Math.exp(-(u-2.53)*2);else P.g.position.y=0}
+   else{const q=eout((u-2.53)/0.4);P.head.rotation.x=0.35*q;P.worry(q);P.top.color.set(0xffb400).lerp(new THREE.Color(GRAY),q)}});
+  L.f=['123人中 29人','y',V(0.45,2.3,0),eout((u-2.7)/0.1),0,back((u-2.7)/0.25)]}
  if(id==='ally'){const A=ppl[5];A.top.color.set(0x2a9d8f);others.forEach(P=>{if(P!==A)P.raise(1)});
   A.raise(back((u-0.8)/0.22));A.talk(t,u>0.8&&u<1.3);say(A,'3番！',0.8,'s',0.78);
   A.head.rotation.y=0.75*eio((u-1.7)/0.4);me.head.rotation.y=-0.75*eio((u-1.0)/0.4);me.worry(1-eio((u-1.5)/0.4));if(u<1.5)me.sweat(t);
-  if(u>1.9){me.happy(true);A.happy(true);up(me,2.0);say(me,'3番！',2.0,'m',0.78)}}
+  if(u>2.1){me.happy(true);A.happy(true);up(me,2.25);say(me,'3番！',2.25,'m',0.78)}}
  else ppl[5].top.color.set(GRAY);
- if(id==='end'){all(1.75,'1番',others);me.worry(u>1.9?1:0);me.head.rotation.y=u>1.9?0.5*Math.sin(t*4):0}
+ if(id==='end'){all(2.15,'1番',others);me.worry(u>2.3?1:0);me.head.rotation.y=u>2.3?0.5*Math.sin(t*4):0}
  if(id==='end2'){others.forEach(P=>P.raise(1));me.worry(1);me.sweat(t);}
  return L;
 }
