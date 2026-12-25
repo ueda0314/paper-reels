@@ -109,7 +109,12 @@ s("sum3","リベットの実験は、自由な意思がないことを、証明�
 s("last","動画の最初に、あなたは手首を曲げました。あの瞬間を決めたのは、あなた？それとも、脳の揺れ？",["あの瞬間を決めたのは","あなた？ 脳の揺れ？"],at=["あの瞬間","あなた？"],cues={"a":"あなた？","b":"脳の揺れ"},pad=1.4)
 # オーナー指定の末尾（出典 → アカウント紹介）は tts.py が足す
 R=["Libet et al. (1983) Brain 106:623–642","Libet (1985) Behav Brain Sci 8:529–566","Kornhuber & Deecke (1965) Pflügers Arch 284:1–17","Soon et al. (2008) Nat Neurosci 11:543–545","Banks & Isham (2009) Psychol Sci 20:17–21","Trevena & Miller (2010) Conscious Cogn 19:447–456","Schurger et al. (2012) PNAS 109:E2904–E2913","Schultze-Kraft et al. (2016) PNAS 113:1080–1085","Maoz et al. (2019) eLife 8:e39787","Braun et al. (2021) Neurosci Biobehav Rev 128:182–198"]
-json.dump({"slug":"yt_libet1983","wide":True,"gvoice":"ja-JP-Chirp3-HD-Achird","speaker":13,"voice":"青山龍星","speed":1.12,"scenes":S,
+for x in S:  # 読み上げ用: かぎかっこの前後で息を切らない。「動こう」を「どうこう」と読ませない
+    y=x["say"].replace("動こう","うごこう").replace("「","").replace("」","")
+    if y!=x["say"]:x["yomi"]=y
+    fix={a:b for w,a,b in [("うごこうと","ウゴコオト'","ウゴコ'オト"),("押そうと","オソオト'","オソ'オト"),("「やっぱり、やめる」と","ヤメルト'","ヤメル'ト"),("自分で決める」とは","キメルトワ'","キメル'トワ")] if w in y or w in x["say"]}
+    if fix:x["vv"]={"kanaFix":fix}
+json.dump({"slug":"yt_libet1983","wide":True,"speaker":13,"voice":"青山龍星","speed":1.12,"scenes":S,
  "citation":{"text":"<div style='columns:2;column-gap:40px;font-size:23px;line-height:1.75'>"+"".join(f"<div style='break-inside:avoid'>{r}</div>" for r in R)+"</div>","doi":"10.1093/brain/106.3.623","say":"出典は、リベットほか、1983年の論文など、画面の10本です。くわしいリンクは、概要欄にあります。","note":"※脳波や波の図は、しくみを説明するための模式図です。"},
  "outro":{"id":"outro","say":"このチャンネルでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1,"at":[None,None],"pad":3.0},
  "sfx":{"pops":[[x["id"],k,520+90*i] for x in S for i,k in enumerate(x.get("cues",{}))],"ticks":["ex5","ex6"]}},open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"script.json"),"w"),ensure_ascii=False,indent=1)

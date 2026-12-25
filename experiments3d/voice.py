@@ -121,6 +121,15 @@ def _google(text, voice, rate, key):
 def _voicevox(text, spk, speed, extra):
     q = json.loads(_local.open(urllib.request.Request(
         f"{VOICEVOX}/audio_query?speaker={spk}&text=" + urllib.parse.quote(text), method="POST")).read())
+    extra = dict(extra)
+    kana = q.get("kana", "")
+    for a, b in extra.pop("kanaFix", {}).items():  # アクセントの直し。例: {"ウゴコオト'": "ウゴコ'オト"}（' の位置が下がり目）
+        if a not in kana:
+            print(f"  kanaFix: '{a}' が読みに無い: {kana}")
+        kana = kana.replace(a, b)
+    if kana != q.get("kana", ""):
+        q["accent_phrases"] = json.loads(_local.open(urllib.request.Request(
+            f"{VOICEVOX}/accent_phrases?speaker={spk}&is_kana=true&text=" + urllib.parse.quote(kana), method="POST")).read())
     q["speedScale"] = speed
     q.update(extra)
     return _local.open(urllib.request.Request(f"{VOICEVOX}/synthesis?speaker={spk}", data=json.dumps(q).encode(),
