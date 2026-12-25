@@ -102,3 +102,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
+| drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
