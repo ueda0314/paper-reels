@@ -95,3 +95,5 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
+| cat | ネコの脳細胞とガラスのふち（→ スマホの画像AI） | Hubel & Wiesel (1959) J Physiol 148(3) 574–591 ／ Fukushima (1980) Biol Cybern 36 193–202 |
+| lcd | 2回溶ける物質＝液晶の発見（→ スマホの画面） | Reinitzer (1888) Monatsh Chem 9 421–441 |
