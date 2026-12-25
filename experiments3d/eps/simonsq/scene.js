@@ -122,22 +122,22 @@ function update(id,u,t,s){
  if(id==='diff'){door.visible=false;C.g.visible=false;P.g.visible=false;mapG.visible=false;
   A.g.position.set(0.85,0,0.6);A.g.rotation.y=0;B.g.position.set(0.85,0,-0.6);B.g.rotation.y=0;say(A,t);say(B,t+1);
   L.a=['A','teal',V(0.5,1.28,0.6),1,0,1.4];L.b=['B','red',V(0.5,1.28,-0.6),1,0,1.4];
-  L.c=['服','y',V(0.5,1.3,0),...on(u,0.3)];L.h=['背 約5cm','y',V(0.5,1.95,0),...on(u,0.8)];L.v=['声','y',V(0.5,1.62,0),...on(u,1.6)];
+  L.c=['服','y',V(0.5,1.3,0),...on(u,0.35)];L.h=['背 約5cm','y',V(0.5,1.95,0),...on(u,0.75)];L.v=['声','y',V(0.5,1.62,0),...on(u,1.4)];
   for(const k of ['c','h','v'])L[k][5]*=1.3}
- if(id==='predict'){post();pointP(u<0.7);say(B,t);if(u>1.4){P.head.rotation.z=-0.18*eout((u-1.4)/0.3);P.brows.forEach(b=>b.position.y=0.19)}else P.brows.forEach(b=>b.position.y=0.15);
-  L.a=['誰？','',wpos(P.head).add(V(0,0.52,0)),...on(u,1.6),true]}
+ if(id==='predict'){post();pointP(u<0.7);say(B,t);if(u>2.0){P.head.rotation.z=-0.18*eout((u-2.0)/0.3);P.brows.forEach(b=>b.position.y=0.19)}else P.brows.forEach(b=>b.position.y=0.15);
+  L.a=['誰？','',wpos(P.head).add(V(0,0.52,0)),...on(u,2.2),true]}
  else P2.brows.forEach(b=>b.position.y=0.15);
  if(id==='result'){
   if(u<1.5){post();pointP(true);say(P,t)}
   else{set.visible=false;ALL.forEach(Q=>Q.g.visible=false);door.visible=false;crowdG.visible=true;cam(V(0,7.0,5.0),V(0,0.1,-0.5),32);
-   crowd(eio(clamp((u-1.7)/0.8)));
-   L.a=['気づかず 8人','red',V(-0.66,0.5,-1.3),...on(u,2.2)];L.b=['気づいた 7人','teal',V(0.66,0.5,-1.3),...on(u,2.7)];
+   crowd(eio(clamp((u-1.9)/0.7)));
+   L.a=['気づかず 8人','red',V(-0.66,0.5,-1.3),...on(u,2.3)];L.b=['気づいた 7人','teal',V(0.66,0.5,-1.3),...on(u,2.8)];
    L.a[5]*=1.15;L.b[5]*=1.15}}
  if(['twist','end','cite','outro'].includes(id)){
   [A,B,C].forEach(Q=>Q.g.visible=false);door.visible=false;P1.g.visible=true;P2.g.visible=true;
-  const k=id==='twist'?eio((u-2.6)/0.6):1;
+  const k=id==='twist'?eio((u-3.4)/0.6):1;
   P1.g.position.set(-0.85,0,0.56*k);P2.g.position.set(-0.85,0,lerp(-6,-0.56,k));
-  L.a=['前半','teal',V(-0.5,1.28,0.56*k),id==='twist'?eout((u-3.0)/0.2):1,0,1.4];L.b=['後半','red',V(-0.5,1.28,P2.g.position.z),id==='twist'?eout((u-3.2)/0.2):1,0,1.4];
+  L.a=['前半','teal',V(-0.5,1.28,0.56*k),id==='twist'?eout((u-4.0)/0.2):1,0,1.4];L.b=['後半','red',V(-0.5,1.28,P2.g.position.z),id==='twist'?eout((u-4.2)/0.2):1,0,1.4];
   if(id==='end'){P1.head.rotation.z=0.1*eout(u/0.3);P2.head.rotation.z=-0.1*eout(u/0.3)}
   if(id==='cite'||id==='outro'){delete L.a;delete L.b}}
  return L;
