@@ -38,6 +38,6 @@ try:t,timed=run()
 except GoogleFailed as ex:nar.fallback(ex);t,timed=run()
 finally:nar.finish()
 cr=nar.credit()
-json.dump({"follow":sp.get("follow"),"refs":sp.get("no_cite",False),"tag":sp.get("tag"),"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
+json.dump({"refs":sp.get("no_cite",False),"tag":sp.get("tag"),"total":round(t,3),"voice":sp.get("voice","青山龍星"),"engine":nar.engine,"credit":cr,"citation":sp["citation"],"sfx":sp.get("sfx",{}),"follow":sp.get("follow"),"capStyle":sp.get("capStyle"),"scenes":timed},open(f"{out}/timed.json","w"),ensure_ascii=False,indent=1)
 print(ep,round(t,2));[print(" ",s["id"],s["start"],s["dur"]) for s in timed]
 print("キャプションの音声クレジット:",("音声: "+cr) if cr else "（Google の声なので不要。VOICEVOX の行は消す）")
