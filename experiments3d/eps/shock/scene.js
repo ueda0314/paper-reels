@@ -117,7 +117,7 @@ function update(id,u,t,s){
   shock(u,at,1.5);
   tag('d','…','',headTop(),0.5,{bub:true,end:3.1})}
  if(id==='hook2'){cur.copy(HOV);cur.y+=-0.01+0.012*Math.sin(u*9)*(1-clamp((u-2.6)/0.4));reach(cur);keyM.emissiveIntensity=0.6+0.4*Math.sin(t*6);
-  tag('a','これを押すと電気','y',scr(0,-0.56),2.3,{sc:1.3})}
+  tag('a','これを押すと電気','y',scr(0,-0.56),2.6,{sc:1.3})}
  if(id==='title')tag('t','Wilson et al. (2014)','',scr(0,-0.3),0.3);
  if(id==='try'){shock(u,2.0,1.3);
   tag('a','足首に電極','teal',V(-0.45,0.62,0.3),0.5,{sc:1.15});tag('b','弱いけれど、不快な電気','y',scr(0,-0.54),2.5,{sc:1.15})}
@@ -148,7 +148,7 @@ function update(id,u,t,s){
  if(id==='counter'){const q=eio((u-1.3)/1.2);mark.position.x=lerp(1.04,0,q);mark.position.y=0.04*Math.abs(Math.sin(t*3));mark.visible=u>1.0;
   tag('l','苦痛','',V(-1.0,0.75,0.2),0.3,{sc:1.15});tag('r','楽しい','',V(1.0,0.75,0.2),0.5,{sc:1.15});
   tag('m','考えごと','teal',V(mark.position.x*0.85,1.95,0),1.3,{sc:1.2});tag('n','楽しさは、まんなかくらい','y',scr(0,-0.56),2.7,{sc:1.2})}
- if(id==='end'){keyM.emissiveIntensity=0.9+0.6*Math.sin(t*4);tag('q','？','y',scr(0,-0.56),4.1,{sc:2})}
+ if(id==='end'){keyM.emissiveIntensity=0.9+0.6*Math.sin(t*4);tag('q','？','y',scr(0,-0.56),3.95,{sc:2})}
  return L;
 }
 return {SHOTS,update,BG};
