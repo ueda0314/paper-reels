@@ -2,7 +2,7 @@
 
 1本完結型のリール。冒頭フック（〜10秒）→ 実験を3Dアニメで説明 → 出典カード → アカウント紹介。
 Three.js をヘッドレス Chromium で1フレームずつ描画し、ナレーションと効果音を合わせて MP4 にする。
-ナレーションは Google Cloud Text-to-Speech（毎月の無料枠の中だけ）を使い、枠が足りないときや鍵が無いときは VOICEVOX（青山龍星）で作る（下の「ナレーションの声」）。
+ナレーションの標準は VOICEVOX（青山龍星）。台本で Google の声を選んだときだけ Google Cloud Text-to-Speech を毎月の無料枠の中で使い、枠が足りないときは VOICEVOX に戻る（下の「ナレーションの声」）。
 
 ```
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
@@ -36,8 +36,9 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
 
+0. **標準は VOICEVOX 青山龍星。** 台本に `"gvoice"`（または環境変数 `GOOGLE_TTS_VOICE`）が無ければ、下の判定はせずに VOICEVOX で作る（2026-12-25 オーナーの指示）
 1. Google のキーが無い → VOICEVOX（キーはクラウド環境の「ネットワークシークレット」に入れる。ホスト `texttospeech.googleapis.com`、ヘッダー名 `X-Goog-Api-Key`、プレフィックスは空。環境変数 `GOOGLE_TTS_API_KEY` でも動く）
-2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Wavenet-D`、男性。無料枠 月400万文字）
+2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（`"gvoice"` で選んだ声。例: `ja-JP-Chirp3-HD-Achird`）
 3. 超える → **その動画から VOICEVOX**。翌月になれば自動で Google に戻る
 4. Google がエラーを返したら、その動画は全部 VOICEVOX で作り直す
 
