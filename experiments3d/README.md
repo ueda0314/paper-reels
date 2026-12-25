@@ -28,6 +28,7 @@ engine.js / engine.html  共通部分（キャラクター、テロップ、字�
 cd experiments3d && npm i && cp ../template/assets/fonts/NotoSansJP.ttf . && pip install budoux   # budoux: 字幕を文節で区切る
 docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 ./build.sh libet                       # eps/libet/out/libet.mp4（CPUで15〜25分）
+JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定は2）
 ./build.sh libet stills 0,5.5,12       # 指定秒の静止画だけ確認
 # 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
@@ -36,6 +37,11 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 
 台本に `"capStyle": "pop"` と書くと、字幕を短いまとまりごとに1つずつ、大きく弾ませて出す（「この町では」型など、カットの速い動画向け）。書かなければ今までどおり。
 場面に `"capAt": [0, 1.15, …]`（場面の頭からの秒、まとまりの数と同じ個数）を書くと、字幕を声にぴったり合わせられる。
+
+### 会話の場面（`dialog` / `replay`）
+
+ナレーションの代わりに、何人かの声（VOICEVOX）を重ねた場面を作れる。書き方は `dialog.py` の頭にある。見本は `eps/eargorilla`。
+`replay` は、前の会話の一部を、声ごとに音量を変えて流し直す（種明かし用）。使った声のクレジットは出典カードに自動で入る。
 
 ## ナレーションの声（Google の無料枠 → VOICEVOX）
 
@@ -85,6 +91,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
+| eargorilla | 声のゴリラ（「見ている人が試されていた」型。会話の裏で「私はゴリラ」と言い続け、最後に明かす） | Dalton & Fraenkel (2012) Cognition 124(3) 367–372 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
