@@ -127,35 +127,35 @@ function update(id,u,t,s){
    tag('q','どこに何があった？','',V(0,1.05,-0.5),5.5,1.15)}
   else{const r=u>2.3;draw(cells(TRY,()=>r?'d':'q'));tag('a','答え','y',V(0,1.05,-0.5),2.3,1.3)}}
  if(id==='title'){stool.visible=true;stool.position.set(0,0.18,0);setA(0,0.36,0,1.2);A.head.rotation.y=0.25*Math.sin(t*1.6);A.reach(0,V(-0.2,1.35+0.05*Math.sin(t*8),0.55+0.06*Math.sin(t*8)));
-  tag('n','アユム','y',V(0,0.22,0.75),2.5,1.4)}
+  tag('n','アユム','y',V(0,0.22,0.75),2.84,1.4)}
  if(id==='learn'){const T=[0.8,1.15,1.5,1.85,2.2,2.55,2.9,3.25,3.6];const k=T.filter(x=>u>=x).length;touching(u,ALL9,T);draw(cells(ALL9,i=>i<k?'x':'d'))}
  if(id==='rule'){touching(0,DEMO,[1e3]);const c=board.localToWorld(V(0,(0.5-0.78)*BH,0.04));
-  const q=eio((u-0.9)/0.6),b=eio((u-1.95)/0.5);A.touchW(0,V(0.3,0.85,-0.3).lerp(c,q*(1-b)));
-  const sq=u>=4.7;draw(u<1.75?[]:cells(DEMO,()=>sq?'q':'d'),u<1.75?1:0);
-  tag('s','0.21秒をスロー再生','y',V(0.72,1.22,-0.4),1.85,1,4.7)}
- if(id==='rule2'){const k=touching(u,DEMO,[0.9,1.4,1.9,2.4,2.9]);draw(cells(DEMO,i=>i<k?'o':'q'));
-  tag('ok','〇 正解','y',V(0.85,1.2,-0.4),3.3,1.6)}
+  const q=eio((u-0.9)/0.6),b=eio((u-2.1)/0.5);A.touchW(0,V(0.3,0.85,-0.3).lerp(c,q*(1-b)));
+  const sq=u>=4.8;draw(u<1.95?[]:cells(DEMO,()=>sq?'q':'d'),u<1.95?1:0);
+  tag('s','0.21秒をスロー再生','y',V(0.72,1.22,-0.4),2.05,1,4.8)}
+ if(id==='rule2'){const k=touching(u,DEMO,[0.8,1.2,1.6,2.0,2.4]);draw(cells(DEMO,i=>i<k?'o':'q'));
+  tag('ok','〇 正解','y',V(0.85,1.2,-0.4),2.75,1.6)}
  if(id==='predict'){duo();draw(cells(TRY,()=>'q'));A.head.rotation.y=-0.45*eio((u-0.6)/0.4);U1.head.rotation.y=0.45*eio((u-0.6)/0.4);
-  if(u>3.3){const q=eio((u-3.3)/0.4);U1.head.rotation.y*=1-q;U1.pose(0,0.25+2.2*q,0.5)}
+  if(u>3.0){const q=eio((u-3.0)/0.4);U1.head.rotation.y*=1-q;U1.pose(0,0.25+2.2*q,0.5)}
   tag('v','VS','y',V(0,1.7,0.7),0.8,1.3);tag('u','大学生 9人','',V(0.72,0.8,0.75),1.1,1);tag('a','アユム','',V(-0.72,0.8,0.75),0.5,1)}
- if(id==='result'){const h1=setBar(b1,0.72,0.38*eio((u-2.7)/0.7)),hA=setBar(bA,-0.72,0.79*eio((u-4.3)/0.9));
-  stand(U1,0.72,h1,0,0.42);setA(-0.72,hA,0,0.62);if(u>5.2){A.cheer(t);U1.head.rotation.z=0.4}
-  L.n1=['大学生','',V(0.72,h1+1.15,0),eout((u-0.3)/0.2),0,1];L.nA=['アユム','',V(-0.72,hA+1.2,0),eout((u-0.3)/0.2)*(1-eout((u-5.0)/0.2)),0,1];
-  tag('b','約4割','',V(0.72,0.36,0.6),3.0,1.35);tag('a','アユム\n約8割','y',V(-0.72,0.8,0.6),5.0,1.4)}
+ if(id==='result'){const h1=setBar(b1,0.72,0.38*eio((u-2.7)/0.7)),hA=setBar(bA,-0.72,0.79*eio((u-4.0)/0.9));
+  stand(U1,0.72,h1,0,0.42);setA(-0.72,hA,0,0.62);if(u>4.95){A.cheer(t);U1.head.rotation.z=0.4}
+  L.n1=['大学生','',V(0.72,h1+1.15,0),eout((u-0.3)/0.2),0,1];L.nA=['アユム','',V(-0.72,hA+1.2,0),eout((u-0.3)/0.2)*(1-eout((u-4.75)/0.2)),0,1];
+  tag('b','約4割','',V(0.72,0.36,0.6),3.0,1.35);tag('a','アユム\n約8割','y',V(-0.72,0.8,0.6),4.75,1.4)}
  if(id==='interp'){stool.visible=true;stool.position.set(0,0.18,0);setA(0,0.36,0,1.2);A.head.rotation.y=0.12*Math.sin(t*1.3);
   [[2,-0.72,2.15],[3,-0.3,2.42],[5,0.22,2.45],[8,0.68,2.2],[9,0.8,1.72]].forEach(([n,x,y],i)=>{tag('d'+n,String(n),'',V(x,y+0.03*Math.sin(t*2+i),0.1),1.4+i*0.16,1.7)})}
  if(id==='counter'){setA(-1.0,0,0,1.0);stand(U1,1.1,0,0,0.82);
   const n=Math.floor(46*clamp((u-1.4)/2.0));sheets.forEach((o,i)=>{o.visible=i<n;o.position.set(0.05,0.02+i*0.034,0.1)});
-  if(u>5){sheets[45].visible=true;sheets[45].position.set(1.1,1.02,0.42);sheets[45].rotation.set(0.5,0,0);U1.pose(0,0.6,1.7);U1.pose(1,0.6,1.7)}
-  tag('a','長い間 練習','y',V(-0.6,1.98,0.3),2.7,1.1);tag('b','ほとんど\n練習なし','',V(1.1,0.35,0.5),5.0,1.05)}
+  if(u>5.05){sheets[45].visible=true;sheets[45].position.set(1.1,1.02,0.42);sheets[45].rotation.set(0.5,0,0);U1.pose(0,0.6,1.7);U1.pose(1,0.6,1.7)}
+  tag('a','長い間 練習','y',V(-0.6,1.98,0.3),2.85,1.1);tag('b','ほとんど\n練習なし','',V(1.1,0.35,0.5),5.05,1.05)}
  if(id==='train'){const hA=setBar(bA,-1.05,0.79);setA(-1.05,hA,0,0.62);const g=eio((u-2.8)/2.4);
   const h1=setBar(b1,0,lerp(0.46,0.94,g)*eio((u-1.4)/0.5)),h2=setBar(b2,1.05,lerp(0.38,0.96,g)*eio((u-1.4)/0.5));
   stand(U1,0,h1,0,0.38);stand(U2,1.05,h2,0,0.38);if(u>5.2)for(const Q of [U1,U2]){Q.pose(0,1.0,2.0);Q.pose(1,1.0,2.0)}else A.head.rotation.y=-0.5;
   tag('a','アユム\n約8割','',V(-1.05,0.5,0.6),0.3,0.95);tag('p','何週間も練習','teal',V(0.52,2.1,0.6),2.6,1,5.0);
   tag('b','94%','y',V(0,0.75,0.6),5.1,1.3);tag('c','96%','y',V(1.05,0.75,0.6),5.25,1.3);
   tag('u','大学生A','',V(0,0.25,0.6),1.5,0.85);tag('v','大学生B','',V(1.05,0.25,0.6),1.5,0.85)}
- if(id==='end'){setBoard(0,2.72,-0.7,0.88);stand(U1,0,-0.25,0.2);const up=eio((u-4.3)/0.4);U1.head.rotation.z=0.4*(1-up);
-  const k=Math.floor((u-4.4)/0.12)+1;draw(cells(DEMO,i=>i<k?'d':'q'));if(up>0){U1.pose(0,0.25+0.75*up,0.5+1.5*up);U1.pose(1,0.25+0.75*up,0.5+1.5*up)}
+ if(id==='end'){setBoard(0,2.72,-0.7,0.88);stand(U1,0,-0.25,0.2);const up=eio((u-4.65)/0.4);U1.head.rotation.z=0.4*(1-up);
+  const k=Math.floor((u-4.75)/0.12)+1;draw(cells(DEMO,i=>i<k?'d':'q'));if(up>0){U1.pose(0,0.25+0.75*up,0.5+1.5*up);U1.pose(1,0.25+0.75*up,0.5+1.5*up)}
   bub('m','自分には無理…',V(0.72,1.75,0.3),0.2,2.0)}
  if(id==='cite'||id==='outro'){setBoard(0,2.72,-0.7,0.88);draw(cells(DEMO,()=>'d'));stool.visible=true;stool.position.set(0,0.18,0.1);setA(0,0.36,0.1,1.08);A.reach(0,V(-0.2,1.35+0.05*Math.sin(t*8),0.55+0.06*Math.sin(t*8)))}
  return L;
