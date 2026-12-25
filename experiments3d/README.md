@@ -8,6 +8,7 @@ Three.js をヘッドレス Chromium で1フレームずつ描画し、ナレー
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
                          （読み上げを字幕と変えたいシーンは "yomi" に読みを書く。例: 善きサマリア人 → よきサマリアびと）
 eps/<名前>/scene.js      その実験の3Dシーンとカメラ割り
+body.js                  透ける体の共通部品（骨・脳・心臓・神経・曲がる指）。「体に起きること」型の動画で使う。例: eps/libetbody
 engine.js / engine.html  共通部分（キャラクター、テロップ、字幕、出典カード、背景色）
 ```
 
@@ -71,6 +72,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | 名前 | 実験 | 出典 |
 |---|---|---|
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
+| libetbody | リベットの実験「体に起きること」版（透ける体で、指が動くまでの1秒） | Libet et al. (1983) Brain 106(3) 623–642 ／ Schultze-Kraft et al. (2016) PNAS 113(4) 1080–1085 ／ 反論 Schurger et al. (2012) PNAS 109(42) E2904–E2913 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
 | hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
