@@ -8,8 +8,9 @@ except ImportError:
 ep=sys.argv[1];d=f"eps/{ep}";out=f"{d}/out";os.makedirs(out,exist_ok=True)
 sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
-OUTRO=sp.get("outro",OUTRO)  # 案件動画などで締めを変えるとき
+OUTRO=sp.get("outro",OUTRO)  # 案件動画・落語など、実験以外は台本で差し替える
 CITE={"id":"cite","say":sp["citation"]["say"],"head":[]}
+if "pad" in sp["citation"]:CITE["pad"]=sp["citation"]["pad"]  # 短い動画で出典カードを出す長さを変える
 # cite_last: 締め（リンクの案内など）を出典の前に置く
 scenes=sp["scenes"]+([OUTRO,CITE] if sp.get("cite_last") else [CITE,OUTRO])
 if sp.get("no_cite"):scenes=[x for x in scenes if x["id"]!="cite"]  # 出典は読まずに締めの場面の下に表示
