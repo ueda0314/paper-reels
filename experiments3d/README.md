@@ -77,6 +77,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | shock | 電気ショックと「考えるだけ」の15分（反論つき） | Wilson et al. (2014) Science 345(6192) 75–77 ／ 反論 Fox et al. (2014) Front Psychol 5, 1427 |
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
+| simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
