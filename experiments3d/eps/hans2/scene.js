@@ -106,7 +106,7 @@ function sight(a,b,op,n=9){lineM.opacity=op;dots.forEach((m,i)=>{m.visible=op>0.
 const refL=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.014),new THREE.MeshBasicMaterial({color:0xe63946,toneMapped:false}));scene.add(refL);
 
 // ================= 土台（工夫1〜5）
-const STEPS=[['1','飼い主を外に出す','それでも正解','#3a86c8','owner_r',1.35],['2','答えを馬にだけ見せる','98% → 8%','#d9722e','know_r',4.0],['3','目隠しをする','89% → 6%','#6a56a5','blind_r',3.35],['4','人を観察する','頭が上がる','#2b8a6e','move',0.05],['5','わざと頭を動かす','馬が止まる','#c23b5a','move',6.05]];
+const STEPS=[['1','飼い主を外に出す','それでも正解','#3a86c8','owner_r',1.35],['2','答えを馬にだけ見せる','98% → 8%','#d9722e','know_r',3.85],['3','目隠しをする','89% → 6%','#6a56a5','blind_r',3.75],['4','人を観察する','頭が上がる','#2b8a6e','move',0.05],['5','わざと頭を動かす','馬が止まる','#c23b5a','move',6.1]];
 const slabs=STEPS.map(([n,a,b,c,id,s])=>{const g=new THREE.Group();scene.add(g);
  rbox(5.0,RISE-0.02,2.8,0.02,mat(new THREE.Color(c),{roughness:.7}),V(0,0,-0.15),g);
  const t=tex(2000,92,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.textBaseline='middle';x.fillStyle='#fff';x.font='900 66px "JP",sans-serif';x.textAlign='left';x.fillText('工夫'+n+'　'+a,60,h/2+2);
@@ -153,45 +153,45 @@ function update(id,u,t){
  Q.g.visible=early||id==='real';T.g.visible=!early;Q.g.position.copy(HOME);T.g.position.copy(HOME);
  H.blinders.forEach(b=>{b.visible=id==='blind'||id==='blind_r';b.scale.setScalar(1)});
  card.visible=['know','know_e','know_r','lesson'].includes(id);card.scale.setScalar(1);
- sight(V(0,0,0),V(0,0,0),0);refL.visible=false;panel.visible=false;confetti(id==='done'?u:id==='real'?u+3.6:-1);
+ sight(V(0,0,0),V(0,0,0),0);refL.visible=false;panel.visible=false;confetti(id==='done'?u:id==='real'?u+3.4:-1);
  const cnt=(r,max,ok=true)=>{if(r.n>0)L['n'+r.n]=[String(r.n),r.n===max?'y':'',V(0.1,y+0.85,1.2),1,0,1.9+0.6*r.f]};
  const over=P=>wpos(P.head).add(V(0,0.62,0));
  const mark=(txt,cls,t0)=>pop(txt,cls,V(0.1,y+1.55,1.2),u,t0,2);
- if(id==='hook'){const r=taps(u,0.6,0.62,5);cnt(r,5);nod(Q,1,0);L.q=['3＋2は？','',over(Q).add(V(0.35,0.12,0)),1,0,1,true];L.ok=mark('〇','y',4.05)}
- if(id==='plan'){H.neck.rotation.z=0.1*Math.sin(t*2);L.a=pop('計算？','',wpos(H.head).add(V(0.2,0.75,0)),u,0.4,1.2,true);
+ if(id==='hook'){const r=taps(u,0.75,0.62,5);cnt(r,5);nod(Q,1,0);L.q=['3＋2は？','',over(Q).add(V(0.35,0.12,0)),1,0,1,true];L.ok=mark('〇','y',3.95)}
+ if(id==='plan'){H.neck.rotation.z=0.1*Math.sin(t*2);L.a=pop('計算？','',wpos(H.head).add(V(0.2,0.75,0)),u,0.6,1.2,true);
   L.b=pop('ここに 工夫を足していく','y',V(-0.35,0.42,1.7),u,2.3,1.05)}
- if(id==='owner'){L.a=pop('答えは5だよ…','',over(Q).add(V(0.55,0.12,0)),u,0.7,0.95,true,2.5);
-  const q=(u-2.75)/1.5;if(q>0){walk(Q,HOME,OUT,q);if(q<1)Q.g.rotation.y=0}}
+ if(id==='owner'){L.a=pop('答えは5だよ…','',over(Q).add(V(0.55,0.12,0)),u,0.9,0.95,true,2.75);
+  const q=(u-3.4)/1.45;if(q>0){walk(Q,HOME,OUT,q);if(q<1)Q.g.rotation.y=0}}
  if(id==='owner_r'){walk(T,OUT,HOME,(u+0.15)/0.45);const r=taps(u,0.1,0.25,5);cnt(r,5);L.ok=mark('〇','y',1.4)}
- if(id==='know'){card.visible=u>4.0;card.scale.setScalar(Math.max(0.001,back((u-4.0)/0.35)));
-  L.a=pop('答えは5','',over(T).add(V(0.4,0.12,0)),u,0.9,1,true,3.0);
-  L.b=pop('人は 見ていない','red',V(-1.25,y+0.55,1.3),u,4.5,1);sight(wpos(H.eyes[1]),wpos(card).add(V(0,1.45,0)),eout((u-5.7)/0.3),9)}
+ if(id==='know'){card.visible=u>3.9;card.scale.setScalar(Math.max(0.001,back((u-3.9)/0.35)));
+  L.a=pop('答えは5','',over(T).add(V(0.4,0.12,0)),u,1.7,1,true,3.1);
+  L.b=pop('人は 見ていない','red',V(-1.25,y+0.55,1.3),u,4.2,1);sight(wpos(H.eyes[1]),wpos(card).add(V(0,1.45,0)),eout((u-5.7)/0.3),9)}
  if(id==='know_e'){const r=taps(u,0.4,0.55,3);cnt(r,5);L.e=pop('5回で止まる？','',wpos(H.head).add(V(0.35,0.75,0)),u,0.4,1,true);L.b=['人は 見ていない','red',V(-1.25,y+0.55,1.3),1,0,1]}
- if(id==='know_r'||id==='blind_r'){const k=id==='know_r';const a0=k?1.35:0.55,b0=k?3.35:2.55,p0=k?0.9:0.1;
+ if(id==='know_r'||id==='blind_r'){const k=id==='know_r';const a0=k?1.35:0.9,b0=k?3.35:3.15,p0=k?0.9:0.1;
   if(k){const r=taps(u,-2,0.4,7);cnt(r,99)}else{T.g.position.set(1.7,0,-0.95)}
   panel.visible=u>p0;panel.position.set(0.2,y+1.5,1.9);panel.scale.setScalar(Math.max(0.001,back((u-p0)/0.35)));
   if(u>p0)for(const q in L)delete L[q];
   drawPanel(k?'馬が正解した割合（数字カード）':'馬が正解した割合（大きな目隠し）',[k?'人が答えを知っている':'人が見える',+((k?98:89)*eout((u-a0)/0.6)).toFixed(1),+eout((u-a0+0.1)/0.15).toFixed(2)],[k?'人も知らない':'人が見えない',+((k?8:6)*eout((u-b0)/0.35)).toFixed(1),+eout((u-b0+0.1)/0.15).toFixed(2)])}
- if(id==='blind'){L.a=pop('答え','y',new THREE.Vector3().lerpVectors(wpos(T.head).add(V(0.55,0,0)),wpos(H.head),clamp((u%1.3)/1.1)).add(V(0,0.1,0.6)),u,0.8,1,false,4.6);
-  L.q=pop('どうやって？','',wpos(H.head).add(V(0.3,0.75,0)),u,3.0,1,true,4.8);
-  H.blinders.forEach(b=>{b.visible=u>5.1;b.scale.setScalar(Math.max(0.001,back((u-5.1)/0.35)))});
-  L.b=pop('目隠し','',wpos(H.head).add(V(0.1,0.62,0.4)),u,5.3,1.1,false,6.7);
-  const q=(u-5.7)/1.3;const A=V(-0.6,0,-0.95),B=V(1.7,0,-0.95);if(q>0){T.g.position.copy(q<.35?HOME.clone().lerp(A,q/.35):A.clone().lerp(B,clamp((q-.35)/.65)));T.g.position.y=q<1?0.05*Math.abs(Math.sin(q*14)):0}
-  L.c=pop('見えない','red',over(T),u,7.0,1.1)}
- if(id==='look'){const r=taps(u,0.3,0.45,4);const q=clamp((u-2.9)/1.3);zoom(q,V(-0.62,y+1.75,0),8);nod(T,1,0);
-  sight(wpos(H.eyes[1]),wpos(T.head).add(V(0.3,0,0)),eout((u-0.3)/0.3));L.q=pop('？','y',V(-0.65,y+2.1,0.8),u,0.4,1.5,false,2.8)}
+ if(id==='blind'){L.a=pop('答え','y',new THREE.Vector3().lerpVectors(wpos(T.head).add(V(0.55,0,0)),wpos(H.head),clamp((u%1.3)/1.1)).add(V(0,0.1,0.6)),u,0.8,1,false,4.75);
+  L.q=pop('どうやって？','',wpos(H.head).add(V(0.3,0.75,0)),u,3.2,1,true,4.85);
+  H.blinders.forEach(b=>{b.visible=u>5.5;b.scale.setScalar(Math.max(0.001,back((u-5.5)/0.35)))});
+  L.b=pop('目隠し','',wpos(H.head).add(V(0.1,0.62,0.4)),u,5.75,1.1,false,6.9);
+  const q=(u-6.4)/1.0;const A=V(-0.6,0,-0.95),B=V(1.7,0,-0.95);if(q>0){T.g.position.copy(q<.35?HOME.clone().lerp(A,q/.35):A.clone().lerp(B,clamp((q-.35)/.65)));T.g.position.y=q<1?0.05*Math.abs(Math.sin(q*14)):0}
+  L.c=pop('見えない','red',over(T),u,7.2,1.1)}
+ if(id==='look'){const r=taps(u,0.3,0.45,4);const q=clamp((u-3.0)/1.3);zoom(q,V(-0.62,y+1.75,0),8);nod(T,1,0);
+  sight(wpos(H.eyes[1]),wpos(T.head).add(V(0.3,0,0)),eout((u-0.3)/0.3));L.q=pop('？','y',V(-0.65,y+2.1,0.8),u,0.4,1.5,false,2.6)}
  if(id==='look_r'){zoom(1,V(-0.62,y+1.75,0),8);const r=taps(u,-0.55,0.42,5);if(r.n>0)L['n'+r.n]=[String(r.n),r.n===5?'y':'',V(-0.45,y+1.05,1.2),1,0,1.8+0.5*r.f];
   const up=eout((u-1.65)/0.2);nod(T,1-up,up);
   refL.visible=true;refL.position.set(-1.5,y+0.12+T.headY+0.30,0.75);
   L.u=pop('↑ 頭が上がる','y',V(-1.35,y+2.78,0.8),u,2.95,1.15);
-  L.k=pop('本人は 気づいていない','red',V(-0.45,y+1.5,1.2),u,5.15,1.1)}
- if(id==='move'){const go=2.75,per=0.42,n=7,stop=go+per*(n-1+0.6);const r=taps(u,go,per,n);cnt(r,7);
+  L.k=pop('本人は 気づいていない','red',V(-0.45,y+1.5,1.2),u,5.0,1.1)}
+ if(id==='move'){const go=2.95,per=0.42,n=7,stop=go+per*(n-1+0.6);const r=taps(u,go,per,n);cnt(r,7);
   const up=eout((u-stop+0.1)/0.15)*(1-0.7*eout((u-stop-1.2)/0.4));nod(T,eout((u-go+0.3)/0.3)*(1-up),up);
   L.a=pop('7で止めよう','teal',V(-1.35,y+0.55,1.3),u,2.5,1.05);L.u=pop('↑','y',wpos(T.head).add(V(0.62,0.2,0.4)),u,stop,1.4);
-  L.ok=mark('ピタッ','y',stop+0.35)}
+  L.ok=mark('ピタッ','y',stop+0.25)}
  if(id==='done'){T.pose(0,2.6,0.3);T.pose(1,2.6,0.3);T.g.position.y=0.12*Math.abs(Math.sin(u*5));T.g.rotation.y=Math.PI*0.75}
  if(id==='real'){Q.g.position.set(-0.75,0,-0.75);T.g.position.x=-1.75;T.g.rotation.y=Math.PI*0.75;Q.g.rotation.y=Math.PI*0.75;
-  L.h=pop('馬のハンス','y',V(1.35,y+1.5,1.2),u,1.7,1.25);L.b=pop('1904年 ベルリン','',V(1.35,y+0.75,1.2),u,0.4,1.05)}
+  L.h=pop('馬のハンス','y',V(1.35,y+1.5,1.2),u,1.85,1.25);L.b=pop('1904年 ベルリン','',V(1.35,y+0.75,1.2),u,0.4,1.05)}
  if(id==='lesson'){L.a=pop('答えを 知らない','teal',V(-1.2,y+0.55,1.3),u,0.3,1.1)}
  if(id==='end'||id==='cite'||id==='outro'){const q=id==='end'?u:9;T.g.rotation.y=Math.PI/2+0.35*(1-eio(q/0.6));zoom(id==='end'?0.25+0.75*u/2.5:1,V(-1.2,y+(id==='outro'?2.1:1.35),0),7.5);
   const n=Math.max(0,Math.sin((q-1.1)*2.6));if(id==='end'){T.head.position.y=T.headY+0.05*n;L.u=pop('↑','y',wpos(T.head).add(V(0.6,0.15,0.4)),u,1.3,1.5)}}
