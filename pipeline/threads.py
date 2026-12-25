@@ -125,11 +125,12 @@ REPLY_SIZE = 150  # 返信1つあたりの目安の文字数（スマホでさ�
 def find_script(slug):
     """exp_hans1907 → experiments3d/eps/hans/script.json（台本の slug が hans1907_3d のように始まるもの）"""
     key = re.sub(r"^exp_", "", slug or "")
+    key = re.sub(r"_v\d+$", "", key)  # 差し替え版（例: exp_ayumu2007_v2）も元の台本に合わせる
     if not key:
         return None
     names = {key, re.sub(r"\d+$", "", key)}  # hans1907 と hans のどちらの書き方にも合わせる
-    eps = os.path.join(REPO, "experiments3d", "eps")
-    for d in sorted(os.listdir(eps)) if os.path.isdir(eps) else []:
+    roots = [os.path.join(REPO, "experiments3d", "eps"), os.path.join(REPO, "blender3d")]
+    for eps, d in [(r, d) for r in roots if os.path.isdir(r) for d in sorted(os.listdir(r))]:
         f = os.path.join(eps, d, "script.json")
         try:
             sp = json.load(open(f))
