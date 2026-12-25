@@ -59,13 +59,13 @@ TX = [
     (at("rule", 0), A("rule", .5), [[("いわゆる", WH)], [("5秒ルール", YE)]], 520, 104),
     (A("rule", .5), A("study"), [[("見た目は", WH)], [("きれいなまま", YE)]], 520, 104),
     (A("study"), A("study", .55), [[("本気で調べた", YE)], [("研究がある", WH)]], 520, 104),
-    (at("study", 2.75), A("floors"), [[("2016年", YE)], [("アメリカの大学で実験", WH)]], 520, 92),
+    (at("study", 2.65), A("floors"), [[("2016年", YE)], [("アメリカの大学で実験", WH)]], 520, 92),
     (A("floors"), at("floors", 1.15), [[("床は ", WH), ("4種類", YE)]], 520, 112),
     (A("germs"), A("foods"), [[("無害な菌", GR), ("を", WH)], [("床につける", WH)]], 520, 104),
     (A("count"), at("count", 1.9), [[("1秒未満", YE), ("から", WH)], [("5分", YE), ("まで置く", WH)]], 520, 100),
     (at("count", 1.95), A("predict"), [[("測った回数", WH)]], 480, 92),
-    (A("predict"), at("predict", 1.95), [[("予想", YE)], [("5秒以内に拾えば…", WH)]], 520, 96),
-    (at("predict", 1.95), A("result"), [[("菌は ほとんど", WH)], [("移らないはず", YE)]], 520, 104),
+    (A("predict"), at("predict", 2.10), [[("予想", YE)], [("5秒以内に拾えば…", WH)]], 520, 96),
+    (at("predict", 2.10), A("result"), [[("菌は ほとんど", WH)], [("移らないはず", YE)]], 520, 104),
     (A("result"), at("result", 1.25), [[("ところが", WH)], [("実際は…", WH)]], 420, 104),
     (at("result", 1.25), A("max"), [[("1秒未満", RD), ("でも", WH)], [("もう移っていた", YE)]], 420, 112),
     (A("max"), A("max", .40), [[("いちばん移ったのは", WH)]], 420, 88),
@@ -76,22 +76,22 @@ TX = [
     (at("carpet", .65), A("carpet", .45), [[("カーペット", YE), ("は", WH)]], 440, 108),
     (A("carpet", .45), A("half"), [[("タイルより", WH)], [("移りにくい", YE)]], 460, 108),
     (A("half"), A("half", .56), [[("長く置くほど", YE)], [("増える傾向", WH)]], 480, 108),
-    (A("half", .56), at("half", 3.95), [[("だから", WH)], [("5秒ルールは…", WH)]], 480, 104),
-    (at("half", 3.95), A("zero"), [[("5秒ルールは", WH)], [("半分ホント", YE)]], 480, 112),
+    (A("half", .56), at("half", 4.07), [[("だから", WH)], [("5秒ルールは…", WH)]], 480, 104),
+    (at("half", 4.07), A("zero"), [[("5秒ルールは", WH)], [("半分ホント", YE)]], 480, 112),
     (A("zero"), A("zero", .5), [[("でも すぐ拾っても", WH)]], 460, 100),
-    (at("zero", 1.25), A("loop"), [[("ゼロ", RD), ("とは", WH)], [("限らない", WH)]], 460, 116),
+    (at("zero", 1.52), A("loop"), [[("ゼロ", RD), ("とは", WH)], [("限らない", WH)]], 460, 116),
     (A("loop"), END - 12, [[("それでも", WH)], [("食べる？", YE)]], 470, 124),
 ]
 SRC = "出典：Miranda & Schaffner（2016）Appl Environ Microbiol"
 NOTE = [("study", [SRC]), ("floors", [SRC]), ("germs", ["※緑の菌と液はイメージです", SRC]), ("foods", [SRC]), ("count", [SRC]), ("result", ["※菌の大きさや数はイメージです", SRC]),
         ("max", ["※菌を約1000万個つけた床での最大値（条件により約0.2〜97%）", SRC]), ("wet", [SRC]), ("gummy", ["※グミも条件により約0.1〜62%が移りました", SRC]), ("carpet", ["※カーペットなら安全、という意味ではありません", SRC]),
-        ("half", ["※食べ物や床の種類の影響も大きく、差が出ない組み合わせもあります", SRC]), ("zero", ["※菌が移ること＝病気になること、ではありません", SRC])]
+        ("half", ["※食べ物や床の種類の影響も大きく、差が出ない組み合わせもあります", SRC]), ("zero", ["※菌が移ること＝病気になること、ではありません", SRC]), ("loop", ["音声：" + json.load(open(f"{O}/timed.json"))["credit"]])]
 PL = [  # ラベル（丸いふだ）: 出る, 消える, 文字, x, y, 大きさ
-    (at("fall", 3.3), A("rule"), [("食べる？", YE)], 540, 530, 84), (A("rule") + 16, A("rule", .5), [("ここ", WH)], None, None, 50),
+    (at("fall", 3.2), A("rule"), [("食べる？", YE)], 540, 530, 84), (A("rule") + 16, A("rule", .5), [("ここ", WH)], None, None, 50),
     (at("floors", 1.15), A("floors", .45), [("タイル", WH)], 540, 520, 96), (A("floors", .45), A("floors", .68), [("ステンレス", WH)], 540, 520, 96),
     (A("floors", .68), A("floors", .80), [("木", WH)], 540, 520, 96), (A("floors", .80), A("germs"), [("カーペット", WH)], 540, 520, 96),
     (A("foods"), A("foods", .20), [("スイカ", WH)], 540, 520, 96), (A("foods", .20), A("foods", .37), [("パン", WH)], 540, 520, 96), (A("foods", .37), A("foods", .67), [("バターを塗ったパン", WH)], 540, 520, 80), (A("foods", .67), A("count"), [("グミ", WH)], 540, 520, 96),
-    (at("max", 1.25), A("max", .40), [("1位 ", YE), ("スイカ", WH)], 540, 570, 100), (at("gummy", 1.35), A("carpet"), [("最下位 ", YE), ("グミ", WH)], 540, 570, 92)]
+    (at("max", 1.25), A("max", .40), [("1位 ", YE), ("スイカ", WH)], 540, 570, 100), (at("gummy", 1.55), A("carpet"), [("最下位 ", YE), ("グミ", WH)], 540, 570, 92)]
 
 
 def zoom(im, u, i):
@@ -143,9 +143,9 @@ def frame(f):
     for t0, t1, t, x, y, sz in PL:
         if t0 <= f < t1 and x: s, a = pop(f - t0); put(im, pill(t, sz), x, y, s, a)
     if at("count", 1.95) <= f < A("predict"):
-        u = min(1, (f - at("count", 1.95)) / (at("count", 3.6) - at("count", 1.95))); v = round(2560 * (1 - (1 - u) ** 2.2)); s = 1.0 if u < 1 else 1 + .12 * max(0, 1 - (f - at("count", 3.6)) / 8); put(im, line([(f"{v:,}", YE), ("回", WH)], 200), 540, 1390, s)
+        u = min(1, (f - at("count", 1.95)) / (at("count", 3.85) - at("count", 1.95))); v = round(2560 * (1 - (1 - u) ** 2.2)); s = 1.0 if u < 1 else 1 + .12 * max(0, 1 - (f - at("count", 3.85)) / 8); put(im, line([(f"{v:,}", YE), ("回", WH)], 200), 540, 1390, s)
     if n == "max":
-        u = min(1, max(0, (f - at("max", 2.2)) / (at("max", 3.75) - at("max", 2.2)))); v = round(97 * (1 - (1 - u) ** 2)); s = 1.0 if u < 1 else 1 + .14 * max(0, 1 - (f - at("max", 3.75)) / 9); put(im, line([(f"{v}", YE), ("%", WH)], 290), 540, 1310, s)
+        u = min(1, max(0, (f - at("max", 2.4)) / (at("max", 3.95) - at("max", 2.4)))); v = round(97 * (1 - (1 - u) ** 2)); s = 1.0 if u < 1 else 1 + .14 * max(0, 1 - (f - at("max", 3.95)) / 9); put(im, line([(f"{v}", YE), ("%", WH)], 290), 540, 1310, s)
     for sid, ls in NOTE:
         if T[sid]["f0"] <= f < T[sid]["f1"]:
             for j, l in enumerate(ls): put(im, line([(l, WH)], 27, stroke=3, w=700, sp=0), 540, 1590 + (j - len(ls) + 1) * 42)
@@ -191,8 +191,8 @@ def audio():
         if s[0] == "carpet1": thud(sec(s[1] + 11), .28)
     t = sec(A("count")) + .13
     while t < sec(A("predict")): thud(t, .2); t += .6
-    for u in np.linspace(0, 1, 26): tick(sec(at("count", 1.95)) + 1.65 * u, .07, 1500 + 900 * u); tick(sec(at("max", 2.2)) + 1.5 * u, .07, 1300 + 1300 * u)
-    ding(sec(at("count", 3.6))); ding(sec(at("max", 3.75)), (1175, 1760)); ding(sec(at("half", 3.95)), (784, 1175), .12)
+    for u in np.linspace(0, 1, 26): tick(sec(at("count", 1.95)) + 1.9 * u, .07, 1500 + 900 * u); tick(sec(at("max", 2.4)) + 1.5 * u, .07, 1300 + 1300 * u)
+    ding(sec(at("count", 3.85))); ding(sec(at("max", 3.95)), (1175, 1760)); ding(sec(at("half", 4.07)), (784, 1175), .12)
     q = k(.7); add(np.sin(2 * np.pi * (200 * q + 500 * q * q)) * (q / .7) ** 2, sec(A("result")) - .72, .1)
     q = k(1.4); add(np.sin(2 * np.pi * (62 * q - 9 * q * q)) * np.exp(-q / .4), sec(at("result", 1.25)), .75)
     w = lp(rng.standard_normal(int(.5 * SR)), 14) * np.exp(-k(.5) / .1); add(w, sec(A("result") + 40), .9)

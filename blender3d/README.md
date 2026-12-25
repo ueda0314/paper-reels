@@ -5,7 +5,7 @@ Blender を Python（`bpy`）から動かし、質感も物の形もすべて計
 
 ```
 lib.py                 部品: 質感（タイル・ステンレス・木・カーペット・スイカ・パン・グミ・菌）、カメラ、光
-tts.py                 ナレーション（声は experiments3d/voice.py。無音を詰めてテンポを上げる）
+tts.py                 ナレーション（VOICEVOX 青山龍星。映像の長さと文字の時刻に合わせて、間を調整する）
 <名前>/script.json     台本
 <名前>/scene.py        舞台とカット割り（SHOTS）。STILL のカットは高画質の1枚を描き、合成でゆっくり寄る
 <名前>/compose.py      タイマー・見出し・効果音・音楽・書き出し
@@ -14,6 +14,7 @@ tts.py                 ナレーション（声は experiments3d/voice.py。無�
 
 ```bash
 uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python bpy==5.3.1 pillow numpy
+docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 python3 tts.py fivesec
 SC=35 OUT=/tmp/pv .venv/bin/python fivesec/scene.py land,micro stills .5,1   # 下見（小さい静止画）
 SC=80 THREADS=2 .venv/bin/python fivesec/scene.py all                       # 本番。描いたコマは飛ばすので途中から再開できる

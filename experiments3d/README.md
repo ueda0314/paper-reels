@@ -2,7 +2,7 @@
 
 1本完結型のリール。冒頭フック（〜10秒）→ 実験を3Dアニメで説明 → 出典カード → アカウント紹介。
 Three.js をヘッドレス Chromium で1フレームずつ描画し、ナレーションと効果音を合わせて MP4 にする。
-ナレーションは Google Cloud Text-to-Speech（毎月の無料枠の中だけ）を使い、枠が足りないときや鍵が無いときは VOICEVOX（青山龍星）で作る（下の「ナレーションの声」）。
+ナレーションは VOICEVOX（青山龍星）で作る（下の「ナレーションの声」）。
 
 ```
 eps/<名前>/script.json   台本・出典・効果音のタイミング（出典カードとアカウント紹介は自動で末尾に追加）
@@ -32,7 +32,9 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 # 途中で止まったら: RESUME=1 WORKERS=2 WK=0 node shot.js <ep> eps/<ep>/out/frames 30  （描画済みフレームを飛ばす）
 ```
 
-## ナレーションの声（Google の無料枠 → VOICEVOX）
+## ナレーションの声（基本は VOICEVOX 青山龍星）
+
+何も指定しなければ VOICEVOX の青山龍星で作る。以下は `TTS_ENGINE=auto` を付けて Google の声を使うときの決め方。
 
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
 
