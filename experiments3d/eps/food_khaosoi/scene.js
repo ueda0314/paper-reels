@@ -1,5 +1,10 @@
 // 料理クイズ: カオソーイ（タイ北部） カレーペースト → ココナッツミルク → 鶏肉 → たまご麺 → 揚げ麺
 import parts from '../../food_parts.js';
+const pic=async n=>{const i=new Image();i.src=`eps/food_khaosoi/photo${n}.jpg`;await i.decode();return i};
+const PICS=[  // 正解のあとに見せる実物の写真
+ {img:await pic(1),at:0,x:[50,50],z:[1.12,1],note:'写真：Chainwit.（CC BY 4.0）'},
+ {img:await pic(2),at:4.8,x:[85,55],z:[1,1],note:'写真：Iudexvivorum（CC0）'},
+ {img:await pic(3),at:9.6,x:[50,50],z:[1,1.12],note:'写真：Chainwit.（CC BY 4.0）'}];
 export default function(K){
 const {THREE,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp}=K;const F=parts(K),Col=F.col;
 const s1=F.stage();F.pot(s1,.76,.42,0x3a4a5a);const pa=[0,1,2,3].map(i=>F.place(F.lump(.17,.1,.15,{amp:.16,freq:2.6,seed:i,detail:16},F.wet(0xb5320f,{roughness:.35}),null,s1),[V(-.18,.1,.12),V(.18,.1,.08),V(.0,.1,-.2),V(0,.22,.02)][i],[0,i,0],.2+.18*i));const film=F.lump(.55,.045,.52,{amp:.14,freq:3,detail:20},F.wet(0xb8380f,{roughness:.3}),V(0,.07,0),s1);const spoon=F.spoon(s1);
@@ -8,7 +13,7 @@ const bowl=(p)=>{const g=F.group(p);F.bowl(g,.76,.42,0x2f6f6a);const s=F.liquid(
 const s2=F.stage();const b2=bowl(s2);const lad=F.ladle(s2,0xe08a2c);const lg=F.leg(s2,.8,true);const cr=F.crisp(s2,90,.36,.42,.24,{t0:1.6,dur:1.6,h:1.4,seed:7});const st2=F.steam(s2,{n:12,r:.4,y:.45,op:.28});
 const ser=F.group(s2);
 const dg=F.stage(),B=F.group(dg);const b3=bowl(B);const l3=F.leg(B,.8,true);l3.position.set(-.22,.29,.3);l3.rotation.set(0,.25,.1);F.crisp(B,95,.34,.4,.26,{x:.06,z:-.1,seed:7});const li=F.limeWedge(B,.95);li.position.set(.5,.42,.22);li.rotation.set(-.2,.5,0);F.scatter(B,F.ringG(.05,.011,6.283),F.wet(0xffffff,{roughness:.25}),12,{R:.14,y:.36,x:.32,z:.38,flat:false,s:[.7,.4],cols:[0xc23a86,0xe98abf],seed:8});F.scatter(B,F.herbG(),F.herbM(),12,{R:.26,y:.56,H:.1,z:-.05,flat:true,cols:F.GREEN,seed:9});
-return F.quiz({rank:20,items:[['m1',.4,'カレーペースト'],['m2',.4,'ココナッツミルク'],['m3',.4,'骨つき鶏肉'],['m4',.4,'たまご麺'],['m5',2.6,'揚げた麺']],
+return F.quiz({pics:PICS,rank:20,items:[['m1',.4,'カレーペースト'],['m2',.4,'ココナッツミルク'],['m3',.4,'骨つき鶏肉'],['m4',.4,'たまご麺'],['m5',2.6,'揚げた麺']],
  shots:{m1:['tp','rose'],m2:['Hi','sky',.98,.93],m3:['Q','cream'],g1:['Q','lav',.96,.91,.5],m4:['Hi','mint',1.0,.95],m5:['Q','lem',.98,.88]},
  stages:[[['m1','m2','m3','g1'],s1,(id,u,t)=>{const a=F.at('m1'),b=F.at('m2'),c=F.at('m3');const m=eio((a-1.3)/1.2);F.drops(pa,a);pa.forEach(q=>{q.o.scale.y*=Math.max(.05,1-m);q.o.visible=q.o.visible&&m<.9});film.visible=m>.05&&b<1.2;film.scale.set(.4+.6*m,Math.max(.05,m),.4+.6*m);film.rotation.y=t*.8;spoon.visible=(a>1.3&&b<.2);F.stir(spoon,t,.34,.15);const lv=clamp((b-.6)/1.2);liq.visible=lv>.01;const y=lerp(.08,.31,eout(lv));liq.position.y=y;liq.wave(t,.01,b>0&&b<3?.006*lv:0);liq.material.color.set(0xf6e3c8).lerp(Col(0xe08a2c),clamp((b-1.0)/1.6));w.at(b,.05,1.9,y);F.drops(legs,c);const ck=clamp((c-1.6)/1.6);legs.forEach(q=>{q.o.skin.color.set(0xffffff).lerp(Col(0xe0a860),ck);q.o.position.y-=.03*ck});oil.visible=c>0;oil.position.y=y+.006;oil.at(c<0?-1:99);bb(t,y,clamp(c-1.2));st(t,b>0?1:clamp(a-1.4)*.7)}],
  [['m4','m5'],s2,(id,u,t)=>{const a=F.at('m4'),b=F.at('m5');b2.n.at(a);const lv=clamp((a-2.2)/1.2);b2.s.visible=lv>.01;b2.s.position.y=lerp(.08,.3,eout(lv));b2.s.scale.setScalar(.75+.25*lv);b2.s.wave(t,.004);b2.o.visible=lv>.95;lad.at(a,1.6,3.6,b2.s.position.y);F.drop(lg,b,.15,V(-.22,.29,.3),{h:1.5});lg.rotation.set(0,.25,.1);cr.visible=b>0;cr.at(b);cr.position.set(.06,0,-.1);st2(t,lv)}]],

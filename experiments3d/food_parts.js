@@ -69,7 +69,8 @@ F.board=(parent,c=0x7a4a26,w=1.5,d=1.2)=>rbox(w,.05,d,.025,mat(c,{roughness:.6})
 const Q=[V(.35,3.0,3.5),V(0,.42,0)],tp=[V(.1,3.3,2.8),V(0,.34,0)],Hi=[V(0,2.5,4.3),V(0,.62,0)];const CAM={Q,tp,Hi};
 const sh=(a,b,bg,f=30)=>[a[0],a[1],b[0],b[1],bg,f],z=(q,k,dx=0)=>[q[0].clone().multiplyScalar(k).add(V(dx,0,0)),q[1]];
 const CLOSED=['hook','quiz','c3','c2','c1'],DISH=[...CLOSED,'ans','name','end','cite','outro'];
-F.quiz=({rank,tag,items,shots,stages,dish,build})=>{  // dish:{g:台ごと, B:中身, up(v,t,id)}、build: ふたなしで盛り付ける場面の id
+F.quiz=({rank,tag,items,shots,stages,dish,build,pics})=>{  // pics: 正解のあとに画面いっぱいに見せる実物の写真（food.js の photos の list）
+   // dish:{g:台ごと, B:中身, up(v,t,id)}、build: ふたなしで盛り付ける場面の id
  const SHOTS={hook:sh(z(Q,1.02),z(Q,.95),'night'),quiz:sh(z(Q,1.0),z(Q,.96),'night'),c3:sh(z(Q,.95),z(Q,.94),'night'),c2:sh(z(Q,.92),z(Q,.91),'night'),c1:sh(z(Q,.89),z(Q,.88),'night'),ans:sh(z(Q,1.0),z(Q,.88),'gold'),name:sh(z(Q,.88,.35),z(Q,.82,-.35),'gold'),end:sh(z(tp,1.02),z(tp,.96),'gold'),cite:sh(z(Q,.9),z(Q,.88),'cream'),outro:sh(z(Q,.9),z(Q,.88),'cream')};
  for(const [id,[c,bg,a=1.03,b=.96,dx=0]] of Object.entries(shots)){const q=typeof c==='string'?CAM[c]:c;SHOTS[id]=sh(z(q,a,-dx),z(q,b,dx),bg)}
  const clo=F.cloche(dish.g),steam=F.steam(dish.g,{n:12,r:.35,y:.4}),conf=F.confetti(dish.g);
@@ -78,7 +79,7 @@ F.quiz=({rank,tag,items,shots,stages,dish,build})=>{  // dish:{g:台ごと, B:�
   if(dish.g.visible){const closed=CLOSED.includes(id),o=id==='ans'?eio((u-.15)/.8):closed?0:1;dish.B.visible=!closed;dish.up?.(pl?u:99,t,id);
    clo.visible=!pl&&o<.98;clo.scale.setScalar(1.08);clo.position.set(o*.9,(closed?.02:.1)+1.9*o,-o*.6);clo.rotation.z=-.7*o;if(closed&&id!=='hook')clo.position.y+=.012*Math.abs(Math.sin(t*22));
    steam(t,closed?0:pl?clamp(u-1)*.6:.75);conf(id==='ans'?u-.35:id==='name'?u+F.scenes.ans.len-.35:-1);dish.g.rotation.y=closed||pl?0:.22*Math.sin(t*.5)}
-  F.overlay(id,u,t,items,{n:rank,t:s.id==='name'?s.dur-1.7:0,...(tag?{tag}:{})});
+  F.overlay(id,u,t,items,{n:rank,t:s.id==='name'?s.dur-1.7:0,...(tag?{tag}:{}),...(pics?{photos:{ids:['name','end'],list:pics}}:{})});
   return id==='hook'||id==='quiz'?{q:['？','y',V(0,.7,.38),id==='hook'?1:eout(u/.3),0,4.2+.25*Math.sin(t*5)]}:{}};
  return{SHOTS,update,BG:{night:Col(0x2b2350),lem:Col(0xfbeec2),gold:Col(0xf7c948)}}};
 return F}

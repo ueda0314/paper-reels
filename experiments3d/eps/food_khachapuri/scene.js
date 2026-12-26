@@ -1,5 +1,10 @@
 // 料理クイズ: ハチャプリ（ジョージア） 小麦粉 → チーズ → 舟の形にして焼く → 卵 → バター
 import parts from '../../food_parts.js';
+const pic=async n=>{const i=new Image();i.src=`eps/food_khachapuri/photo${n}.jpg`;await i.decode();return i};
+const PICS=[  // 正解のあとに見せる実物の写真
+ {img:await pic(1),at:0,x:[45,55],z:[1.12,1],note:'写真：Wil540 art（CC BY 4.0）'},
+ {img:await pic(2),at:5.4,x:[25,72],z:[1,1],note:'写真：Eugene Krasnaok（CC BY 4.0）'},
+ {img:await pic(3),at:10.8,x:[40,60],z:[1,1],note:'写真：Bestalex（CC0）'}];
 export default function(K){
 const {THREE,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp}=K;const F=parts(K),Col=F.col;
 const s1=F.stage();F.bowl(s1,.74,.32,0x4b6f9a);const fl=F.flour(s1);const dough=F.lump(.42,.25,.4,{amp:.05,freq:2,seed:7,detail:26},F.wet(0xf3e2ba,{roughness:.6,clearcoat:.15}),V(0,.3,0),s1);const w1=F.pour(s1,0xbfe3f2,{op:.75});
@@ -18,7 +23,7 @@ const flat=F.lump(.62,.05,.45,{amp:.03,detail:22},F.wet(0xf3e2ba,{roughness:.65,
 const s4=F.stage();const s4t=F.group(s4);F.board(s4,0x7a4a26,1.75,1.4);s4t.scale.setScalar(.82);s4t.rotation.y=.62;const b4=boat(s4t);const egg=F.yolk(s4t,.95);const but=[F.butter(s4t,.62),F.butter(s4t,.5)];const pool=F.lump(.26,.015,.17,{amp:.1,detail:16},F.wet(0xffd23c,{roughness:.08,clearcoat:1,transparent:true,opacity:.8}),V(-.3,.215,.05),s4t);const st4=F.steam(s4,{n:10,r:.4,y:.25,op:.28});const ew=mesh(new THREE.SphereGeometry(.13,28,22),F.wet(0xf3e3cf,{roughness:.6,clearcoat:.1}),V(0,0,0),s4t);ew.scale.set(1,1.28,1);
 const dg=F.stage(),B0=F.group(dg);F.board(B0,0x7a4a26,1.6,1.3);const B=F.group(B0);B.scale.setScalar(.82);B.rotation.y=.62;const bd2=boat(B);bd2.bake(1);const e2=F.yolk(B,.95);e2.position.set(.12,.19,0);const p2=F.butter(B,.5);p2.position.set(-.34,.19,.04);p2.rotation.y=.4;F.lump(.24,.014,.16,{amp:.1,detail:16},F.wet(0xffd23c,{roughness:.08,clearcoat:1,transparent:true,opacity:.8}),V(-.32,.207,.05),B);
 F.scatter(B,new THREE.BoxGeometry(.028,.004,.018),mat(0x3f8a2c),26,{R:.3,y:.215,flat:true,seed:9});
-return F.quiz({rank:65,items:[['m1',.4,'小麦粉'],['m2',.4,'チーズ'],['m3',.7,'卵'],['m4',.5,'バター']],
+return F.quiz({pics:PICS,rank:65,items:[['m1',.4,'小麦粉'],['m2',.4,'チーズ'],['m3',.7,'卵'],['m4',.5,'バター']],
  shots:{m1:['tp','lem'],m2:['tp','rose'],g1:['Q','lav',.98,.93,.5],boat:['Hi','sky',.98,.92],m3:['Hi','mint',.93,.88],m4:['tp','cream',1.02,.95]},
  stages:[[['m1'],s1,(id,u,t)=>{const k=clamp((u-2.4)/.4);fl.visible=k<1;fl.at(u);dough.visible=k>0;const sq=.1*Math.sin(u*11);dough.scale.set((1+sq)*Math.max(.3,k),(1-sq)*Math.max(.3,k),(1+sq*.5)*Math.max(.3,k));dough.rotation.y=u*1.6;w1.at(u,1.35,2.5,.35)}],
  [['m2','g1'],s2,(id,u)=>{const v=F.at('m2');ch.at(v);cub.at(v)}],
