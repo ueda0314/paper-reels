@@ -82,6 +82,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
 | shock | 電気ショックと「考えるだけ」の15分（反論つき） | Wilson et al. (2014) Science 345(6192) 75–77 ／ 反論 Fox et al. (2014) Front Psychol 5, 1427 |
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
+| sugar | 砂糖と子どもの思い込み（＋1995年のメタ分析） | Hoover & Milich (1994) J Abnorm Child Psychol 22(4) 501–515 ／ Wolraich et al. (1995) JAMA 274(20) 1617–1621 |
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
 | slowcolor | ゆっくり変わる色（「見ている人が試されていた」型。最後に、壁と服の色も変わっていたと明かす） | Simons, Franconeri & Reimer (2000) Perception 29(10) 1143–1154 |
