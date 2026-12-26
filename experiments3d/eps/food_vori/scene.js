@@ -1,5 +1,6 @@
 // 料理クイズ: ボリボリ（パラグアイ） 鶏肉 → 野菜 → 煮込む → とうもろこし粉 → チーズ → 丸める → スープへ
 import food from '../../food.js';
+const PHOTO=new Image();PHOTO.src='eps/food_vori/photo.jpg';await PHOTO.decode();  // 正解のあとに見せる実物の写真（CC BY-SA 4.0。切り抜かずに見せる）
 export default function(K){
 const {THREE,scene,V,mat,mesh,rbox,clamp,eio,eout,back,lerp}=K;const F=food(K);const Col=c=>new THREE.Color(c);
 // 骨つき鶏もも
@@ -57,6 +58,6 @@ function update(id,u,t,s){
  if(id==='roll')tb.forEach((b,i)=>{const t0=.15+.115*i,k=clamp((u-t0)/.4);b.visible=k>0;const p=G[i];b.position.set(p.x,p.y,lerp(1.5,p.z,eout(k)));b.rotation.set(-(1-eout(k))*12+i,0,i);const w=1+.08*Math.exp(-Math.max(0,u-t0-.35)*8)*Math.sin((u-t0)*25);b.scale.set(w,2-w,w)});
  if(dish.visible){const closed=['hook','quiz','c3','c2','c1'].includes(id);const o=id==='ans'?eio((u-.15)/.8):closed?0:1;soup.wave(t,.003);
   clo.visible=o<.98;clo.scale.setScalar(1.06);clo.position.set(o*.9,.1+1.9*o,-o*.6);clo.rotation.z=-.7*o;B.visible=!closed;if(closed&&id!=='hook')clo.position.y+=.012*Math.abs(Math.sin(t*22));dSteam(t,closed?0:.8);conf(id==='ans'?u-.35:id==='name'?u+F.scenes.ans.len-.35:-1);dish.rotation.y=closed?0:.25*Math.sin(t*.5)}
- F.overlay(id,u,t,items,{n:57,t:s.id==='name'?s.dur-1.7:0});
+ F.overlay(id,u,t,items,{n:57,t:s.id==='name'?s.dur-1.7:0,photo:{img:PHOTO,ids:['name','end'],full:true,note:'写真：Overkill53（CC BY-SA 4.0）'}});
  const L={};if(id==='hook'||id==='quiz')L.q=['？','y',V(0,.7,.38),id==='hook'?1:eout(u/.3),0,4.2+.25*Math.sin(t*5)];return L}
 return {SHOTS,update,BG:{night:new THREE.Color(0x2b2350),lem:new THREE.Color(0xfbeec2),gold:new THREE.Color(0xf7c948)}}}

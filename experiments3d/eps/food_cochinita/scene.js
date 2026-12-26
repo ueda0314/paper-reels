@@ -1,5 +1,6 @@
 // 料理クイズ: コチニータ・ピビル（メキシコ） 豚肉 → 赤いペースト → 酸っぱいオレンジ → 香味 → バナナの葉 → 土に埋める → ほぐす
 import food from '../../food.js';
+const PHOTO=new Image();PHOTO.src='eps/food_cochinita/photo.jpg';await PHOTO.decode();  // 正解のあとに見せる実物の写真（CC BY 2.0。切り抜かずに見せる）
 export default function(K){
 const {THREE,scene,V,mat,mesh,rbox,clamp,eio,eout,back,lerp,sun,rim}=K;const F=food(K);
 const RED=[0xa8401f,0xb9562a,0x8a2f16,0xc7713c,0x74260f],ACH=new THREE.Color(0x9a2c10),WHITE=new THREE.Color(0xffffff);
@@ -79,7 +80,7 @@ function update(id,u,t,s){
  if(id==='m6'){st.at(u);pk.at(u);smP(t,clamp(1.6-u*.3))}
  if(dish.visible){const closed=['hook','quiz','c3','c2','c1'].includes(id);const o=id==='ans'?eio((u-.15)/.8):closed?0:1;clo.visible=o<.98;clo.position.set(o*.9,.1+1.9*o,-o*.6);clo.rotation.z=-.7*o;
   if(closed&&id!=='hook')clo.position.y+=.012*Math.abs(Math.sin(t*22));dSteam(t,closed?0:.8);conf(id==='ans'?u-.35:id==='name'?u+F.scenes.ans.len-.35:-1);if(id==='end')conf(-1);dish.rotation.y=closed?0:.25*Math.sin(t*.5)}
- F.overlay(id,u,t,items,{n:30,t:s.id==='name'?s.dur-1.5:0});
+ F.overlay(id,u,t,items,{n:30,t:s.id==='name'?s.dur-1.5:0,photo:{img:PHOTO,ids:['name','end'],full:true,note:'写真：Jennifer Woodard Maderazo（CC BY 2.0）'}});
  const L={};if(id==='hook'||id==='quiz')L.q=['？','y',V(0,.7,.38),id==='hook'?1:eout(u/.3),0,4.2+.25*Math.sin(t*5)];
  return L}
 return {SHOTS,update,BG:{night:new THREE.Color(0x2b2350),lem:new THREE.Color(0xfbeec2),gold:new THREE.Color(0xf7c948)}}}
