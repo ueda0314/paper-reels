@@ -101,9 +101,14 @@ const css=document.createElement('style');css.textContent=`
 #fd .memo span{font-weight:900;font-size:34px;color:#4a2c12;background:#fff6df;border:4px solid #4a2c12;border-radius:14px;padding:3px 18px 7px;white-space:nowrap}
 #fd .cnt{position:absolute;left:0;right:0;top:600px;text-align:center;font-weight:900;font-size:430px;line-height:1;color:#ffe14d;-webkit-text-stroke:36px #111;paint-order:stroke fill}
 #fd .rank{position:absolute;left:60px;top:500px;width:250px;height:250px;border-radius:50%;background:#e63946;border:10px solid #ffe14d;color:#fff;font-weight:900;text-align:center;font-size:30px;line-height:1.1;padding-top:40px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#fd .photo{position:absolute;left:130px;right:130px;top:520px;height:780px;background:#fff;border-radius:26px;padding:22px 22px 66px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#fd .photo .win{width:100%;height:100%;overflow:hidden;border-radius:12px}#fd .photo img{width:100%;height:100%;object-fit:cover;display:block}
+#fd .photo .real{position:absolute;right:44px;top:44px;font-weight:900;font-size:38px;color:#fff;background:#c1121f;border-radius:14px;padding:4px 22px 9px}
+#fd .photo .note{position:absolute;right:28px;bottom:14px;font-size:27px;font-weight:700;color:#555}
 #fd .rank b{display:block;font-size:104px;line-height:1.05}`;document.head.appendChild(css);
 const fd=document.createElement('div');fd.id='fd';document.getElementById('ov').appendChild(fd);
 const memo=document.createElement('div');memo.className='memo';fd.appendChild(memo);const cnt=document.createElement('div');cnt.className='cnt';fd.appendChild(cnt);
+const ph=document.createElement('div');ph.className='photo';ph.style.display='none';fd.appendChild(ph);
 const rk=document.createElement('div');rk.className='rank';fd.appendChild(rk);
 const tag=document.getElementById('tag');tag.textContent='世界の料理ベスト100 に入った一皿';Object.assign(tag.style,{left:'50%',right:'auto',top:'176px',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:'34px',color:'#fff',background:'#c1121f',padding:'4px 28px 8px',borderRadius:'999px',letterSpacing:'.04em'});
 F.overlay=(id,u,t,items,rank)=>{ if(rank.tag)tag.textContent=rank.tag; // items:[[場面,秒,文字]...]
@@ -115,6 +120,9 @@ F.overlay=(id,u,t,items,rank)=>{ if(rank.tag)tag.textContent=rank.tag; // items:
  rk.style.display=id==='name'?'':'none';if(id==='name'){rk.innerHTML=`ベスト100<b>${rank.n}<small style="font-size:44px">位</small></b>`;const q=back((u-rank.t)/.4);rk.style.transform=`rotate(-8deg) scale(${Math.max(0,q)})`}
  K.hemi.intensity=.5;K.sun.intensity=id==='wait'?.7:2.05;scene.environmentIntensity=id==='wait'?.2:.4;
  tag.style.opacity=(id==='cite'||id==='outro')?0:1;
+ if(rank.photo){const P=rank.photo,on=P.ids.includes(id);ph.style.display=on?'':'none';  // 実物の写真 {img, ids:[出す場面], note, pos}
+  if(on){const v=t-START[P.ids[0]],q=back(v/.45);if(!ph.firstChild){ph.innerHTML='<div class="win"></div><span class="real">実物の写真</span>'+(P.note?`<span class="note">${P.note}</span>`:'');ph.firstChild.appendChild(P.img);P.img.style.objectPosition=P.pos||'50% 50%'}
+   ph.style.opacity=clamp(v/.12);ph.style.transform=`rotate(-1.5deg) scale(${.7+.3*q})`;P.img.style.transform=`scale(${1+.008*v})`}}
 };
 F.START=START;F.scenes=Object.fromEntries(TIMED.scenes.map(s=>[s.id,s]));
 return F}

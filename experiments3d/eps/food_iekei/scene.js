@@ -1,5 +1,6 @@
 // 料理クイズ（日本食）: 横浜家系ラーメン ほうれん草 → 海苔 → 小麦粉（太麺） → 豚骨・鶏ガラ → 醤油だれ・鶏油 → 盛り付け
 import food from '../../food.js';
+const PHOTO=new Image();PHOTO.src='eps/food_iekei/photo.jpg';await PHOTO.decode();  // 正解のあとに見せる実物の写真（CC0）
 export default function(K){
 const {THREE,scene,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp}=K;const F=food(K);const Col=c=>new THREE.Color(c);
 // ---- ほうれん草（1株）
@@ -65,6 +66,6 @@ function update(id,u,t,s){
   N.at(v);cs.forEach((m,i)=>{F.drop(m,v,1.65+.2*i,cp[i],{h:1.4});m.rotation.set(...cr[i])});F.drop(sg,v,2.4,V(-.45,.36,.2),{h:1.4});sg.rotation.y=.15;
   nn.forEach((g,i)=>{const k=clamp((v-3.0-.18*i)/.4);g.visible=k>0&&(pl||o>.3);const e=1-eout(k);g.position.set(np[i].x,np[i].y+1.3*e,np[i].z);g.rotation.set(-.24,nr[i],0)});
   clo.visible=!pl&&o<.98;clo.scale.setScalar(1.08);clo.position.set(o*.9,(closed?.02:.1)+1.9*o,-o*.6);clo.rotation.z=-.7*o;if(closed&&id!=='hook')clo.position.y+=.012*Math.abs(Math.sin(t*22));dS(t,closed?0:pl?clamp(u-1):.8);conf(id==='ans'?u-.3:id==='name'?u+F.scenes.ans.len-.3:-1);dish.rotation.y=closed||pl?0:.2*Math.sin(t*.5)}
- F.overlay(id,u,t,items,{n:40,t:s.id==='name'?s.dur-1.7:0,tag:'世界の料理ベスト100 に入った日本食'});
+ F.overlay(id,u,t,items,{n:40,t:s.id==='name'?s.dur-1.7:0,tag:'世界の料理ベスト100 に入った日本食',photo:{img:PHOTO,ids:['name','end'],pos:'50% 53%',note:'写真：SELEGALA ／ Wikimedia Commons（CC0）'}});
  const L={};if(id==='hook'||id==='quiz')L.q=['？','y',V(0,.7,.38),id==='hook'?1:eout(u/.3),0,4.2+.25*Math.sin(t*5)];return L}
 return {SHOTS,update,BG:{night:new THREE.Color(0x2b2350),lem:new THREE.Color(0xfbeec2),gold:new THREE.Color(0xf7c948)}}}
