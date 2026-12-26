@@ -1,7 +1,7 @@
 {
  "slug": "shock",
  "speaker": 13,
- "speed": 1.16,
+ "speed": 1.12,
  "voice": "青山龍星",
  "citation": {
   "text": "Wilson T. D., Reinhard D. A., Westgate E. C., Gilbert D. T., et al. (2014).<br><i>Just think: The challenges of the disengaged mind.</i><br>Science 345(6192), 75–77.<br>doi:10.1126/science.1250830<br><br>反論：Fox K. C. R. et al. (2014).<br>Frontiers in Psychology 5, 1427.<br>doi:10.3389/fpsyg.2014.01427",
@@ -76,7 +76,7 @@
     "自由"
    ],
    "hl": 1,
-   "hlAt": 4.8
+   "hlAt": 4.95
   },
   {
    "id": "predict",
@@ -130,7 +130,7 @@
     "「ボタン」は？"
    ],
    "hl": 1,
-   "hlAt": 4.0
+   "hlAt": 3.85
   }
  ],
  "sfx": {
@@ -247,7 +247,7 @@
    ],
    [
     "end",
-    4.1,
+    3.95,
     990
    ]
   ],
@@ -277,7 +277,7 @@
    "自分に電気を",
    "流すか？"
   ],
-  "t": 10.6,
+  "t": 9.8,
   "by": "Wilson ほか",
   "band": [
    640,

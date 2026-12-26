@@ -78,6 +78,7 @@ scene.fog=new THREE.Fog(0xf4ead8,9,24);
 const K={THREE,scene,camera,renderer,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp,wpos,flex,mergeVertices,person,sun,rim,hemi};
 const mod=await import(`./eps/${EP}/scene.js`);
 const EPI=mod.default(K);
+if(EPI.init)EPI.init(SC);  // 動画全体の時刻が要る場面（例: 最初から最後まで変わる色）に台本の時刻を渡す
 const SHOTS=EPI.SHOTS;
 
 // overlay
@@ -96,7 +97,13 @@ function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&
  const out=[];let line=[];let n=0;const flush=()=>{if(line.length)out.push(line);line=[];n=0};
  for(const g of groups){if(n&&n+g.length>maxc)flush();line.push(g);n+=g.length;if(/[。？！]$/.test(g))flush()}flush();
  return out.map(l=>l.map(g=>g.replace(/、$/,'').replace(/、/g,GAP)).join(GAP).replace(/[。]$/,''))}
-const CAPS=[];for(const s of SC){if(s.id==='cite')continue;const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
+// capStyle:"pop" … 短いまとまりを1つずつ、大きく弾ませて出す（「この町では」型）。句読点の間（ま）も時間に数える
+const POP=TIMED.capStyle==='pop';if(POP)document.body.classList.add('pop');
+const popChunks=segs=>{const out=[];let cur='';for(const p of segs){if(cur&&(cur+p).replace(/[、。]/g,'').length>8){out.push(cur);cur=p}else cur+=p;if(/[、。？！]$/.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
+const CAPS=[];for(const s of SC){if(s.id==='cite')continue;
+ if(s.lines){for(const l of s.lines)if((s.capWho||[]).includes(l.who))CAPS.push({t0:s.start+l.at,t1:s.start+l.at+l.dur,txt:l.text.replace(/。$/,''),pop:POP});continue} // 会話の場面: capWho の人のせりふだけ字幕にする
+ if(POP&&s.segs){const cs=popChunks(s.segs),w=c=>c.length+(/。$/.test(c)?2:/、$/.test(c)?1:0);const tot=cs.reduce((a,c)=>a+w(c),0);const at=s.capAt&&s.capAt.length===cs.length?s.capAt:null;let t=s.start;cs.forEach((c,k)=>{if(at)t=s.start+at[k];const d=at?(at[k+1]??0)-at[k]:s.dur*w(c)/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]+$/,''),pop:true});t+=d});continue}
+ const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
 function lab_(key,txt,cls,world,op,dy=0,scale=1,bub=false){let el=labPool[key];if(!el){el=document.createElement('div');el.className=bub?'bub':'lab '+cls;el.textContent=txt;labsEl.appendChild(el);labPool[key]=el}
  if(op<=0.001){el.style.opacity=0;return}const p=world.clone().project(camera);el.style.left=((p.x+1)/2*W)+'px';el.style.top=((1-p.y)/2*H+dy)+'px';el.style.opacity=op;el.style.transform=`translate(-50%,${bub?'-100%':'-50%'}) scale(${scale})`}
@@ -123,7 +130,7 @@ window.renderAt=function(t){
  else{cardEl.style.opacity=0;followEl.style.opacity=0;renderer.domElement.style.filter='none';setHead(i);
   // hlAt: 答えを含む強調行を、ナレーションが言うまで出さない（秒、場面の頭から）
   [...headEl.children].forEach((el,j)=>{const d=(j===s.hl&&s.hlAt)?s.hlAt:0.05+0.12*j;const q=i===0?1:back((u-d)/0.35);el.style.transform=`scale(${Math.max(0,q)})`;el.style.opacity=i===0?1:clamp((u-d)/0.12)})}
- const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';
+ const c=CAPS.find(c=>t>=c.t0&&t<c.t1);capEl.textContent=c?c.txt:'';if(POP)capEl.style.transform=c&&c.pop?`scale(${0.7+0.3*back((t-c.t0)/0.16)})`:'none';
  for(const key in labPool){if(!(key.startsWith(id+'_')&&key.slice(id.length+1) in L))labPool[key].style.opacity=0}
  for(const kk in L){const [txt,cls,w,op,dy,sc,bub]=L[kk];lab_(id+'_'+kk,txt,cls,w,op,dy,Math.max(0,sc),bub)}
  renderer.render(scene,camera);
