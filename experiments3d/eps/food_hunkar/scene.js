@@ -1,6 +1,10 @@
 // 料理クイズ: ヒュンキャル・ベエンディ（トルコ） なす直火焼き → 皮をむいてつぶす → バター・小麦粉 → 牛乳 → チーズ → 羊肉の煮込み → 盛り付け
 import food from '../../food.js';
-const PHOTO=new Image();PHOTO.src='eps/food_hunkar/photo.jpg';await PHOTO.decode();  // 正解のあとに見せる実物の写真（CC BY-SA 4.0。切り抜かずに見せる）
+const pic=async n=>{const i=new Image();i.src=`eps/food_hunkar/photo${n}.jpg`;await i.decode();return i};
+const PICS=[  // 正解のあとに見せる実物の写真
+ {img:await pic(1),at:0,x:[24,64],z:[1,1],note:'写真：E4024（CC BY-SA 4.0）'},
+ {img:await pic(2),at:4,x:[36,70],z:[1,1],note:'写真：lezzetcatering.com（CC BY-SA 3.0）'},
+ {img:await pic(1),at:7.6,x:[72,40],z:[1.2,1.05],note:'写真：E4024（CC BY-SA 4.0）'}];
 export default function(K){
 const {THREE,scene,V,mat,mesh,rbox,clamp,eio,eout,back,lerp}=K;const F=food(K);const Col=c=>new THREE.Color(c);
 // なす（横向き）。皮と中身を別々に作る
@@ -69,6 +73,6 @@ function update(id,u,t,s){
   const q=eout((v-.3)/1.5);cr.visible=q>.03;cr.scale.set(Math.max(.01,q),Math.min(1,.2+q),Math.max(.01,q));cr.rotation.y=(1-q)*3;const w=back((v-3.0)/.5);pool2.scale.setScalar(Math.max(.001,w));
   top.forEach((m,i)=>F.drop(m,v,2.6+.1*i,m.userData.p,{h:1.4,spin:3}));tt.at(v);par.at(v);
   clo.visible=!pl&&o<.98;clo.position.set(o*.9,.1+1.9*o,-o*.6);clo.rotation.z=-.7*o;if(closed&&id!=='hook')clo.position.y+=.012*Math.abs(Math.sin(t*22));dSteam(t,closed?0:pl?clamp(u-3.5):.8);conf(id==='ans'?u-.35:id==='name'?u+F.scenes.ans.len-.35:-1);dish.rotation.y=closed||pl?0:.25*Math.sin(t*.5)}
- F.overlay(id,u,t,items,{n:14,t:s.id==='name'?s.dur-1.7:0,photo:{img:PHOTO,ids:['name','end'],full:true,note:'写真：E4024（CC BY-SA 4.0）'}});
+ F.overlay(id,u,t,items,{n:14,t:s.id==='name'?s.dur-1.7:0,photos:{ids:['name','end'],list:PICS}});
  const L={};if(id==='hook'||id==='quiz')L.q=['？','y',V(0,.7,.38),id==='hook'?1:eout(u/.3),0,4.2+.25*Math.sin(t*5)];return L}
 return {SHOTS,update,BG:{night:new THREE.Color(0x2b2350),lem:new THREE.Color(0xfbeec2),gold:new THREE.Color(0xf7c948),dusk:new THREE.Color(0xe9d5c5)}}}

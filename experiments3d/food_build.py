@@ -22,6 +22,10 @@ def load(ep):
     return json.load(open(f"eps/{ep}/out/timed.json"))
 
 
+def tempo(ep):  # 台本の "tempo": 1.15 なら、声・音・映像をまとめて1.15倍の速さにする
+    return json.load(open(f"eps/{ep}/script.json")).get("tempo", 1)
+
+
 def voice(ep):
     subprocess.run([sys.executable, "tts.py", ep], check=True)
     subprocess.run([sys.executable, "sfx.py", f"eps/{ep}/out/timed.json", f"eps/{ep}/out/sfx.wav"], check=True)
@@ -47,9 +51,10 @@ def stills(ep, marks):
     sheet([f"{d}/t{t:g}.jpg" for t in ts], marks, f"eps/{ep}/out/sheet.jpg", min(6, len(ts)), 330, 587)
 
 
-def layout(T):
+def layout(ep):
+    T, fps = load(ep), FPS / tempo(ep)  # 場面の秒は元の速さのまま。1コマで進む秒だけを大きくする
     s = {x["id"]: x for x in T["scenes"]}
-    return math.ceil((s["cite"]["start"] + .6) * FPS), math.ceil(s["outro"]["start"] * FPS), math.ceil(T["total"] * FPS)
+    return math.ceil((s["cite"]["start"] + .6) * fps), math.ceil(s["outro"]["start"] * fps), math.ceil(T["total"] * fps)
 
 
 def draw(ep, ranges, resume):
@@ -60,7 +65,7 @@ def draw(ep, ranges, resume):
         e = dict(ENV, FROM=str(j[0]), TO=str(j[1]))
         if resume:
             e["RESUME"] = "1"
-        r = subprocess.run(["node", "shot.js", ep, d, str(FPS)], env=e, capture_output=True, text=True)
+        r = subprocess.run(["node", "shot.js", ep, d, str(FPS / tempo(ep))], env=e, capture_output=True, text=True)
         bad = [l for l in (r.stdout + r.stderr).splitlines() if "[err]" in l]
         if r.returncode or bad:
             raise RuntimeError(f"コマ {j}: " + ("\n".join(bad) or r.stderr[-800:]))
@@ -70,7 +75,7 @@ def draw(ep, ranges, resume):
 
 
 def finish(ep):
-    T = load(ep); a, b, n = layout(T); D = f"eps/{ep}/out"
+    T = load(ep); a, b, n = layout(ep); D = f"eps/{ep}/out"
     for i in range(a + 1, b):
         shutil.copy(f"{D}/frames/{a:05d}.jpg", f"{D}/frames/{i:05d}.jpg")
     for f in glob.glob(f"{D}/frames/*.jpg"):  # 前の版が長かったときの余りを消す
@@ -87,12 +92,12 @@ def finish(ep):
     # 声が出ている間は効果音を下げ、全体を -15 LUFS にそろえる
     subprocess.run([*ff, "-i", f"{D}/vo.wav", "-i", f"{D}/sfx.wav", "-filter_complex",
                     "[1:a]volume=0.55[s];[s][0:a]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[sd];"
-                    "[0:a]volume=1.6[v];[v][sd]amix=inputs=2:normalize=0,loudnorm=I=-15:TP=-1.5[o]",
+                    f"[0:a]volume=1.6[v];[v][sd]amix=inputs=2:normalize=0,atempo={tempo(ep)},loudnorm=I=-15:TP=-1.5[o]",
                     "-map", "[o]", "-ar", "48000", f"{D}/mix.wav"], check=True)
     subprocess.run([*ff, "-framerate", str(FPS), "-i", f"{D}/frames/%05d.jpg", "-i", f"{D}/mix.wav", "-c:v", "libx264", "-preset", "slow",
                     "-crf", "19", "-pix_fmt", "yuv420p", "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
                     "-shortest", f"{D}/{ep}.mp4"], check=True)
-    print(f"完成 {D}/{ep}.mp4  {T['total']:.1f}秒")
+    print(f"完成 {D}/{ep}.mp4  {n / FPS:.1f}秒")
 
 
 def main():
@@ -104,15 +109,15 @@ def main():
     elif cmd == "stills":
         stills(ep, rest)
     elif cmd == "all":
-        voice(ep); a, b, n = layout(load(ep)); draw(ep, [(0, a), (b, n - 1)], True); finish(ep)
+        voice(ep); a, b, n = layout(ep); draw(ep, [(0, a), (b, n - 1)], True); finish(ep)
     elif cmd == "redraw":
-        old = layout(load(ep)); voice(ep); T = load(ep)
-        if layout(T) != old:
+        old = layout(ep); voice(ep); T = load(ep)
+        if layout(ep) != old:
             sys.exit("場面の長さが変わったので、eps/<ep>/out/frames を消して all を実行してください")
         a, b, n = old; R = []
         for i, s in enumerate(T["scenes"]):
             if s["id"] in rest:
-                x = int(s["start"] * FPS); y = min(n - 1, math.ceil((s["start"] + s["len"]) * FPS))
+                fps = FPS / tempo(ep); x = int(s["start"] * fps); y = min(n - 1, math.ceil((s["start"] + s["len"]) * fps))
                 R.append((x, a if s["id"] == "cite" else y))
         draw(ep, R, False); finish(ep)
     elif cmd == "motion":
