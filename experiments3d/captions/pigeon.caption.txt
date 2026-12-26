@@ -1,0 +1,16 @@
+エサを待つハトが、意味のない「儀式」を始めた。ハトが何をしても、エサは同じように出る。それなのに8羽中6羽が、くるくる回る、箱の隅に頭を突き出すなど、決まった動きをくり返し始めた。スキナーは、これを「一種の迷信」と呼んだ。たまたまうまくいくと、もう一度、同じことをしたくなる。あなたにも、ありませんか？
+
+📄 出典: Skinner B.F. (1948). 'Superstition' in the pigeon. Journal of Experimental Psychology 38(2), 168–172.
+https://doi.org/10.1037/h0055873
+
+反論: Staddon J.E.R., Simmelhag V.L. (1971). The "superstition" experiment: A reexamination of its implications for the principles of adaptive behavior. Psychological Review 78(1), 3–43.
+https://doi.org/10.1037/h0030305
+その後の実験: Timberlake W., Lucas G.A. (1985). The basis of superstitious behavior: chance contingency, stimulus substitution, or appetitive behavior? Journal of the Experimental Analysis of Behavior 44(3), 279–299.
+https://doi.org/10.1901/jeab.1985.44-279
+
+※「1万回以上」は、左右に跳ねるようになった1羽が、エサを止めたあとに見せた記録です。1971年の研究では、エサの直前になると、行動と関係なくエサを出した4羽とも、エサ箱の壁をつつくようになりました。1985年の実験では、壁をつつく行動はほとんど見られず、エサ箱の壁ぎわで足ぶみや首の上下が見られました。どちらの研究も「偶然ついた癖」という説明には否定的です。
+※ハトを使った動物実験です（体重を、十分に食べたときの75%まで減らしています）。ハトが本当に迷信を信じていたかは分かりません。最後の問いかけは、この実験で人間について確かめたことではありません。
+
+このアカウントでは、社会に大きな影響を与えた実験を紹介していきます。
+
+#心理学 #迷信 #ジンクス #ハト #行動分析学 #実験 #論文

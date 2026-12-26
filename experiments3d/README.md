@@ -83,6 +83,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 |---|---|---|
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
+| pigeon | ハトの「迷信」（反論つき） | Skinner (1948) J Exp Psychol 38(2) 168–172 ／ 反論 Staddon & Simmelhag (1971) Psychol Rev 78(1) 3–43 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
 | asch_room | アッシュの同調実験「この部屋では」版（一人称・ブロック人形。asch の作り替え） | Asch (1956) Psychol Monogr 70(9) 1–70 ／ 味方の条件 Asch (1955) Sci Am 193(5) 31–35 |
 | hofling | ホフリングの看護師実験 | Hofling et al. (1966) J Nerv Ment Dis 143(2) 171–180 |
