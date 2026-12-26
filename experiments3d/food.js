@@ -101,6 +101,9 @@ const css=document.createElement('style');css.textContent=`
 #fd .memo span{font-weight:900;font-size:34px;color:#4a2c12;background:#fff6df;border:4px solid #4a2c12;border-radius:14px;padding:3px 18px 7px;white-space:nowrap}
 #fd .cnt{position:absolute;left:0;right:0;top:600px;text-align:center;font-weight:900;font-size:430px;line-height:1;color:#ffe14d;-webkit-text-stroke:36px #111;paint-order:stroke fill}
 #fd .rank{position:absolute;left:60px;top:500px;width:250px;height:250px;border-radius:50%;background:#e63946;border:10px solid #ffe14d;color:#fff;font-weight:900;text-align:center;font-size:30px;line-height:1.1;padding-top:40px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.full3{position:absolute;inset:0;overflow:hidden}.full3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fd .cred{position:absolute;left:0;right:0;top:1470px;text-align:center;font-weight:800;font-size:27px;color:#fff;text-shadow:0 0 8px #000,0 0 8px #000}
+#fd .cred b{display:inline-block;font-size:38px;font-weight:900;background:#c1121f;border-radius:14px;padding:4px 24px 9px;margin-bottom:12px;text-shadow:none}
 #fd .photo{position:absolute;left:130px;right:130px;top:520px;height:780px;background:#fff;border-radius:26px;padding:22px 22px 66px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 #fd .photo .win{width:100%;height:100%;overflow:hidden;border-radius:12px}#fd .photo img{width:100%;height:100%;object-fit:cover;display:block}
 #fd .photo.full{left:90px;right:90px;top:535px;height:auto;padding-bottom:86px}#fd .photo.full .win,#fd .photo.full img{height:auto}
@@ -110,6 +113,8 @@ const css=document.createElement('style');css.textContent=`
 #fd .rank b{display:block;font-size:104px;line-height:1.05}`;document.head.appendChild(css);
 const fd=document.createElement('div');fd.id='fd';document.getElementById('ov').appendChild(fd);
 const memo=document.createElement('div');memo.className='memo';fd.appendChild(memo);const cnt=document.createElement('div');cnt.className='cnt';fd.appendChild(cnt);
+const full=document.createElement('div');full.className='full3';full.style.display='none';document.getElementById('ov').prepend(full);  // 画面いっぱいの写真（見出し・字幕の下に敷く）
+const cr=document.createElement('div');cr.className='cred';cr.style.display='none';fd.appendChild(cr);
 const ph=document.createElement('div');ph.className='photo';ph.style.display='none';fd.appendChild(ph);
 const rk=document.createElement('div');rk.className='rank';fd.appendChild(rk);
 const tag=document.getElementById('tag');tag.textContent='世界の料理ベスト100 に入った一皿';Object.assign(tag.style,{left:'50%',right:'auto',top:'176px',transform:'translateX(-50%)',whiteSpace:'nowrap',fontSize:'34px',color:'#fff',background:'#c1121f',padding:'4px 28px 8px',borderRadius:'999px',letterSpacing:'.04em'});
@@ -122,6 +127,12 @@ F.overlay=(id,u,t,items,rank)=>{ if(rank.tag)tag.textContent=rank.tag; // items:
  rk.style.display=id==='name'?'':'none';if(id==='name'){rk.innerHTML=`ベスト100<b>${rank.n}<small style="font-size:44px">位</small></b>`;const q=back((u-rank.t)/.4);rk.style.transform=`rotate(-8deg) scale(${Math.max(0,q)})`}
  K.hemi.intensity=.5;K.sun.intensity=id==='wait'?.7:2.05;scene.environmentIntensity=id==='wait'?.2:.4;
  tag.style.opacity=(id==='cite'||id==='outro')?0:1;
+ if(rank.photos){const P=rank.photos,T0=START[P.ids[0]],v=t-T0,out=id==='cite'?clamp(u/.4):0,on=P.ids.includes(id)||(id==='cite'&&out<1);  // 画面いっぱいの写真を順番に {ids, list:[{img, at:出す秒, x:[始め,終わり]＝見せる横位置%, z:[始め,終わり]＝拡大, note}]}
+  full.style.display=on?'':'none';cr.style.display=P.ids.includes(id)?'':'none';let solid=false;
+  if(on){if(!full.children.length)P.list.forEach(q=>full.appendChild(q.img));full.style.opacity=1-out;const L=P.list,end=START.cite-T0;let cur=0;
+   L.forEach((q,i)=>{const e=(L[i+1]?.at??end)+.4,k=clamp((v-q.at)/(e-q.at)),o=clamp((v-q.at)/.35);if(v>=q.at)cur=i;q.img.style.display=v>=q.at&&v<=e+.5?'':'none';q.img.style.opacity=o;q.img.style.objectPosition=`${lerp(q.x[0],q.x[1],k)}% 50%`;q.img.style.transform=`scale(${lerp(q.z[0],q.z[1],k)})`});
+   solid=v>.4&&out===0;const h='<b>実物の写真</b><br>'+L[cur].note;if(cr.dataset.h!==h){cr.innerHTML=h;cr.dataset.h=h}}
+  scene.visible=!solid}  // 写真で隠れている間は3Dを描かない（書き出しが速くなる）
  if(rank.photo){const P=rank.photo,on=P.ids.includes(id);ph.style.display=on?'':'none';  // 実物の写真 {img, ids:[出す場面], note, pos, full:切り抜かずに全体を見せる}
   if(on){const v=t-START[P.ids[0]],q=back(v/.45);if(!ph.firstChild){ph.innerHTML='<div class="win"></div><span class="real">実物の写真</span>'+(P.note?`<span class="note">${P.note}</span>`:'');ph.firstChild.appendChild(P.img);P.img.style.objectPosition=P.pos||'50% 50%';ph.classList.toggle('full',!!P.full)}
    ph.style.opacity=clamp(v/.12);ph.style.transform=`rotate(-1.5deg) scale(${.7+.3*q})`;if(!P.full)P.img.style.transform=`scale(${1+.008*v})`}}
