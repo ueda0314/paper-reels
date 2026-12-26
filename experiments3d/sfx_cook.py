@@ -26,7 +26,8 @@ def render(T, path):
     t = quiz + .2
     while t < ans - .12:
         g = .05 + .13 * (t - quiz) / (ans - quiz); add(noise(.06, 14) * np.exp(-K(.06)/.018), t, g); t += .052
-    for c in ("c3", "c2", "c1"): add(mar(880, .4), S[c]["start"], .35)
+    for c in ("c3", "c2", "c1"):  # 数えない台本もある
+        if c in S: add(mar(880, .4), S[c]["start"], .35)
     k = K(1.8)
     for f in (523, 659, 784, 1047): add(np.sin(2*np.pi*f*k)*np.exp(-k/.5)*np.minimum(1,k/.004), ans, .13)
     add(noise(1.4, 3) * np.exp(-K(1.4)/.35), ans, .12)
