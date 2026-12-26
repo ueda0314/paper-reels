@@ -90,6 +90,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
+| slowcolor | ゆっくり変わる色（「見ている人が試されていた」型。最後に、壁と服の色も変わっていたと明かす） | Simons, Franconeri & Reimer (2000) Perception 29(10) 1143–1154 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | eargorilla | 声のゴリラ（「見ている人が試されていた」型。会話の裏で「私はゴリラ」と言い続け、最後に明かす） | Dalton & Fraenkel (2012) Cognition 124(3) 367–372 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
@@ -109,3 +110,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | lottery | 宝くじ当選者の幸福度 | Brickman et al. (1978) J Pers Soc Psychol 36(8) 917–927 ／ Lindqvist et al. (2020) Rev Econ Stud 87(6) 2703–2726 |
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
+| drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
