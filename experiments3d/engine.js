@@ -77,7 +77,8 @@ scene.fog=new THREE.Fog(0xf4ead8,9,24);
 
 const K={THREE,scene,camera,renderer,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp,wpos,flex,mergeVertices,person,sun,rim,hemi};
 const mod=await import(`./eps/${EP}/scene.js`);
-const EPI=mod.default(K);
+const EPI=await mod.default(K);
+if(EPI.init)EPI.init(SC);  // 動画全体の時刻が要る場面（例: 最初から最後まで変わる色）に台本の時刻を渡す
 const SHOTS=EPI.SHOTS;
 
 // overlay
@@ -109,6 +110,7 @@ function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&
 const POP=TIMED.capStyle==='pop';if(POP)document.body.classList.add('pop');
 const popChunks=segs=>{const out=[];let cur='';for(const p of segs){if(cur&&(cur+p).replace(/[、。]/g,'').length>8){out.push(cur);cur=p}else cur+=p;if(/[、。？！]$/.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
 const CAPS=[];for(const s of SC){if(s.id==='cite'||s.id==='brand')continue;
+ if(s.lines){for(const l of s.lines)if((s.capWho||[]).includes(l.who))CAPS.push({t0:s.start+l.at,t1:s.start+l.at+l.dur,txt:l.text.replace(/。$/,''),pop:POP});continue} // 会話の場面: capWho の人のせりふだけ字幕にする
  if(POP&&s.segs){const cs=popChunks(s.segs),w=c=>c.length+(/。$/.test(c)?2:/、$/.test(c)?1:0);const tot=cs.reduce((a,c)=>a+w(c),0);const at=s.capAt&&s.capAt.length===cs.length?s.capAt:null;let t=s.start;cs.forEach((c,k)=>{if(at)t=s.start+at[k];const d=at?(at[k+1]??0)-at[k]:s.dur*w(c)/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]+$/,''),pop:true});t+=d});continue}
  const cs=s.segs?segChunks(s.segs):chunks(s.say);const tot=cs.reduce((a,c)=>a+c.length,0);let t=s.start;cs.forEach((c,k)=>{const d=s.dur*c.length/tot;CAPS.push({t0:t,t1:k===cs.length-1?s.start+s.len:t+d,txt:c.replace(/[、。]$/,'')});t+=d})}
 const labPool={};
