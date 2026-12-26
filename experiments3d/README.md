@@ -77,6 +77,35 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
+## 料理当てクイズ（材料だけ見せて、最後に正解）
+
+論文を使わない別の系統。材料を1つずつ入れる場面 → 問いかけ → 料理名 → 名前の意味と順位、の順。
+
+- 食材・器・湯気・落下・材料メモ・カウントダウンは `food.js`（各話の `scene.js` から `import food from '../../food.js'`）
+- 新しく作るときは `food_parts.js` を使う。注ぐ・角切り・麺・貝・溶けたチーズなどの食材と、ふた・正解・カメラの進行（`F.quiz`）が入っていて、`scene.js` には「どの場面で何を動かすか」だけを書く（例: `eps/food_adobo/scene.js`）
+- 正解のあと（`name` `end`）は、実物の写真2〜3枚を画面いっぱいに順番に見せる。`F.overlay` の `photos` に渡す（例: `eps/food_iekei/scene.js`）。`F.quiz` を使う話は `pics` に渡す（例: `eps/food_khaosoi/scene.js`）
+- 話のペースは台本の `"tempo": 1.15` で上げる。声・音・映像がまとめて速くなる（場面の秒数は書き直さなくてよい。`thumb.t` だけは完成した動画の秒数で書く）
+- 調理音と軽い伴奏は `sfx_cook.py`。台本の `"sfx": {"cook": [[場面, 秒, 種類, 長さ], …]}` があると `sfx.py` から呼ばれる
+- 声・静止画の一覧・全コマの描画・書き出しは `food_build.py` でまとめて行う（`python3 food_build.py food_vori all`。使い方はファイルの先頭）
+- 場面の id は `quiz` `ans` `name` `end` を必ず使う（「3・2・1」の `c3` `c2` `c1` は、これから作る動画には入れない。順位の札・紙ふぶきがこの名前で動く）
+
+| 名前 | 正解 | TasteAtlas 2026/27 の順位 |
+|---|---|---|
+| food_hunkar | ヒュンキャル・ベエンディ（トルコ） | 14位 |
+| food_cochinita | コチニータ・ピビル（メキシコ） | 30位 |
+| food_vori | ボリボリ（パラグアイ） | 57位 |
+| food_iekei | 横浜家系ラーメン（日本） | 40位 |
+| food_khachapuri | ハチャプリ（ジョージア） | 65位 |
+| food_lohikeitto | ロヒケイット（フィンランド） | 61位 |
+| food_shiro | シロワット（エチオピア） | 42位 |
+| food_alentejana | 豚とあさりのアレンテージョ風（ポルトガル） | 56位 |
+| food_tarasca | ソパ・タラスカ（メキシコ） | 24位 |
+| food_adobo | アドボ（フィリピン） | 49位 |
+| food_pommesanna | ポム・アンナ（フランス） | 47位 |
+| food_khaosoi | カオソーイ（タイ北部） | 20位 |
+| food_kasspatzln | ケーゼシュペッツレ（オーストリア） | 95位 |
+| food_taameya | ターメイヤ（エジプト） | 29位 |
+
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |

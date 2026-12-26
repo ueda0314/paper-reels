@@ -1,7 +1,10 @@
 """ambient pad + sound effects synced to timed.json -> out/sfx.wav (48k mono)"""
 import json, sys, wave, numpy as np
 SR = 48000
-T = json.load(open(sys.argv[1])); total = T["total"]; S = {s["id"]: s for s in T["scenes"]}
+T = json.load(open(sys.argv[1]))
+if "cook" in T.get("sfx", {}):  # 料理クイズは別の音作り
+    import sfx_cook; sfx_cook.render(T, sys.argv[2]); sys.exit()
+total = T["total"]; S = {s["id"]: s for s in T["scenes"]}
 n = int(SR * (total + 0.5)); x = np.zeros(n)
 t = np.arange(n) / SR
 rng = np.random.default_rng(1)
