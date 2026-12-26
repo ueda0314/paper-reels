@@ -77,6 +77,17 @@ python3 -I pipeline/thumb.py eps/samaritan/script.json ready/exp_samaritan1973.m
 `ready/<slug>.jpg` を動画と一緒に置くと、確認 Issue に表紙が出て、Instagram のリール表紙（`cover_url`）と YouTube のサムネ（`thumbnails.set`）に使われる。
 YouTube でサムネを設定できなかったとき（チャンネル未確認など）は、動画の投稿はそのままにして、完了コメントに ⚠️ を付ける。Threads は表紙を指定できない。
 
+## 世界の料理シリーズ（food_*）
+
+TasteAtlas「100 Best Dishes in the World」の料理を、作り方と意外な歴史で紹介する。料理の3D部品（皿、肉、ピザ、寿司、窯、炭火、湯気、順位の台など）は `food.js` にまとめてあり、`eps/food_*/scene.js` から `import {makeFood} from '../../food.js'` で使う。
+台本の `"sfx": {"food": true}` で、暗い効果音の代わりに木琴ふうの明るい曲になる（`"sizzle": [[場面, 秒, 長さ]]` で焼ける音）。キャプションは `eps/food_*/caption.txt`。
+
+| 名前 | 料理（26/27年版の順位） | 主な出典 |
+|---|---|---|
+| food_beyti | ベイティ・ケバブ（1位） | TasteAtlas ／ MICHELIN Guide (2023) |
+| food_pizza | ナポリピッツァ（2位） | TasteAtlas ／ Nowak (2014) Food Cult Soc 17(1) 103–124 ／ AVPN 国際規定 |
+| food_chutoro | 中トロの握り（3位） | TasteAtlas ／ 国立国会図書館 ／ 日本食品標準成分表 ほか |
+
 ## 実験一覧
 
 | 名前 | 実験 | 出典 |
