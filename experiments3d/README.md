@@ -101,6 +101,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
 | fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
+| election_contrast | 1秒で選挙結果を予測（無言の対比版・42秒。前半は無言、後半はナレーション。`eps/election_contrast/build.sh` で作る） | 同上 |
 | choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
 | choiceq | 選択盲（「見ている人が試されていた」型の短縮版。最初に選んだ2枚の顔が、最後には別の顔になっている） | 同上 |
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
