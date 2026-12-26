@@ -42,7 +42,7 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
 
 1. Google のキーが無い → VOICEVOX（キーはクラウド環境の「ネットワークシークレット」に入れる。ホスト `texttospeech.googleapis.com`、ヘッダー名 `X-Goog-Api-Key`、プレフィックスは空。環境変数 `GOOGLE_TTS_API_KEY` でも動く）
-2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Wavenet-D`、男性。無料枠 月400万文字）
+2. 今月（米国太平洋時間の暦月）Google に送った文字数 ＋ この動画の文字数 が、無料枠の90%以下 → Google（既定 `ja-JP-Chirp3-HD-Achird`、男性。無料枠 月100万文字）
 3. 超える → **その動画から VOICEVOX**。翌月になれば自動で Google に戻る
 4. Google がエラーを返したら、その動画は全部 VOICEVOX で作り直す
 
@@ -50,6 +50,7 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 - 同じ文・同じ声の音声は `eps/<名前>/out/cache/` から再利用するので、作り直しても文字数は増えない
 - 出典カードのクレジットは自動で切り替わる。キャプションの「音声: …」の行は `tts.py` が最後に表示する内容に合わせる（Google の声なら消す）
 - 声を変える: 台本に `"gvoice": "ja-JP-Neural2-C"` など（無料枠を知っている種類だけ: Standard / Wavenet 月400万、Neural2 / Chirp3-HD / Studio 月100万）。知らない種類は使わない
+- 場面ごとに `"speaker"`（VOICEVOX のスタイル。落語の登場人物など）がある台本は、`"gvoice"` を書かない限り VOICEVOX で作る
 - 強制: `TTS_ENGINE=voicevox ./build.sh <名前>` / `TTS_ENGINE=google`（枠を見ないので料金に注意）
 - 割合を変える: `GOOGLE_TTS_MARGIN=0.8`
 - 同じ請求先アカウントで、このリポジトリ以外から Text-to-Speech を使うと、その分は数えられない。Google Cloud 側でも予算アラート（例: 1円）を付けておく

@@ -21,6 +21,8 @@ def item(s):
     it={"text":s.get("yomi",s["say"]),"speed":s.get("speed",1.0 if hook else sp.get("speed",1.12)),"vv":vv}
     if s.get("speaker") is not None and sp.get("gvoice") is None:it["speaker"]=s["speaker"]  # VOICEVOX のスタイル（例: 青山龍星 熱血=81）
     return it
+if sp.get("gvoice") is None and any(s.get("speaker") is not None for s in scenes):
+    os.environ["TTS_ENGINE"]="voicevox";print("場面ごとに VOICEVOX のスタイル（speaker）があるので、この動画は VOICEVOX で作ります")
 nar=Narrator(ep,[item(s) for s in scenes],f"{out}/cache",speaker=sp.get("speaker",13),vv_name=sp.get("voice","青山龍星"),gvoice=sp.get("gvoice"))
 def run():
     t=0;timed=[]
