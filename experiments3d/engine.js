@@ -77,7 +77,7 @@ scene.fog=new THREE.Fog(0xf4ead8,9,24);
 
 const K={THREE,scene,camera,renderer,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp,wpos,flex,mergeVertices,person,sun,rim,hemi};
 const mod=await import(`./eps/${EP}/scene.js`);
-const EPI=mod.default(K);
+const EPI=await mod.default(K);
 if(EPI.init)EPI.init(SC);  // 動画全体の時刻が要る場面（例: 最初から最後まで変わる色）に台本の時刻を渡す
 const SHOTS=EPI.SHOTS;
 

@@ -102,6 +102,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
 | choice | 選択盲の実験 | Johansson et al. (2005) Science 310(5745) 116–119 |
+| choiceq | 選択盲（「見ている人が試されていた」型の短縮版。最初に選んだ2枚の顔が、最後には別の顔になっている） | 同上 |
 | hans | 賢い馬ハンス | Pfungst (1907) Das Pferd des Herrn von Osten ／ 英訳 Clever Hans (1911) |
 | ayumu | チンパンジーのアユム（＋練習した人間の反論） | Inoue & Matsuzawa (2007) Curr Biol 17(23) R1004–R1005 ／ Cook & Wilson (2010) Psychon Bull Rev 17(4) 599–600 |
 | jam | ジャムの実験（＋2010年メタ分析の反論） | Iyengar & Lepper (2000) JPSP 79(6) 995–1006 ／ Scheibehenne et al. (2010) J Consum Res 37(3) 409–425 |
