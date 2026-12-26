@@ -1,9 +1,13 @@
 // Johansson et al. (2005) 選択盲 — 「見ている人が試されていた」型。
 // hook で見せた2枚 (A,B) を、recall では2枚とも別の顔 (C,D) に変えておき、twist で並べて明かす。
-export default function(K){
+export default async function(K){
 const {THREE,scene,camera,V,mat,mesh,rbox,clamp,eio,eout,back,lerp,wpos,person}=K;
 const PI=Math.PI;
-// ---------- 顔写真（イラスト） ----------
+// ---------- 顔写真 ----------
+// A〜D は画像生成AIで作った、実在しない人の写真（オーナーが用意）。A→C、B→D にすり替える。E,G は実験場面用のイラスト
+const PHOTO={};
+for(const k of ['A','B','C','D']){const t=await new THREE.TextureLoader().loadAsync(new URL(`./face_${k}.jpg`,import.meta.url).href);
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(0.958,1);t.offset.set(0.021,0);PHOTO[k]=t}
 function portrait(o){
  const c=document.createElement('canvas');c.width=552;c.height=768;const g=c.getContext('2d');g.scale(1.2,1.2);
  if(o.gray)g.filter='grayscale(1)';
@@ -43,22 +47,19 @@ function portrait(o){
  if(o.glasses){for(const x of [178,282]){g.strokeStyle='#4a2c2a';g.lineWidth=7;g.beginPath();g.ellipse(x,302,40,34,0,0,PI*2);g.stroke()}line('#4a2c2a',7,'M218 298 Q230 290 242 298')}
  if(o.ear)for(const x of [106,354]){line('#8a6100',5,`M${x} 324 L${x} 344`);el(x,360,18,18,'#8a6100');el(x,360,14,14,'#ffc933');el(x-5,355,4,4,'#fff')}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
-const BL=['#cfe1f3','#a9c6e2'],PK=['#f8dfcf','#eec3a8'],GR=['#dcdcdc','#bdbdbd'];
+const GR=['#dcdcdc','#bdbdbd'];
 const F={
- A:{style:'bob',hair:'#3a2620',hairD:'#241612',bg:BL,top:'#3f6fa8',topD:'#2f5686',neck:'round',iris:'#5b3a26',arch:0,mouth:404},
- C:{style:'long',hair:'#3d2a22',hairD:'#241612',bg:BL,top:'#3f7f8a',neck:'collar',iris:'#5b3a26',arch:6,smile:true},
- B:{style:'wavy',hair:'#b9783f',hairD:'#8a5427',bg:PK,top:'#c2607a',topD:'#9f4a62',neck:'round',iris:'#3f6b52',arch:6,smile:true},
- D:{style:'bun',hair:'#b57a45',hairD:'#8a5427',bg:PK,top:'#b5566a',neck:'collar',iris:'#4a5f7a',arch:2,mouth:404,freckle:true},
  E:{gray:1,style:'bob',hair:'#2e2e2e',hairD:'#1c1c1c',bg:GR,top:'#777777',topD:'#5c5c5c',neck:'round',iris:'#444',arch:0,mouth:398},
  G:{gray:1,style:'bun',hair:'#7d7d7d',hairD:'#4a4a4a',bg:['#a8a8a8','#8a8a8a'],top:'#5f5f5f',neck:'collar',iris:'#555',arch:5,smile:true,ear:true}};
 const TEX={};for(const k in F)TEX[k]=portrait(F[k]);
+Object.assign(TEX,PHOTO);
 // 写真は local +x を向く
 const CARDS=new THREE.Group();scene.add(CARDS);
 function card(k){const g=new THREE.Group();CARDS.add(g);const frameM=mat(0xffffff,{roughness:.5});
  rbox(0.025,0.74,0.54,0.012,frameM,V(0,0,0),g);rbox(0.02,0.7,0.5,0.01,mat(0x7a1f2b),V(-0.006,0,0),g);
- const ph=mesh(new THREE.PlaneGeometry(0.48,0.668),new THREE.MeshStandardMaterial({map:TEX[k],roughness:.7}),V(0.0135,0,0),g);ph.rotation.y=PI/2;ph.castShadow=false;
+ const ph=mesh(new THREE.PlaneGeometry(0.48,0.668),PHOTO[k]?new THREE.MeshBasicMaterial({map:TEX[k],toneMapped:false}):new THREE.MeshStandardMaterial({map:TEX[k],roughness:.7}),V(0.0135,0,0),g);ph.rotation.y=PI/2;ph.castShadow=false;
  return {g,frameM}}
-const CC={};for(const k in F)CC[k]=card(k);
+const CC={};for(const k in TEX)CC[k]=card(k);
 const put=(k,p,ry=0,rz=0,s=1)=>{const g=CC[k].g;g.position.copy(p);g.rotation.set(0,ry,rz);g.scale.setScalar(Math.max(s,0.001));g.visible=s>0.002};
 const front=(k,x,y,s=1,tilt=0,z=0)=>{put(k,V(x,y,z),-PI/2,0,s);CC[k].g.rotation.set(0,-PI/2+tilt,0)};
 const ring=(k,on)=>{const m=CC[k].frameM;m.color.set(on>0?0x2a9d8f:0xffffff);m.emissive.set(0x2a9d8f);m.emissiveIntensity=on*0.8};
@@ -110,7 +111,7 @@ function pair(l,r,u,first){ // 台の上に2枚。最初から見えていて、
 function update(id,u,t,s){
  const L={},D=s.dur,tail=['cite','outro'].includes(id);
  const isStage=['hook','keep','recall','twist','end'].includes(id)||tail,isRoom=['task','swap','ask','predict','reason'].includes(id);
- stage.visible=isStage;room.visible=isRoom;wall.visible=id==='result';
+ stage.visible=isStage;stage.position.y=0;room.visible=isRoom;wall.visible=id==='result';
  for(const k in CC){CC[k].g.visible=false;ring(k,0)}
  S.g.visible=X.g.visible=true;
  for(const Q of [S,X]){Q.pose(0,0.5,1.0);Q.pose(1,0.5,1.0);Q.head.rotation.set(0,0,0);Q.mouth.scale.set(0.3,0.25,1);Q.brows.forEach(b=>b.position.y=0.15)}
@@ -142,10 +143,10 @@ function update(id,u,t,s){
   L.n=lab('選んだ顔には なし','red',V(0.5,0.86,0.6),2.8,u)}
  if(id==='recall'){pair('C','D',u,false);L.a=['左','',V(-X0,0.6,0.3),1,0,1.5];L.b=['右','',V(X0,0.6,0.3),1,0,1.5]}
  if(id==='twist'||id==='end'||tail){const k=id==='twist'?eio((u-1.3)/0.6):1;
-  const sc=lerp(S0,0.78,k),y2=lerp(Y0,0.93,k);
+  stage.position.y=0.18*k;const sc=lerp(S0,0.7,k),y2=lerp(Y0,1.03,k);
   front('C',lerp(-X0,-0.17,k),y2,sc,0,0.05);front('D',lerp(X0,0.37,k),y2,sc,0,0.05);
-  const j=id==='twist'?back((u-1.95)/0.45):1;if(!tail){front('A',-0.17,1.54,0.78*j,0,0);front('B',0.37,1.54,0.78*j,0,0)};
-  if(!tail){L.a=['最初','teal',V(-0.53,1.54,0.1),id==='twist'?eout((u-2.1)/0.2):1,0,1.15];L.b=['さっき','red',V(-0.53,0.93,0.1),id==='twist'?eout((u-2.1)/0.2):1,0,1.15]}}
+  const j=id==='twist'?back((u-1.95)/0.45):1;if(!tail){front('A',-0.17,1.57,0.7*j,0,0);front('B',0.37,1.57,0.7*j,0,0)};
+  if(!tail){L.a=['最初','teal',V(-0.53,1.57,0.1),id==='twist'?eout((u-2.1)/0.2):1,0,1.15];L.b=['さっき','red',V(-0.53,1.03,0.1),id==='twist'?eout((u-2.1)/0.2):1,0,1.15]}}
  return L;
 }
 return {SHOTS,update};

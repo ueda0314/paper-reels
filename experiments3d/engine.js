@@ -77,7 +77,7 @@ scene.fog=new THREE.Fog(0xf4ead8,9,24);
 
 const K={THREE,scene,camera,renderer,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp,wpos,flex,mergeVertices,person,sun,rim,hemi};
 const mod=await import(`./eps/${EP}/scene.js`);
-const EPI=mod.default(K);
+const EPI=await mod.default(K);
 const SHOTS=EPI.SHOTS;
 
 // overlay
