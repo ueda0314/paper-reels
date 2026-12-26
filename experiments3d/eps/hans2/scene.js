@@ -1,32 +1,27 @@
-// 賢い馬ハンス「作ったら」型: 馬小屋の断面図を横からの固定カメラで見せ、工夫を1つ足すたびに土台が1段増えて小屋が持ち上がる
-const START=Object.fromEntries((await (await fetch('eps/hans2/out/timed.json')).json()).scenes.map(s=>[s.id,s.start]));
+// 賢い馬ハンス「作ったら」型: 場面ごとに見せたいもの（馬の顔・ひづめ・カード・人の頭）へ寄り、最後に5つの工夫を積み上げて見せる
+const LENS=Object.fromEntries((await (await fetch('eps/hans2/out/timed.json')).json()).scenes.map(s=>[s.id,s.len]));
 export default function(K){
 const {THREE,scene,camera,V,mat,mesh,rbox,limb,clamp,eio,eout,back,lerp,wpos,person,sun}=K;
-// 望遠・固定カメラ用: 霧を遠くへ、共通の床は隠して地面の断面を自前で作る
+// 霧を遠くへ、共通の床は隠して自前の床を使う
 scene.fog.near=200;scene.fog.far=400;
 for(const o of scene.children)if(o.geometry&&o.geometry.type==='CircleGeometry')o.visible=false;
 Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});sun.shadow.camera.updateProjectionMatrix();
 
-const RISE=0.25; // 土台1段の高さ
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;draw(x,w,h);return {t,redraw:f=>{f(x,w,h);t.needsUpdate=true}}}
 const flat=(t,o={})=>new THREE.MeshBasicMaterial(Object.assign({map:t,toneMapped:false},o));
 
-// ================= 地面の断面
-const soil=tex(1400,900,(x,w,h)=>{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
- [['#7cae5a',0,34],['#8a5f3c',34,250],['#6f4a2f',250,520],['#55382a',520,900]].forEach(([c,a,b])=>{x.fillStyle=c;x.fillRect(0,a,w,b-a)});
- for(let i=0;i<120;i++){x.fillStyle=r()<.5?'rgba(255,235,205,.16)':'rgba(0,0,0,.14)';x.beginPath();x.ellipse(r()*w,60+r()*(h-70),6+r()*20,4+r()*11,r()*3,0,7);x.fill()}});
-const gm=mat(0x8cbf68,{roughness:.95});
-const ground=mesh(new THREE.BoxGeometry(14,0.1,12),gm,V(0.2,-0.05,-4.4));ground.castShadow=false;
-const face=new THREE.Mesh(new THREE.PlaneGeometry(8,5.14),flat(soil.t));face.position.set(0.2,-2.57,1.61);scene.add(face);
+// ================= 床
+const set=new THREE.Group();scene.add(set); // 数字のグラフと工夫の一覧では、これごと隠す
+const ground=mesh(new THREE.BoxGeometry(40,0.1,34),mat(0xead7ae,{roughness:.95}),V(0.2,-0.05,7),set);ground.castShadow=false;
 
 // ================= 後ろの町並み
 const cityM=[0xcbbfae,0xbfb6c4,0xd3c4a8].map(c=>mat(c,{roughness:.95})),winM=mat(0x8b93a8,{roughness:.6}),roofM=mat(0x9c6b5a,{roughness:.9});
 [[-2.9,4.3,1.9],[-0.9,5.0,1.9],[1.1,4.5,1.9],[3.1,5.2,1.9]].forEach(([x,h,w],i)=>{
- rbox(w,h,1,0.03,cityM[i%3],V(x,h/2,-8));rbox(w+0.1,0.22,1.1,0.04,roofM,V(x,h+0.1,-8));
- for(let r=0;r<4;r++)for(let c=-1;c<=1;c++)rbox(0.28,0.42,0.05,0.02,winM,V(x+c*0.55,h-0.6-r*0.8,-7.48))});
+ rbox(w,h,1,0.03,cityM[i%3],V(x,h/2,-8),set);rbox(w+0.1,0.22,1.1,0.04,roofM,V(x,h+0.1,-8),set);
+ for(let r=0;r<4;r++)for(let c=-1;c<=1;c++)rbox(0.28,0.42,0.05,0.02,winM,V(x+c*0.55,h-0.6-r*0.8,-7.48),set)});
 
-// ================= 馬小屋（断面図）: 全部 house に入れて、まるごと持ち上げる
-const house=new THREE.Group();scene.add(house);
+// ================= 馬小屋（手前の壁がない断面）
+const house=new THREE.Group();house.position.y=0.02;set.add(house);
 const wallM=mat(0xf3e2c4,{roughness:.95}),cutM=mat(0xb5533c,{roughness:.8}),woodM=mat(0xa0703c,{roughness:.8}),strawM=mat(0xe9cf8b,{roughness:.95});
 rbox(5.0,0.12,2.8,0.02,strawM,V(0.2,-0.06,-0.15),house);
 rbox(5.0,2.75,0.12,0.02,wallM,V(0.2,1.375,-1.5),house);
@@ -86,7 +81,7 @@ mesh(new THREE.CylinderGeometry(0.42,0.42,0.04,32),hatM,V(0,0.27,0),Q.head);
 mesh(new THREE.CylinderGeometry(0.27,0.29,0.26,32),hatM,V(0,0.4,0),Q.head);
 const beard=mesh(new THREE.SphereGeometry(0.24,24,16),mat(0xeeeeee,{roughness:.8}),V(-0.18,-0.25,0),Q.head);beard.scale.set(0.8,1.0,1.1);
 const T=person({parent:house,shirt:0x2a9d8f,pants:0x3d405b,hair:0x4a3021,glasses:true,seated:false,rotY:Math.PI});
-const HOME=V(-1.6,0,0.15);
+const HOME=V(-1.25,0,0.15),FAR=V(-1.6,0,0.15); // FAR: 間にカードを置く場面
 function rest(P){P.pose(0,0.2,0.3);P.pose(1,0.2,0.3);P.head.rotation.set(0,0,0);P.g.rotation.set(0,Math.PI,0)}
 // fwd: 前かがみ、up: 頭が上がる（どちらも大きく描いている）
 function nod(P,fwd,up){P.head.rotation.z=0.2*fwd-0.2*up;P.head.position.y=P.headY-0.05*fwd+0.05*up;P.g.rotation.z=-0.05*fwd}
@@ -105,96 +100,106 @@ function sight(a,b,op,n=9){lineM.opacity=op;dots.forEach((m,i)=>{m.visible=op>0.
 // 頭の高さの基準線
 const refL=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.014),new THREE.MeshBasicMaterial({color:0xe63946,toneMapped:false}));scene.add(refL);
 
-// ================= 土台（工夫1〜5）
-const STEPS=[['1','飼い主を外に出す','それでも正解','#3a86c8','owner_r',1.35],['2','答えを馬にだけ見せる','98% → 8%','#d9722e','know_r',3.85],['3','目隠しをする','89% → 6%','#6a56a5','blind_r',3.75],['4','人を観察する','頭が上がる','#2b8a6e','move',0.05],['5','わざと頭を動かす','馬が止まる','#c23b5a','move',6.1]];
-const slabs=STEPS.map(([n,a,b,c,id,s])=>{const g=new THREE.Group();scene.add(g);
- rbox(5.0,RISE-0.02,2.8,0.02,mat(new THREE.Color(c),{roughness:.7}),V(0,0,-0.15),g);
- const t=tex(2000,92,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.textBaseline='middle';x.fillStyle='#fff';x.font='900 66px "JP",sans-serif';x.textAlign='left';x.fillText('工夫'+n+'　'+a,60,h/2+2);
-  x.fillStyle='#ffe14d';x.textAlign='right';x.fillText(b,w-60,h/2+2)});
- const p=new THREE.Mesh(new THREE.PlaneGeometry(4.96,0.228),flat(t.t));p.position.set(0,0,1.262);g.add(p);
- return {g,id,s}});
-function stack(t){let y=0;slabs.forEach(o=>{const u=t-(START[o.id]+o.s);const lift=eout(u/0.28),slide=eout((u-0.12)/0.38);
-  o.g.visible=u>0.1;o.g.position.set(0.2+(1-slide)*6,y+RISE/2,0);y+=RISE*lift});house.position.y=y+0.12;return y}
+// ================= 完成: 5つの工夫が下から積み上がる
+const stackG=new THREE.Group();scene.add(stackG);
+const RH=0.66;
+const slabs=[['1','飼い主を外に出す','○ 正解','#3a86c8'],['2','馬にだけ見せる','98→8%','#d9722e'],['3','目隠しをする','89→6%','#6a56a5'],['4','人を観察する','頭が動く','#2b8a6e'],['5','わざと動かす','止まる','#c23b5a']].map(([n,a,b,c],i)=>{const g=new THREE.Group();stackG.add(g);
+ rbox(4.7,RH-0.05,0.8,0.06,mat(new THREE.Color(c),{roughness:.6}),V(0,0,0),g);
+ const t=tex(1500,186,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(100,h/2,62,0,7);x.fill();
+  x.textAlign='center';x.fillStyle=c;x.font='900 88px "JP",sans-serif';x.fillText(n,100,h/2+4);
+  x.fillStyle='#fff';x.font='900 100px "JP",sans-serif';x.textAlign='left';x.fillText(a,195,h/2+4);
+  x.fillStyle='#ffe14d';x.textAlign='right';x.font='900 '+(b.length>4?88:96)+'px "JP",sans-serif';x.fillText(b,w-40,h/2+4)});
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(4.54,0.563),flat(t.t));p.position.set(0,0,0.41);g.add(p);return g});
+function stack(u){slabs.forEach((g,i)=>{const q=clamp((u-0.7-0.32*i)/0.3);g.visible=q>0;g.position.set(0.2+(i%2?1:-1)*(1-eout(q))*6,RH/2+RH*i,0)})}
 
 // ================= 結果のグラフ（小屋の前に出る板）
 const panel=new THREE.Group();scene.add(panel);
-const PT=tex(1160,640,()=>{});const pm=new THREE.Mesh(new THREE.PlaneGeometry(4.7,2.593),flat(PT.t,{transparent:true}));panel.add(pm);
+const PT=tex(1160,850,()=>{});const pm=new THREE.Mesh(new THREE.PlaneGeometry(4.7,3.444),flat(PT.t,{transparent:true}));panel.add(pm);
 let pk='';
 function drawPanel(title,A,B){const k=[title,...A,...B].join('|');if(k===pk)return;pk=k;PT.redraw((x,w,h)=>{
  x.clearRect(0,0,w,h);x.fillStyle='#111';x.beginPath();x.roundRect(0,0,w,h,44);x.fill();x.fillStyle='#fffdf7';x.beginPath();x.roundRect(9,9,w-18,h-18,36);x.fill();
- x.textAlign='center';x.textBaseline='middle';x.fillStyle='#555';x.font='800 40px "JP",sans-serif';x.fillText(title,w/2,54);
- const base=545,H=350;x.fillStyle='#111';x.fillRect(70,base,w-140,6);
- [[A,320,'#2a9d8f'],[B,840,'#e07a1f']].forEach(([[lab,v,op],cx,c])=>{if(op<=0)return;x.globalAlpha=op;
-  x.strokeStyle='#cfc8ba';x.lineWidth=4;x.setLineDash([12,10]);x.strokeRect(cx-110,base-H,220,H);x.setLineDash([]);
-  x.fillStyle=c;x.fillRect(cx-110,base-H*v/100,220,H*v/100);
-  x.font='900 120px "JP",sans-serif';const yy=v>50?base-H*v/100+90:base-H*v/100-78;x.fillStyle=v>50?'#fff':'#111';x.font=v>50?'900 100px "JP",sans-serif':'900 130px "JP",sans-serif';x.fillText(Math.round(v)+'%',cx,yy);
-  x.fillStyle='#111';x.font='900 44px "JP",sans-serif';x.fillText(lab,cx,base+46);x.globalAlpha=1})})}
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#555';x.font='800 50px "JP",sans-serif';x.fillText(title,w/2,70);
+ const base=735,H=560;x.fillStyle='#111';x.fillRect(70,base,w-140,6);
+ [[A,310,'#2a9d8f'],[B,850,'#e07a1f']].forEach(([[lab,v,op],cx,c])=>{if(op<=0)return;x.globalAlpha=op;
+  x.strokeStyle='#cfc8ba';x.lineWidth=4;x.setLineDash([12,10]);x.strokeRect(cx-165,base-H,330,H);x.setLineDash([]);
+  x.fillStyle=c;x.fillRect(cx-165,base-H*v/100,330,H*v/100);
+  const big=v>50,yy=big?base-H*v/100+110:base-H*v/100-105;x.fillStyle=big?'#fff':'#111';x.font='900 '+(big?150:190)+'px "JP",sans-serif';x.fillText(Math.round(v)+'%',cx,yy);
+  x.fillStyle='#111';x.font='900 52px "JP",sans-serif';x.fillText(lab,cx,base+58);x.globalAlpha=1})})}
 
 // 紙ふぶき
 const conf=[];{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;const cs=[0xffe14d,0xe63946,0x2a9d8f,0x3a86ff,0xffffff].map(c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));
  for(let i=0;i<90;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(0.1,0.14),cs[i%5]);scene.add(m);conf.push({m,x:-2.3+5*r(),d:1.6*r(),v:1.5+r(),w:3+5*r(),p:6*r()})}}
-function confetti(u){conf.forEach(c=>{const q=u-c.d*0.6;c.m.visible=q>0&&q<5;c.m.position.set(c.x+0.15*Math.sin(q*c.w),6.6-c.v*q,1.9);c.m.rotation.set(q*c.w,q*2,c.p)})}
+function confetti(u){conf.forEach(c=>{const q=u-c.d*0.6;c.m.visible=q>0&&q<5;c.m.position.set(c.x+0.15*Math.sin(q*c.w),5.2-c.v*q,1.2);c.m.rotation.set(q*c.w,q*2,c.p)})}
 
-// ================= カメラ: 横からの固定。人の頭を見る所だけ寄る
-const P0=V(0.2,4.9,37.6),L0=V(0.2,1.68,0),F0=14;
-const fix=bg=>[P0,L0,P0,L0,bg,F0];
-const SHOTS={hook:fix('sky'),plan:fix('sky'),owner:fix('sky'),owner_r:fix('sky'),know:fix('sky'),know_e:fix('mint'),know_r:fix('sky'),blind:fix('sky'),blind_r:fix('sky'),look:fix('sky'),look_r:fix('sky'),move:fix('sky'),done:fix('cream'),real:fix('cream'),lesson:fix('cream'),end:fix('lav')};
-function zoom(q,look,fov){q=eio(q);camera.lookAt(new THREE.Vector3().lerpVectors(L0,look,q));camera.fov=lerp(F0,fov,q);camera.updateProjectionMatrix();camera.updateMatrixWorld()}
+// ================= カメラ: 場面ごとに見せたいものへ寄る
+// カット = [始まる秒, 中心x, 一番上に入れたい物の高さ, その高さを置く画面上の位置px, 横幅(m), 左右の角度(度), 奥行きz]
+const HEAD=[0.68,2.68,590,2.75,-34,0],FACE=[0.2,2.68,640,1.75,-28,0];
+const CUTS={
+ hook:[[0,...HEAD]],plan:[[0,...FACE]],
+ owner:[[0,-0.72,2.55,680,2.5,14,0]],owner_r:[[0,...HEAD]],
+ know:[[0,-1.6,2.4,720,1.9,24,0.1],[3.15,-0.72,2.68,590,2.5,16,0.2]],know_e:[[0,0.15,2.68,690,2.5,12,0.2]],
+ blind:[[0,-0.5,2.68,600,2.45,8,0],[2.6,...FACE],[4.85,0.12,2.68,640,1.5,-30,0],[6.35,0.95,2.72,640,2.9,-12,-0.2]],
+ look:[[0,...FACE],[2.95,-1.2,2.4,680,1.7,22,0.1]],look_r:[[0,-1.0,2.36,720,1.75,0,0.1]],
+ move:[[0,-1.2,2.4,680,1.8,20,0.1],[2.75,-0.38,2.68,640,2.75,0,0]],
+ real:[[0,-0.12,2.68,650,2.8,-14,0]],lesson:[[0,-0.72,2.68,590,2.5,16,0.2]],cite:[[0,...FACE]],outro:[[0,0.2,2.68,730,1.9,-28,0]]};
+function shoot(id,u,len){const cs=CUTS[id];let k=0;cs.forEach((c,i)=>{if(u>=c[0])k=i});const [t0,cx,ty,tp,w0,az,z]=cs[k];const end=k<cs.length-1?cs[k+1][0]:len;
+ const w=w0*(1-0.06*clamp((u-t0)/(end-t0))),a=az*Math.PI/180,el=0.09,F=28;
+ const L=V(cx,ty-(960-tp)*w/1080,z),d=w/0.5625/2/Math.tan(F*Math.PI/360);
+ camera.position.set(L.x+d*Math.sin(a)*Math.cos(el),L.y+d*Math.sin(el),L.z+d*Math.cos(a)*Math.cos(el));aim(L,F)}
+function flatCam(cy){camera.position.set(0.2,cy,40);aim(V(0.2,cy,0),2*Math.atan(4.95/0.5625/2/40)*180/Math.PI)} // 正面から平らに（グラフ・一覧）
+function aim(L,f){camera.fov=f;camera.lookAt(L);camera.updateProjectionMatrix();camera.updateMatrixWorld()}
+const P0=V(0,2,12),L0=V(0,1.5,0),fix=bg=>[P0,L0,P0,L0,bg,28]; // 実際の位置は shoot() が決める
+const SHOTS=Object.fromEntries(Object.entries({hook:'sky',plan:'sky',owner:'sky',owner_r:'sky',know:'sky',know_e:'mint',know_r:'mint',blind:'sky',blind_r:'mint',look:'sky',look_r:'sky',move:'sky',done:'cream',real:'cream',lesson:'cream',cite:'cream',outro:'cream'}).map(([k,v])=>[k,fix(v)]));
 
 function taps(u,t0,per,n){if(u<t0)return {n:0,f:0};const k=Math.floor((u-t0)/per);if(k>=n){tapPose(0);return {n,f:0}}const ph=((u-t0)/per)%1;const f=tapPose(ph);return {n:k+(ph>=0.6?1:0),f}}
 const walk=(P,a,b,q)=>{q=clamp(q);P.g.position.lerpVectors(a,b,eio(q));if(q>0&&q<1)P.g.position.y=0.05*Math.abs(Math.sin(q*14))};
 const OUT=V(-3.4,0,0.4);
 const pop=(txt,cls,p,u,t0,sc=1,bub=false,t1=1e9)=>[txt,cls,p,eout((u-t0)/0.15)*(1-eout((u-t1)/0.2)),0,sc*back((u-t0)/0.3),bub];
 
+const LEN=id=>LENS[id]||5;
 function update(id,u,t){
- const y=stack(t);const L={};
+ const L={},flatS=['know_r','blind_r','done'].includes(id);
+ set.visible=!flatS;stackG.visible=id==='done';stack(id==='done'?u:-1);
  restHorse();rest(Q);rest(T);nod(Q,0,0);nod(T,0,0);H.tail.rotation.x=0.08*Math.sin(t*2.2);H.neck.rotation.z=0.02*Math.sin(t*1.4);
- const early=['hook','plan','owner'].includes(id);
- Q.g.visible=early||id==='real';T.g.visible=!early;Q.g.position.copy(HOME);T.g.position.copy(HOME);
- H.blinders.forEach(b=>{b.visible=id==='blind'||id==='blind_r';b.scale.setScalar(1)});
- card.visible=['know','know_e','know_r','lesson'].includes(id);card.scale.setScalar(1);
- sight(V(0,0,0),V(0,0,0),0);refL.visible=false;panel.visible=false;confetti(id==='done'?u:id==='real'?u+3.4:-1);
- const cnt=(r,max,ok=true)=>{if(r.n>0)L['n'+r.n]=[String(r.n),r.n===max?'y':'',V(0.1,y+0.85,1.2),1,0,1.9+0.6*r.f]};
- const over=P=>wpos(P.head).add(V(0,0.62,0));
- const mark=(txt,cls,t0)=>pop(txt,cls,V(0.1,y+1.55,1.2),u,t0,2);
- if(id==='hook'){const r=taps(u,0.75,0.62,5);cnt(r,5);nod(Q,1,0);L.q=['3＋2は？','',over(Q).add(V(0.35,0.12,0)),1,0,1,true];L.ok=mark('〇','y',3.95)}
- if(id==='plan'){H.neck.rotation.z=0.1*Math.sin(t*2);L.a=pop('計算？','',wpos(H.head).add(V(0.2,0.75,0)),u,0.6,1.2,true);
-  L.b=pop('ここに 工夫を足していく','y',V(-0.35,0.42,1.7),u,2.3,1.05)}
- if(id==='owner'){L.a=pop('答えは5だよ…','',over(Q).add(V(0.55,0.12,0)),u,0.9,0.95,true,2.75);
-  const q=(u-3.4)/1.45;if(q>0){walk(Q,HOME,OUT,q);if(q<1)Q.g.rotation.y=0}}
- if(id==='owner_r'){walk(T,OUT,HOME,(u+0.15)/0.45);const r=taps(u,0.1,0.25,5);cnt(r,5);L.ok=mark('〇','y',1.4)}
- if(id==='know'){card.visible=u>3.9;card.scale.setScalar(Math.max(0.001,back((u-3.9)/0.35)));
-  L.a=pop('答えは5','',over(T).add(V(0.4,0.12,0)),u,1.7,1,true,3.1);
-  L.b=pop('人は 見ていない','red',V(-1.25,y+0.55,1.3),u,4.2,1);sight(wpos(H.eyes[1]),wpos(card).add(V(0,1.45,0)),eout((u-5.7)/0.3),9)}
- if(id==='know_e'){const r=taps(u,0.4,0.55,3);cnt(r,5);L.e=pop('5回で止まる？','',wpos(H.head).add(V(0.35,0.75,0)),u,0.4,1,true);L.b=['人は 見ていない','red',V(-1.25,y+0.55,1.3),1,0,1]}
- if(id==='know_r'||id==='blind_r'){const k=id==='know_r';const a0=k?1.35:0.9,b0=k?3.35:3.15,p0=k?0.9:0.1;
-  if(k){const r=taps(u,-2,0.4,7);cnt(r,99)}else{T.g.position.set(1.7,0,-0.95)}
-  panel.visible=u>p0;panel.position.set(0.2,y+1.5,1.9);panel.scale.setScalar(Math.max(0.001,back((u-p0)/0.35)));
-  if(u>p0)for(const q in L)delete L[q];
-  drawPanel(k?'馬が正解した割合（数字カード）':'馬が正解した割合（大きな目隠し）',[k?'人が答えを知っている':'人が見える',+((k?98:89)*eout((u-a0)/0.6)).toFixed(1),+eout((u-a0+0.1)/0.15).toFixed(2)],[k?'人も知らない':'人が見えない',+((k?8:6)*eout((u-b0)/0.35)).toFixed(1),+eout((u-b0+0.1)/0.15).toFixed(2)])}
- if(id==='blind'){L.a=pop('答え','y',new THREE.Vector3().lerpVectors(wpos(T.head).add(V(0.55,0,0)),wpos(H.head),clamp((u%1.3)/1.1)).add(V(0,0.1,0.6)),u,0.8,1,false,4.75);
-  L.q=pop('どうやって？','',wpos(H.head).add(V(0.3,0.75,0)),u,3.2,1,true,4.85);
+ const cardS=['know','know_e','lesson'].includes(id);
+ Q.g.visible=['owner','real'].includes(id);T.g.visible=!Q.g.visible&&id!=='hook'&&id!=='plan'&&id!=='owner_r'&&id!=='cite'&&id!=='outro';Q.g.position.copy(HOME);T.g.position.copy(cardS?FAR:HOME);
+ H.blinders.forEach(b=>{b.visible=id==='blind';b.scale.setScalar(1)});
+ card.visible=cardS;card.scale.setScalar(1);
+ sight(V(0,0,0),V(0,0,0),0);refL.visible=false;panel.visible=false;confetti(id==='done'?u-1.9:-1);
+ if(flatS)flatCam(id==='done'?1.75:0);else shoot(id,u,LEN(id));
+ const cnt=(r,max,p=V(-0.12,1.32,0.5))=>{if(r.n>0)L['n'+r.n]=[String(r.n),r.n===max?'y':'',p,1,0,2.6+0.8*r.f]};
+ const over=P=>wpos(P.head).add(V(0,0.52,0));
+ const hh=()=>wpos(H.head);
+ const mark=(txt,cls,t0,p=V(-0.12,1.74,0.5))=>pop(txt,cls,p,u,t0,2.4);
+ if(id==='hook'){const r=taps(u,0.75,0.62,5);cnt(r,5);L.q=['3＋2は？','',V(-0.36,2.45,0),1,0,1.05,true];L.ok=mark('〇','y',3.95)}
+ if(id==='plan'){H.neck.rotation.z=0.1*Math.sin(t*2);L.a=pop('？','y',V(1.0,2.42,0),u,0.6,2.6)}
+ if(id==='owner'){L.a=pop('答えは5だよ…','',over(Q).add(V(0.35,0.08,0)),u,0.9,1.15,true,2.75);
+  const q=(u-3.4)/1.3;if(q>0){walk(Q,HOME,OUT,q);if(q<1)Q.g.rotation.y=0}}
+ if(id==='owner_r'){const r=taps(u,0.1,0.25,5);cnt(r,5);L.ok=mark('〇','y',1.4)}
+ if(id==='know'){card.visible=u>3.15;card.scale.setScalar(Math.max(0.001,back((u-3.85)/0.35)));
+  L.a=pop('答えは5','',over(T).add(V(0.3,-0.02,0)),u,1.7,1.25,true,3.1);
+  L.b=pop('見ていない','red',V(-1.45,1.4,0.6),u,4.2,1.2);sight(wpos(H.eyes[1]),wpos(card).add(V(0,1.45,0)),eout((u-5.7)/0.3),9)}
+ if(id==='know_e'){const r=taps(u,0.4,0.55,3);cnt(r,5,V(0.0,1.6,0.5));L.e=pop('5で止まる？','',hh().add(V(0.35,0.5,0)),u,0.4,1.2,true)}
+ if(id==='know_r'||id==='blind_r'){const k=id==='know_r';const a0=k?1.35:0.9,b0=k?3.35:3.15,p0=k?0.15:0.05;
+  panel.visible=u>p0;panel.position.set(0.2,0.12,0);panel.scale.setScalar(Math.max(0.001,back((u-p0)/0.35)));
+  drawPanel(k?'馬が正解した割合（数字カード）':'馬が正解した割合（大きな目隠し）',[k?'人が答えを知る':'人が見える',+((k?98:89)*eout((u-a0)/0.6)).toFixed(1),+eout((u-a0+0.1)/0.15).toFixed(2)],[k?'人も知らない':'人が見えない',+((k?8:6)*eout((u-b0)/0.35)).toFixed(1),+eout((u-b0+0.1)/0.15).toFixed(2)])}
+ if(id==='blind'){if(u<2.6)L.a=pop('答え','y',new THREE.Vector3().lerpVectors(wpos(T.head).add(V(0.4,0,0)),hh(),clamp((u%1.3)/1.1)).add(V(0,-0.1,0.5)),u,0.7,1.5);
+  L.q=pop('？','y',V(1.0,2.42,0),u,3.2,2.6,false,4.7);
   H.blinders.forEach(b=>{b.visible=u>5.5;b.scale.setScalar(Math.max(0.001,back((u-5.5)/0.35)))});
-  L.b=pop('目隠し','',wpos(H.head).add(V(0.1,0.62,0.4)),u,5.75,1.1,false,6.9);
-  const q=(u-6.4)/1.0;const A=V(-0.6,0,-0.95),B=V(1.7,0,-0.95);if(q>0){T.g.position.copy(q<.35?HOME.clone().lerp(A,q/.35):A.clone().lerp(B,clamp((q-.35)/.65)));T.g.position.y=q<1?0.05*Math.abs(Math.sin(q*14)):0}
-  L.c=pop('見えない','red',over(T),u,7.2,1.1)}
- if(id==='look'){const r=taps(u,0.3,0.45,4);const q=clamp((u-3.0)/1.3);zoom(q,V(-0.62,y+1.75,0),8);nod(T,1,0);
-  sight(wpos(H.eyes[1]),wpos(T.head).add(V(0.3,0,0)),eout((u-0.3)/0.3));L.q=pop('？','y',V(-0.65,y+2.1,0.8),u,0.4,1.5,false,2.6)}
- if(id==='look_r'){zoom(1,V(-0.62,y+1.75,0),8);const r=taps(u,-0.55,0.42,5);if(r.n>0)L['n'+r.n]=[String(r.n),r.n===5?'y':'',V(-0.45,y+1.05,1.2),1,0,1.8+0.5*r.f];
+  const q=(u-6.35)/0.9;const A=V(0.2,0,-0.95),B=V(1.75,0,-0.95);if(u>6.35){T.g.position.lerpVectors(A,B,eio(q));T.g.position.y=q<1?0.05*Math.abs(Math.sin(q*14)):0}
+  L.c=pop('見えない','red',V(1.75,1.62,0.3),u,7.15,1.5)}
+ if(id==='look'){sight(hh().add(V(-0.35,0.05,0.2)),V(-1.0,2.0,0.2),u<2.95?eout((u-0.3)/0.3):0);L.q=pop('？','y',V(1.0,2.42,0),u,0.5,2.4,false,2.6);nod(T,1,0)}
+ if(id==='look_r'){const r=taps(u,-0.55,0.42,5);cnt(r,5,V(-0.5,1.62,0.3));
   const up=eout((u-1.65)/0.2);nod(T,1-up,up);
-  refL.visible=true;refL.position.set(-1.5,y+0.12+T.headY+0.30,0.75);
-  L.u=pop('↑ 頭が上がる','y',V(-1.35,y+2.78,0.8),u,2.95,1.15);
-  L.k=pop('本人は 気づいていない','red',V(-0.45,y+1.5,1.2),u,5.0,1.1)}
- if(id==='move'){const go=2.95,per=0.42,n=7,stop=go+per*(n-1+0.6);const r=taps(u,go,per,n);cnt(r,7);
-  const up=eout((u-stop+0.1)/0.15)*(1-0.7*eout((u-stop-1.2)/0.4));nod(T,eout((u-go+0.3)/0.3)*(1-up),up);
-  L.a=pop('7で止めよう','teal',V(-1.35,y+0.55,1.3),u,2.5,1.05);L.u=pop('↑','y',wpos(T.head).add(V(0.62,0.2,0.4)),u,stop,1.4);
-  L.ok=mark('ピタッ','y',stop+0.25)}
- if(id==='done'){T.pose(0,2.6,0.3);T.pose(1,2.6,0.3);T.g.position.y=0.12*Math.abs(Math.sin(u*5));T.g.rotation.y=Math.PI*0.75}
- if(id==='real'){Q.g.position.set(-0.75,0,-0.75);T.g.position.x=-1.75;T.g.rotation.y=Math.PI*0.75;Q.g.rotation.y=Math.PI*0.75;
-  L.h=pop('馬のハンス','y',V(1.35,y+1.5,1.2),u,1.85,1.25);L.b=pop('1904年 ベルリン','',V(1.35,y+0.75,1.2),u,0.4,1.05)}
- if(id==='lesson'){L.a=pop('答えを 知らない','teal',V(-1.2,y+0.55,1.3),u,0.3,1.1)}
- if(id==='end'||id==='cite'||id==='outro'){const q=id==='end'?u:9;T.g.rotation.y=Math.PI/2+0.35*(1-eio(q/0.6));zoom(id==='end'?0.25+0.75*u/2.5:1,V(-1.2,y+(id==='outro'?2.1:1.35),0),7.5);
-  const n=Math.max(0,Math.sin((q-1.1)*2.6));if(id==='end'){T.head.position.y=T.headY+0.05*n;L.u=pop('↑','y',wpos(T.head).add(V(0.6,0.15,0.4)),u,1.3,1.5)}}
+  refL.visible=true;refL.position.set(-1.0,0.02+T.headY+0.30,0.6);
+  L.u=pop('↑','y',V(-0.62,2.18,0.4),u,1.75,2.2);
+  L.k=pop('気づいていない','red',V(-0.95,1.02,0.7),u,5.0,1.5)}
+ if(id==='move'){const go=2.95,per=0.42,n=7,stop=go+per*(n-1+0.6);const r=taps(u,go,per,n);cnt(r,7,V(-0.28,1.4,0.5));
+  const up=eout((u-stop+0.1)/0.15)*(1-0.7*eout((u-stop-1.0)/0.4));nod(T,eout((u-go+0.3)/0.3)*(1-up),up);
+  L.a=pop('7で止める','teal',V(-1.15,0.62,0.6),u,3.0,1.2);L.u=pop('↑','y',wpos(T.head).add(V(0.55,0.15,0.4)),u,stop,1.8);
+  L.ok=pop('ピタッ','y',V(-0.28,1.8,0.6),u,stop+0.25,1.7)}
+ if(id==='real'){Q.g.rotation.y=Math.PI*0.72;L.h=pop('馬のハンス','y',V(0.55,1.4,0.6),u,1.85,1.5);L.b=pop('1904年 ベルリン','',V(0.1,0.72,0.7),u,0.4,1.3)}
+ if(id==='lesson'){L.a=pop('知らない','teal',V(-1.45,1.4,0.6),u,0.3,1.35)}
  return L}
 return {SHOTS,update,BG:{sky:new THREE.Color(0xcfe6f7)}};
 }
