@@ -84,6 +84,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | placebo | 高い偽薬の実験 | Waber et al. (2008) JAMA 299(9) 1016–1017 |
 | simons | 道案内中のすり替わり | Simons & Levin (1998) Psychon Bull Rev 5(4) 644–649 |
 | simonsq | 道案内中のすり替わり（「不思議な疑問」型の短縮版。最後に動画の中のすり替わりを明かす） | 同上 |
+| loftus | 記憶の書き換え（割れたガラス。見る人にも「激突」と聞き、最後に巻き戻して明かす） | Loftus & Palmer (1974) J Verbal Learn Verbal Behav 13(5) 585–589 |
 | slowcolor | ゆっくり変わる色（「見ている人が試されていた」型。最後に、壁と服の色も変わっていたと明かす） | Simons, Franconeri & Reimer (2000) Perception 29(10) 1143–1154 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
