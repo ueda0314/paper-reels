@@ -56,15 +56,8 @@ for p in $want; do
       newtok="$(mktemp)"; rm -f "$newtok"
       TIKTOK_NEW_REFRESH_FILE="$newtok" python3 -I pipeline/tiktok.py publish "dl-more/$slug.mp4" "dl-more/$slug.caption.txt" 2>&1 | tee "$log"
       ok=${PIPESTATUS[0]}
-      # リフレッシュトークンが新しくなったら Secrets を書き換える（書き込み用トークンが無ければ知らせるだけ）
-      if [ -s "$newtok" ]; then
-        if [ -n "${TIKTOK_SECRET_WRITER:-}" ] &&
-           GH_TOKEN="$TIKTOK_SECRET_WRITER" gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$newtok"; then
-          echo "TIKTOK_REFRESH_TOKEN を新しい値に更新しました"
-        else
-          echo "WARNING-SECRET: Secrets を更新できませんでした" | tee -a "$log"
-        fi
-      fi
+      # リフレッシュトークンが新しくなったら Secrets を書き換える（古いトークンはやがて使えなくなるため）
+      bash pipeline/tiktok_save_token.sh "$newtok" | tee -a "$log"
       rm -f "$newtok" ;;
     facebook)
       ( [ -f "dl-more/$slug.mp4" ] || gh release download "$tag" --pattern "$slug.mp4" --dir dl-more ) &&
@@ -83,7 +76,7 @@ for p in $want; do
     grep -q '^WARNING-LONG:' "$log" && warn="$warn（ℹ️ 90秒を超えるので、リールではなく通常の動画として投稿しました）"
     grep -q '^WARNING-PRIVATE:' "$log" && warn="$warn（⚠️ 公開範囲が「自分だけ」です。README の「TikTok の公開制限」を見てください）"
     grep -q '^WARNING-EXPIRE:' "$log" && warn="$warn（⚠️ $(sed -n 's/^WARNING-EXPIRE: //p' "$log" | head -1)）"
-    grep -q '^WARNING-SECRET:' "$log" && warn="$warn（⚠️ TikTok のトークンが新しくなりましたが Secrets を更新できませんでした。次の投稿までに \`python3 -I pipeline/tiktok.py auth\` で取り直してください）"
+    grep -q '^WARNING-SECRET:' "$log" && warn="$warn（⚠️ TikTok のトークンが新しくなりましたが Secrets を更新できませんでした。README の「TikTok にも送る」の手順7で書き込み用トークンを登録し、\`python3 -I pipeline/tiktok.py auth\` で取り直してください）"
     results+="- $(label "$p"): $link$warn"$'\n'
     ttmode="${TIKTOK_MODE:-}"
     if [ "$p" = tiktok ] && [ "${ttmode,,}" != direct ]; then
