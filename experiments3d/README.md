@@ -54,6 +54,15 @@ docker run -d -p 50021:50021 voicevox/voicevox_engine:cpu-0.26.2
 - 割合を変える: `GOOGLE_TTS_MARGIN=0.8`
 - 同じ請求先アカウントで、このリポジトリ以外から Text-to-Speech を使うと、その分は数えられない。Google Cloud 側でも予算アラート（例: 1円）を付けておく
 
+## 会話劇のCM
+
+登場人物が会話するCMは `cm_audio.py`（配役ごとの声・音楽・効果音）と `shot_cm.sh`（書き出し）で作る。台本は `eps/gevolt_family/script.json` の `cast` と `lines` を見本にする。声は Google Chirp3-HD（無料枠の中だけ）で、音楽と効果音はコードで合成するので外部の音源は使わない。
+
+```bash
+./shot_cm.sh gevolt_family                 # 音声から動画まで
+./shot_cm.sh gevolt_family stills 5,16,40  # 静止画だけ
+```
+
 ## 表紙（サムネイル）
 
 `script.json` に `"thumb"` を書き、完成した動画から表紙を作る。答えを言わない問いかけを大見出しにし、動画の1場面を記録写真風に置く。
