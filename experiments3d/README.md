@@ -98,6 +98,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
 | coldwater | 冷水とピーク・エンド | Kahneman et al. (1993) Psychol Sci 4(6) 401–405 ／ Redelmeier et al. (2003) Pain 104(1–2) 187–194 |
+| lunggorilla | 肺の画像の中のゴリラ | Drew et al. (2013) Psychol Sci 24(9) 1848–1853 ／ Williams et al. (2021) Psychon Bull Rev 28 503–511 |
 | samaritan | 急いでいる善きサマリア人 | Darley & Batson (1973) J Pers Soc Psychol 27(1) 100–108 |
 | fine | 保育園の遅刻罰金 | Gneezy & Rustichini (2000) J Legal Stud 29(1) 1–17 |
 | election | 1秒で選挙結果を予測 | Todorov et al. (2005) Science 308(5728) 1623–1626 |
