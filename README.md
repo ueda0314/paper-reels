@@ -76,7 +76,7 @@ Google の規則で、**監査を受けていない Google Cloud プロジェク
 ## Threads にも投稿する（任意）
 
 Secrets に `THREADS_ACCESS_TOKEN` を登録すると、インスタに出した動画を Threads にも同じ時間に自動で投稿する（`THREADS_USER_ID` は任意。空ならトークンの持ち主のアカウントに投稿する）。
-Threads では **1投稿だけ** で出す（返信でつなげない）。夜の投稿はフック＋動画＋論文のリンク＋AI表記、文章だけの投稿はフック＋インスタの動画のリンクのプレビュー。投稿案の `replies` は、`THREADS_REPLIES=1` で以前の「返信でつなげる」形に戻したときだけ使う。
+Threads では、最初の投稿は **30字以下のフック1文**（投稿案の `"hook"`。夜は動画とAI表記つき）だけにし、くわしい内容（`"text"` と `"replies"`）・論文・インスタのリンクは **60分あけて返信で** つなげる（2つ目がプロフィールで並んで見えないようにするため。待ち時間は `THREADS_REPLY_DELAY` 分、返信は **threads-replies** ワークフローが付ける）。`THREADS_REPLIES=0` にすると返信なしの1投稿だけで出す。
 オーナーが確認したフックの投稿案 `experiments3d/threads/<slug>.json` があればそれを使い、無い動画は台本（`experiments3d/eps/*/script.json`）のナレーションから自動で作る。
 投稿案があると、夜の動画のあと **threads-extra** ワークフローが、同じ実験の別の切り口（文章だけ）を夜22時・朝7時半・昼12時ごろに1本ずつ出す（`posts` の2つ目以降を順に。インスタのリンク付き）。
 さらに、これまでに投稿した動画につなげる短い投稿（30文字以下・絵文字入り）を、朝6時半・10時・15時・17時半ごろに1本ずつ出す。題材は `"archive": true` の投稿案がある過去の動画で、いちばん長く出していない動画から順に回す。
@@ -132,9 +132,9 @@ TikTok の Secrets が無いあいだは何もしない。登録すると、次�
    （`direct` を使うなら `TIKTOK_MODE=direct python3 -I pipeline/tiktok.py auth`）。最後に表示される長い文字列がリフレッシュトークン（365日有効）
 6. GitHub の Settings → Secrets and variables → Actions → **New repository secret** で3つ登録
    - `TIKTOK_CLIENT_KEY` / `TIKTOK_CLIENT_SECRET` / `TIKTOK_REFRESH_TOKEN`
-7. （おすすめ）TikTok はトークンを更新するとき、リフレッシュトークン自体を新しくすることがある。自動で Secrets を書き換えるために、
-   [Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
-   登録しないと、トークンが新しくなったときに Issue に ⚠️ が出るので、`auth` をやり直して `TIKTOK_REFRESH_TOKEN` を登録し直す
+7. **（必須）** TikTok はつなぐたびにリフレッシュトークンを新しくし、古いものは少しあとで使えなくなる（2026-12-24 に、古いトークンのままで翌日の投稿が `invalid_grant` で失敗した）。
+   新しいトークンを自動で Secrets に保存するために、[Fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) を「このリポジトリだけ・Secrets: Read and write」で作り、`TIKTOK_SECRET_WRITER` として登録する。
+   Threads 用の `GH_SECRETS_TOKEN` をもう登録してあれば、それが使われるので要らない。保存できなかったときは Issue に ⚠️ が出る
 8. Actions → ig-check → Run workflow で「アカウント: ◯◯」と出れば完了
 
 ### TikTok の公開制限

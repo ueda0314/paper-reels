@@ -1,0 +1,40 @@
+name: threads-replies
+
+# Threads の最初の投稿に、時間をあけて返信（くわしい内容・論文・インスタのリンク）を付ける。
+# threads.py が投稿のあとに自動で起動する（すぐ付けると、プロフィールで2つ目まで並んで見えるため）。
+
+on:
+  workflow_dispatch:
+    inputs:
+      root:
+        description: "最初の投稿の ID"
+        required: true
+      replies:
+        description: "返信の文章（JSON の配列を base64 にしたもの）"
+        required: true
+      delay:
+        description: "待つ分数"
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    env:
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 待つ
+        env:
+          DELAY: ${{ inputs.delay }}
+        run: |
+          case "$DELAY" in ''|*[!0-9]*) DELAY=60 ;; esac
+          sleep $(( DELAY * 60 ))
+      - name: 返信を付ける
+        env:
+          ROOT: ${{ inputs.root }}
+          REPLIES: ${{ inputs.replies }}
+        run: python3 -I pipeline/threads.py replies "$ROOT" "$REPLIES"
