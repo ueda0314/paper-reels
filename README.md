@@ -26,6 +26,7 @@ scripts/queue/      pipeline/make_video.py                           GitHub Acti
    - 投稿済みの Issue に `/queue` とコメントすると、同じ動画をもう一度キューに入れる（再投稿）。Actions → daily-post → Run workflow の「queue_issue」に Issue 番号を入れても同じ
    - キューの中身は `queued` ラベルの Issue 一覧で見られる。反応するのはリポジトリのオーナーのコメントだけ
 
+- 長尺（横長・10分ほど）の YouTube 動画: 制作スレッドが Release と【確認・長尺】Issue を作る → Issue に `/approve` で YouTube だけにすぐ投稿（サムネも設定）、`/reject` で閉じる（`.github/workflows/yt-long.yml`）
 - 作り直したいとき: Actions → render → **Run workflow** → slug（例 `peanut`）を入力（空欄なら全部）
 - シリーズを一括確認して毎日投稿: Actions → **series-batch** → Run workflow で全話を動画にして自動チェックし、【一括確認】Issue が届く。`/approve` で第1話をすぐ投稿し、以後は毎日18:00に1話ずつ自動投稿（`/reject` で停止）。例 [free-will](scripts/series/free-will/README.md)
 - 接続確認: Actions → ig-check → **Run workflow**（Instagram と、登録済みなら YouTube・Threads・TikTok・Facebook も確かめる。投稿はしない）
