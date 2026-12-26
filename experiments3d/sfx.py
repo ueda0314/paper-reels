@@ -15,6 +15,9 @@ def env(d, a=0.005, r=None):
     return e * np.exp(-k / (r or d / 4))
 
 CUE = T.get("sfx", {})
+for _v in CUE.values():  # 時刻のかわりに、場面の "cues" の名前（文字列）も書ける
+    for _r in (_v if isinstance(_v, list) else []):
+        if isinstance(_r, list) and len(_r) > 1 and isinstance(_r[1], str) and _r[0] in S: _r[1] = S[_r[0]]["cue"][_r[1]]
 RK = CUE.get("rakugo")  # 落語: パッド・ドーン・場面ごとのシュッを使わず、拍子木と三味線ふうの音にする
 
 def hyoshigi(at, g=.5):  # 拍子木: 堅い木を打つ短い高音
