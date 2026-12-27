@@ -54,18 +54,17 @@ def pop(k):
 
 
 # 見出し: (出る, 消える, 行, y, 大きさ)
-HD = [(6, 72, [[("この食材で", WH)], [("何を作る？", YE)]], 330, 118), (72, A("pork"), [[("材料だけで", WH)], [("料理を当てて", YE)]], 300, 112),
-      (A("pork"), at("pork", .8), [[("材料 1", WH)]], 270, 76), (at("pork", .8), A("paste"), [[("材料 1", WH)], [("豚のかたまり肉", YE)]], 300, 112),
-      (A("paste"), at("paste", .81), [[("材料 2", WH)]], 230, 76), (at("paste", .81), A("paste", 62), [[("材料 2", WH)], [("赤い種のペースト", YE)]], 260, 104), (at("paste", 2.2), A("orange"), [[("実は", WH)], [("チーズの色づけ", YE), ("にも", WH)]], 260, 98),
-      (A("orange"), at("orange", .76), [[("材料 3", WH)]], 270, 76), (at("orange", .76), A("rub"), [[("材料 3", WH)], [("すっぱいオレンジ", YE)]], 300, 104),
-      (A("rub"), at("rub", 2.44), [[("材料 4", WH)], [("にんにく・オレガノ・塩", YE)]], 300, 82), (at("rub", 2.44), A("switch"), [[("よく もみこむ", WH)]], 290, 108),
+HD = [(6, 72, [[("この食材で", WH)], [("何を作る？", YE)]], 330, 118), (72, A("pork"), [[("材料だけで", WH)], [("料理を当てて", YE)]], 340, 112),
+      (A("pork"), at("pork", .8), [[("材料 1", WH)]], 320, 76), (at("pork", .8), A("paste"), [[("材料 1", WH)], [("豚のかたまり肉", YE)]], 340, 112),
+      (A("paste"), at("paste", .81), [[("材料 2", WH)]], 1330, 76), (at("paste", .81), A("paste", 62), [[("材料 2", WH)], [("赤い種のペースト", YE)]], 1328, 104), (at("paste", 2.2), A("orange"), [[("チーズの", YE)], [("色づけにも", YE)]], 1345, 104, 370),
+      (A("orange"), at("orange", .76), [[("材料 3", WH)]], 320, 76), (at("orange", .76), A("rub"), [[("材料 3", WH)], [("すっぱいオレンジ", YE)]], 340, 104),
+      (A("rub"), at("rub", 2.44), [[("材料 4", WH)], [("にんにく・オレガノ・塩", YE)]], 330, 82), (at("rub", 2.44), A("switch"), [[("よく もみこむ", WH)]], 290, 108),
       (A("switch"), A("switch", 64), [[("チャーシュー？", WH)]], 290, 118), (at("switch", 3.75), A("onion"), [[("本気モード", RD)]], 300, 150),
-      (A("onion"), at("onion", 1.5), [[("材料 5", WH)], [("紫玉ねぎ", YE)]], 300, 118), (at("onion", 1.5), A("leaf"), [[("酢漬け", YE), ("にする", WH)]], 290, 112),
-      (A("leaf"), at("leaf", 1.07), [[("材料 6", WH)]], 240, 76), (at("leaf", 1.07), A("leaf", 70), [[("材料 6", WH)], [("バナナの葉", YE)]], 270, 118), (A("leaf", 70), A("pit"), [[("水分をのがさず", WH)], [("香りをうつす", YE)]], 290, 104),
-      (A("pit"), at("pit", 3.35), [[("熱い石の穴", YE), ("に", WH)]], 280, 108), (at("pit", 3.35), A("night"), [[("土に", WH), ("埋める", YE)]], 260, 124), (at("night", .7), A("plate"), [[("そのまま", WH)], [("ひと晩", YE)]], 290, 118),
-      (A("quiz"), A("ans"), [[("何の料理", YE), ("でしょう？", WH)]], 300, 104), (A("ans"), at("ans", 1.6), [[("正解は", WH)]], 300, 124), (at("ans", 1.6), A("name"), [[("メキシコ料理", WH)], [("コチニータ・ピビル", YE)]], 330, 100),
+      (A("onion"), at("onion", 1.5), [[("材料 5", WH)], [("紫玉ねぎ", YE)]], 1332, 112), (at("onion", 1.5), A("leaf"), [[("酢漬け", YE), ("にする", WH)]], 290, 112),
+      (A("leaf"), at("leaf", 1.07), [[("材料 6", WH)]], 1330, 76), (at("leaf", 1.07), A("leaf", 70), [[("材料 6", WH)], [("バナナの葉", YE)]], 1332, 112), (A("leaf", 70), A("pit"), [[("水分をのがさず", WH)], [("香りをうつす", YE)]], 340, 104),
+      (A("pit"), at("pit", 3.35), [[("熱い石の穴", YE), ("に", WH)]], 280, 108), (at("pit", 3.35), A("night"), [[("土に", WH), ("埋める", YE)]], 310, 124), (at("night", .7), A("plate"), [[("そのまま", WH)], [("ひと晩", YE)]], 350, 118),
+      (A("quiz"), A("ans"), [[("何の料理", YE), ("でしょう？", WH)]], 340, 104), (A("ans"), at("ans", 1.6), [[("正解は", WH)]], 300, 124), (at("ans", 1.6), A("name"), [[("メキシコ料理", WH)], [("コチニータ・ピビル", YE)]], 330, 100),
       (at("name", .7), A("name", 78), [[("ピビル ＝", WH)], [("地面の窯で焼いた", YE)]], 330, 104), (at("name", 2.65), A("end"), [[("世界の料理ベスト100", WH)], [("30位", YE)]], 330, 100), (A("end"), END, [[("どこで", WH)], [("わかった？", YE)]], 300, 124)]
-# 材料メモ: 画面の下にたまる
 MEMO = [(at("pork", .8), "豚肉"), (at("paste", .81), "赤い種"), (at("orange", .76), "オレンジ"), (at("rub", 2.0), "にんにく等"), (at("onion", 1.5), "紫玉ねぎ"), (at("leaf", 1.07), "バナナの葉")]
 CAP = {"hook": ["冷蔵庫の食材だけで、", "何の料理か、わかりますか？"], "pork": ["1つめは、豚の、かたまり肉。"], "paste": ["2つめは、赤い種のペースト。", "チーズの色づけにも、使われます。"], "orange": ["3つめは、すっぱいオレンジ。"], "rub": ["にんにくと、オレガノ、塩も入れて、", "よく、もみこみます。"], "switch": ["チャーシュー？", "いいえ。", "ここから、本気です。"], "onion": ["紫玉ねぎは、", "酢漬けに。"],
        "leaf": ["肉を包むのは、バナナの葉。", "水分をのがさず、香りをうつします。"], "pit": ["昔ながらの作り方では、", "熱い石の穴に入れて、土に埋めます。"], "night": ["そのまま、ひと晩。"], "plate": ["ほぐして、", "紫玉ねぎを、", "そっと。"], "quiz": ["さあ、何の料理でしょう？"], "ans": ["正解は、メキシコの、", "コチニータ・ピビル！"], "name": ["ピビルは、地面の窯で焼いた、という意味。", "世界の料理ベスト100の、30位です。"], "end": ["どこで、わかりましたか？", "コメントで、教えてください。"]}
@@ -74,6 +73,7 @@ SUB = []
 for i, ls in CAP.items():
     m = dict((k, t) for k, t in reversed(T[i]["marks"])); ts = [0] + [m[k] for k in KEY.get(i, [])] + [min(T[i]["dur"] + .35, (T[i]["f1"] - T[i]["f0"]) / 30)]; assert len(ts) == len(ls) + 1, i; SUB += [(at(i, a), at(i, b), l) for a, b, l in zip(ts, ts[1:], ls)]
 SRC = [(A("name", 78), END, ["ランキング：TasteAtlas（テイストアトラス）2026/27年版", "世界の伝統料理を集めたサイト。約54万件の評価から平均点順に100品"]), (A("end"), END, None)]
+PH = {"photo1": "photo2", "photo2": "photo1"}  # 全体がわかる鍋の写真を先に出す
 CRED = {"photo1": "実物の写真：Jennifer Woodard Maderazo（CC BY 2.0）", "photo2": "実物の写真：Ryan Snyder（CC BY 2.0）"}
 
 _im = {}
@@ -98,7 +98,7 @@ def base(f):
     n, f0, f1 = next(s for s in S if s[1] <= f < s[2]); k = f - f0; u = k / max(1, f1 - f0 - 1)
     if n == "black": return Image.new("RGB", (W, H), (4, 4, 6)), n, k
     if n.startswith("photo"):
-        im = load(f"{HERE}/{n}.jpg"); r = max(W / im.width, H / im.height) * (1.04 + .10 * u); w, h = W / r, H / r; cx = (im.width - w) * (.5 + (.18 if n == "photo1" else -.18) * (u - .5)); cy = (im.height - h) * .5
+        im = load(f"{HERE}/{PH[n]}.jpg"); r = max(W / im.width, H / im.height) * (1.04 + .10 * u); w, h = W / r, H / r; cx = (im.width - w) * (.5 + (.18 if n == "photo1" else -.18) * (u - .5)); cy = (im.height - h) * .5
         im = im.resize((W, H), Image.LANCZOS, (cx, cy, cx + w, cy + h))
     else:
         im = cel(n, k)
@@ -111,7 +111,6 @@ def base(f):
         w, h = im.width / s, im.height / s; j = im.width / W; x0 = min(max(0, (im.width - w) * cx + dx * j), im.width - w); y0 = min(max(0, (im.height - h) * cy + dy * j), im.height - h); im = im.resize((W, H), Image.LANCZOS, (x0, y0, x0 + w, y0 + h))
         im = im.filter(ImageFilter.UnsharpMask(1.6, 45, 2))
     im.paste((6, 6, 10), (0, 0), VN if n in DARK else VD)
-    if n == "bury": im = im
     if f0 and k < 3 and n in ("lower", "night", "place", "quiz"): im = Image.blend(Image.new("RGB", (W, H), (4, 4, 6)), im, (k + 1) / 4)
     if n in ("tada", "photo1", "photo2") and k < 4: im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 238)), .7 * (1 - k / 4))
     return im, n, k
@@ -124,22 +123,20 @@ def frame(f):
             q = (f * .022 + i / 3) % 1; put(im, line([("Z", WH)], 60 + 22 * i), 760 + 130 * q + 20 * math.sin(q * 9), 560 - 260 * q, .5 + .7 * q, .85 * math.sin(math.pi * q))
     if n in DARK:  # 本気モードは上下に黒い帯（ドラマ風）
         a = sm((f - A("switch", 70)) / 10) * (1 - sm((f - A("quiz") + 6) / 6)); h = int(96 * a); d = ImageDraw.Draw(im); d.rectangle((0, 0, W, h), fill=(0, 0, 0)); d.rectangle((0, H - h, W, H), fill=(0, 0, 0))
-    for t0, t1, ls, y, sz in HD:
+    for t0, t1, ls, y, sz, *cx in HD:
         if t0 <= f < t1:
             s, a = pop(f - t0); lh = sz * 1.32
             for j, l in enumerate(ls):
-                z = round(sz * .72) if len(ls) == 2 and j == 0 else sz; q = line(l, z); fit = min(1, 1010 / q.width); put(im, q, 540, y + (j - (len(ls) - 1) / 2) * lh * (.6 + .4 * s), s * fit, a)
-    if f < A("ans") and f >= MEMO[0][0]:  # 材料メモ
-        on = [(t, m) for t, m in MEMO if f >= t]; rows = [on[:3], on[3:]]
-        for r, L in enumerate(rows):
-            ps = [pill(m, 36, (52, 46, 40)) for _, m in L]; tot = sum(p.width for p in ps) + 14 * (len(ps) - 1); x = 540 - tot / 2
-            for (t, _), p in zip(L, ps): s, a = pop(f - t); put(im, p, x + p.width / 2, 1392 + r * 66, s, a); x += p.width + 14
+                z = round(sz * .72) if len(ls) == 2 and j == 0 else sz; q = line(l, z); fit = min(1, 1010 / q.width); put(im, q, cx[0] if cx else 540, y + (j - (len(ls) - 1) / 2) * lh * (.6 + .4 * s), s * fit, a)
+    if MEMO[0][0] <= f < A("ans") and n != "black":  # 材料メモ: 画面の上に1列でたまる
+        L = [(t, pill(m, 32, (52, 46, 40))) for t, m in MEMO if f >= t]; tot = sum(p.width for _, p in L) + 8 * (len(L) - 1); r = min(1, 1040 / tot); x = 540 - tot * r / 2
+        for t, p in L: s, a = pop(f - t); put(im, p, x + p.width * r / 2, 158, s * r, a); x += (p.width + 8) * r
     for t0, t1, l in SUB:
         if t0 <= f < t1: q = line([(l, WH)], 50, stroke=7, w=800, sp=0); put(im, q, 540, 1560, min(1, 1000 / q.width))
     for t0, t1, ls in SRC:
         if ls and t0 <= f < t1:
             for j, l in enumerate(ls): q = line([(l, WH)], 27, stroke=4, w=700, sp=0); put(im, q, 540, 1655 + j * 40, min(1, 1030 / q.width))
-    if n in CRED: put(im, line([(CRED[n], WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
+    if n in CRED: put(im, line([(CRED[PH[n]], WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
     if n == "bye": put(im, line([("音声：" + TM["credit"] + "　※3DとAIで制作したイメージです", WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
     return im
 
