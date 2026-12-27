@@ -5,6 +5,8 @@
 | 台本 | 判定 | 根拠 |
 |---|---|---|
 | 赤い種（アチョーテ、アナトー）はチーズの色づけにも使う | ✓ | dairy.org "Cheesemakers have long given cheddars their orange hue using annatto" https://dairy.org/news-articles/why-is-cheese-orange |
+| 赤い種は、ベニノキという木の実の中に入っている | ✓ | botanic.jp「ベニノキ科ベニノキ属の常緑低木で、学名は Bixa orellana」「この種皮からはオレンジ色の染料が採れ、口紅やバター・チーズなどの天然着色料として利用されています」 https://botanic.jp/plants-ha/benino.htm ／ Wikipedia "Each capsule, or pod, contains 30–45 cone-shaped seeds covered in a thin waxy blood-red aril" https://en.wikipedia.org/wiki/Bixa_orellana 。低木〜小高木なので「木」と呼ぶ |
+| 種をすりつぶしてペーストにする | ✓（実際はスパイスや果汁も混ぜる。キャプションに書く） | Wikipedia "Annatto paste is an important ingredient of cochinita pibil" https://en.wikipedia.org/wiki/Annatto ／ Yucatán Today https://yucatantoday.com/en/blog/achiote-annatto-from-the-tree-to-your-table |
 | すっぱいオレンジの果汁に漬ける | ✓ | https://en.wikipedia.org/wiki/Cochinita_pibil ／料理人 David Cetina の話 https://grupoanimal.mx/gastronomia/recetas/la-cochinita-pibil-tradicional-contada-por-el-chef-david-cetina |
 | バナナの葉は水分を保ち、香りをつける | ✓（明記はこの1つ） | "the leaves keep juices in" "They impart an aroma" https://en.wikipedia.org/wiki/Banana_leaf |
 | 熱い石の穴に入れて、土に埋める | ✓（「昔ながらの作り方では」と付ける） | AFAR "a pib lined with smoldering wood and hot stones" https://www.afar.com/magazine/on-the-trail-of-cochinita-pibil-the-yucatans-ancient-barbecue-tradition |
@@ -17,5 +19,8 @@
 - 葉の包みをじかに埋めているが、実際は葉を敷いた鍋や金属の箱に入れて埋めることが多い。
 - 今はオーブンや鍋でも作る。
 
+- 葉を火であぶる場面は、下ごしらえのイメージ。ナレーションや文字では説明していない（資料での確認はしていない）。
+
 ## 写真
+`annatto1.jpg` Misterneedlemouse「Annatto Seeds」（CC0）、`annatto2.jpg` Jyotsna Nag「Fruits and seeds of Bixa orellana (Achiote)」（CC BY 4.0、回転・切り抜きあり）。どちらも Wikimedia Commons。CC BY-SA の写真は、商用利用のときに条件が重くなるので使わない。
 `photo1.jpg` Jennifer Woodard Maderazo「Authentic Cochinita Pibil」、`photo2.jpg` Ryan Snyder「Puerco Pibil (3391544652)」。どちらも Wikimedia Commons、CC BY 2.0、切り抜きあり。

@@ -28,6 +28,8 @@ def layout(q, sp, cue):
 def main(ep):
     d = os.path.join(HERE, ep); out = os.path.join(d, "out"); os.makedirs(out, exist_ok=True); sp = json.load(open(os.path.join(d, "script.json"))); timed, f = [], 0
     for i, s in enumerate(sp["scenes"]):
+        if not s["say"]:  # ナレーションのない場面
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", "0.1", f"{out}/vo{i}.wav"], check=True); timed.append(dict(s, start=f / 30, dur=.1, f0=f, f1=f + s["frames"], marks=[])); f += s["frames"]; print(f"{s['id']:8}（声なし）"); continue
         q = json.loads(post(f"/audio_query?speaker={sp['speaker']}&text=" + urllib.parse.quote(s.get("yomi", s["say"]))))
         for p in q["accent_phrases"]:
             if p["pause_mora"]: p["_p"] = p["pause_mora"]["vowel_length"]

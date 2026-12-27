@@ -9,7 +9,7 @@
 .
 正解: コチニータ・ピビル（メキシコ・ユカタン地方）
 「ピビル」は、マヤの言葉で「地面の窯で焼いたもの」という意味です（「埋めた」と説明する資料もあります）。
-赤い種は「アチョーテ（アナトー）」。チェダーチーズのオレンジ色にも使われています。
+赤い種は、ベニノキという木の実の中にある種で、「アチョーテ（アナトー）」と呼ばれます。すりつぶして、スパイスや果汁と混ぜてペーストにします。チェダーチーズのオレンジ色にも使われています。
 
 🏆 ランキング: TasteAtlas「100 Best Dishes in the World」2026/27年版で30位（2026年12月に確認）
 https://www.tasteatlas.com/best/dishes
@@ -17,9 +17,12 @@ TasteAtlas（テイストアトラス）は、世界の伝統料理を集めた�
 
 ※地面に埋めるのは昔ながらの作り方です。実際は、葉を敷いた鍋や金属の箱に入れて埋めることが多く、今はオーブンや鍋でも作ります。材料や時間は、地域や家庭によって違います。
 ※3Dの映像はイメージで、AIを使って制作しています。
-参考: AFAR、Larousse Cocina、Wikipedia「Cochinita pibil」「Píib」、dairy.org
+参考: AFAR、Larousse Cocina、Wikipedia「Cochinita pibil」「Píib」、dairy.org、GKZ植物事典
 
-📷 最後の写真（Wikimedia Commons、切り抜きあり）
+📷 写真（Wikimedia Commons、切り抜き・回転あり）
+種: Misterneedlemouse「Annatto Seeds」（CC0）
+実: Jyotsna Nag「Fruits and seeds of Bixa orellana (Achiote)」（CC BY 4.0）
+https://creativecommons.org/licenses/by/4.0/deed.ja
 Ryan Snyder「Puerco Pibil (3391544652)」（CC BY 2.0）
 Jennifer Woodard Maderazo「Authentic Cochinita Pibil」（CC BY 2.0）
 https://creativecommons.org/licenses/by/2.0/deed.ja

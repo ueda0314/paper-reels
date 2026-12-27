@@ -4,7 +4,7 @@ import json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "cook"))
 from robot import *; from props import *
 import look as LK
-T = {s["id"]: s for s in json.load(open(f"{HERE}/out/timed.json"))["scenes"]}
+T = {s["id"]: s for s in json.load(open(f"{HERE}/timing_v1.json"))["scenes"]}
 A = lambda i, n=0: T[i]["f0"] + n
 sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u))); lin = lambda f, a, b: min(1, max(0, (f - a) / (b - a)))
 mix = lambda a, b, t: tuple(x + (y - x) * t for x, y in zip(a, b))
@@ -150,7 +150,7 @@ def s_pickle():  # 酢漬け: 上から玉ねぎが舞い、上の腕が酢を�
     day(mood="serious"); cam((-.2, -7.6, 2.1), (0, 5.2, 2.75), 38, 2.8, (0, 3.4, 2.2)); R = Robot(); m = m_redonion(); rng = random.Random(9); S = []; glassbowl((0, 1.8, B), 1.45); vm = M("vin", Base_Color=(1, .80, .86), Roughness=.02, Transmission_Weight=.9, IOR=1.33).m; st = stream(vm); lq = lathe([(.001, 0), (1.28, 0)], M("vin2", Base_Color=(.95, .45, .62), Roughness=.05, Transmission_Weight=.6, IOR=1.33).m, (0, 1.8, B + .1)); bt = bottle(plain("vb", (.75, .80, .62), .08, Coat_Weight=1.0)); area((-3, .5, 6), (0, 1.8, .6), 1.4, 330, (1, .86, .7))
     for i in range(52): o = sliver(m, rng.uniform(.28, .55), rng.uniform(2.6, 3.6)); o["t"] = i * 1.0 - 16; o["x"] = rng.gauss(0, .42); o["y"] = 1.8 + max(-.55, min(.55, rng.gauss(0, .30))); o["r"] = rng.uniform(0, 6); o["g"] = B + .25 + .55 * i / 52; S.append(o)
     def up(f):
-        for o in S: k = f - o["t"]; z = 6.6 - .035 * k - .0052 * k * k; g = o["g"]; w = z > g; o.location = (max(-.8, min(.8, o["x"] * (1.9 if w else 1.25))) * (1 if not w else min(1, .55 + .45 * (z / 6))), o["y"], max(z, g)); o.rotation_euler = (o["r"] + k * .16, k * .11 + o["r"], 0) if w else (.35 * math.sin(o["r"] * 3), .35 * math.cos(o["r"] * 2), o["r"])
+        for o in S: k = f - o["t"]; z = 6.6 - .035 * k - .0052 * k * k; g = o["g"]; w = z > g; o.location = (max(-.8, min(.8, o["x"] * (1.9 if w else .7))) * (1 if not w else min(1, .55 + .45 * (z / 6))), o["y"], max(z, g)); o.rotation_euler = (o["r"] + k * .16, k * .11 + o["r"], 0) if w else (.35 * math.sin(o["r"] * 3), .35 * math.cos(o["r"] * 2), o["r"])
         p = lin(f, 6, 12); t = lin(f, 10, 50); lq.location.z = B + .12 + .52 * t; r = .35 + .65 * min(1, .25 + t); lq.scale = (r, r, 1); tip = (.55, 2.1, 3.35); bt.location = (tip[0] + 1.75, tip[1] + .55, tip[2] + .85); bt.rotation_euler = (0, math.radians(-112), .28); st((tip[0] - .12, tip[1] - .02, tip[2] + .02), lq.location.z, .055 * p); st_ = 0
         R.pose(eyes="serious", mouth="flat", serious=True, z=.03 * math.sin(f * .8), nod=.05, roll=.04 * math.sin(f * .2), UR=((2.35, 3.55, 3.9), (-.2, -1, 0)), UL=((-2.6, 5.0, 3.6 + .2 * math.sin(f * .3)), (0, -.4, .9)), L=((-1.75, 3.0, B + .95), (.6, -.7, -.2)), R=((1.75, 3.0, B + .95), (-.6, -.7, -.2)))
     return up
@@ -281,7 +281,7 @@ def merge(base, p, bx):
     ImageDraw.Draw(m).rectangle((x0 * w + (g if x0 > 0 else -99), (1 - y1) * h + (g if y1 < 1 else -99), x1 * w - (g if x1 < 1 else -99), (1 - y0) * h - (g if y0 > 0 else -99)), fill=255); a.paste(b, (0, 0), m.filter(ImageFilter.GaussianBlur(3))); a.save(p, quality=95)
 
 
-if __name__ == "__main__":
+def run(SHOTS):
     want = sys.argv[1].split(","); out = os.environ.get("OUT", f"{HERE}/out/frames"); os.makedirs(out, exist_ok=True); lim = float(os.environ.get("LIMIT", 1e9)); t00 = time.time()
     for name, f0, f1, fn, step in SHOTS:
         if want != ["all"] and name not in want: continue
@@ -297,3 +297,6 @@ if __name__ == "__main__":
             if use: r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = bx
             up(f); sc.render.filepath = f"{out}/{name}_{f:03d}.tmp.jpg"; bpy.ops.render.render(write_still=True); merge(base, sc.render.filepath, bx) if use else None; os.replace(sc.render.filepath, f"{out}/{name}_{f:03d}.jpg"); n += 1
         print(f"SHOT {name} build {tb:.1f}s {(time.time() - t - tb) / max(1, n):.1f}s/frame x{n}", flush=True)
+
+
+if __name__ == "__main__": run(SHOTS)
