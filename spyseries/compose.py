@@ -6,8 +6,8 @@ from script import RECAP, ROLE, TAG, WHO
 cv2.setNumThreads(1); H_ = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; EP = sys.argv[1]; O = f"{H_}/out/ep{EP}"; T = json.load(open(f"{O}/timed.json")); FPS, S = T["fps"], T["shots"]
 F = f"{H_}/../blender3d/spy/fonts"; JP, LA, NS = f"{F}/ShipporiMincho-ExtraBold.ttf", f"{F}/ShipporiMincho-ExtraBold-Latin.ttf", f"{H_}/../template/assets/fonts/NotoSansJP.ttf"
 ez = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u))); _f, _t = {}, {}; hexc = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
-INDOOR = {"knock", "vault", "dash", "take", "flick", "boss", "slide", "plat", "want", "open", "foot", "many", "trace", "reward", "platrun", "gait", "jump", "tunnel", "dive", "code", "hand", "who", "job", "ask", "nagi2", "plan", "plan2", "enter", "shut", "wait", "made", "erase", "why", "break", "block", "press", "cellin", "sorry", "knock2", "sister", "count", "alone2", "row", "tsu2", "ready", "doors", "flood", "which", "coat5", "grab5", "snatch", "palm", "idea0", "knock5", "shut5", "dawn", "trust"}
-CCTV = {"nagi": .5, "stamp": 1, "many": 1, "hand": 1}; HIT = {"turn", "alert", "car", "ring", "platrun", "gait", "spot", "caught", "break", "press", "street5", "alert5", "wall5", "who", "stamp", "hand", "chase", "leap", "rleap", "pov", "pov5", "coat", "palm", "grab5"}
+INDOOR = {"seize", "knock", "vault", "dash", "take", "flick", "boss", "slide", "plat", "want", "open", "foot", "many", "trace", "reward", "platrun", "gait", "jump", "tunnel", "dive", "code", "hand", "who", "job", "ask", "nagi2", "plan", "plan2", "enter", "shut", "wait", "made", "erase", "why", "break", "block", "press", "cellin", "sorry", "knock2", "sister", "count", "alone2", "row", "tsu2", "ready", "doors", "flood", "which", "coat5", "grab5", "snatch", "palm", "idea0", "knock5", "shut5", "dawn", "trust"}
+CCTV = {"nagi": .5, "stamp": 1, "many": 1, "hand": 1}; HIT = {"turn", "alert", "car", "ring", "platrun", "gait", "spot", "caught", "break", "press", "street5", "alert5", "wall5", "who", "stamp", "hand", "chase", "leap", "rleap", "pov", "pov5", "coat", "palm", "grab5", "seize"}
 
 
 def fnt(p, s, w=700):
@@ -82,7 +82,9 @@ def frame(f):
     if n in CCTV and n != "nagi": put(im, text("● 記録", 44, .06, (255, 100, 84), w=700), 190, 250); put(im, text(f"00:00:{dict(stamp=18, hand=52).get(n, 20) + int(t):02d}", 44, .02, (225, 240, 248), w=700), 860, 250)
     kind, tg, ty = (*TAG.get((T["ep"], n), (None, None)), None)[:3]; a = min(1, (k + 1) / 4)
     if kind == "place": put(im, text(tg, 72, .06, (255, 236, 190)), 540, ty or (470 if s["timer"] else 370 if n in CCTV else 320), a)
-    elif kind == "big": put(im, text(tg, 78, .03, (255, 226, 120)), 540, 470 if s["timer"] else 400, a, 1.12 - .12 * min(1, k / 5))
+    elif kind == "big":
+        k2 = k - (22 if n == "seize" else 0)  # 箱を奪う手が届いてから出す
+        if k2 >= 0: put(im, text(tg, 78, .03, (255, 226, 120)), 540, 470 if s["timer"] else 400, min(1, (k2 + 1) / 4), 1.12 - .12 * min(1, k2 / 5))
     elif kind == "sfx":
         L = s["lines"]; t0 = L[0]["at"] + L[0]["dur"] + .05 if L else .7
         for j, (w_, v) in enumerate(zip(tg.split("　"), (0, .35, .60))):
