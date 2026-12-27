@@ -10,7 +10,7 @@ def table():
     knife((.45, 1.35, B + .03), (math.radians(90), 0, 2.2))
 
 
-def garden(night=False):
+def garden(night=False, bare=False):
     """家の庭。土に穴を掘って蒸し焼きにする回などで使う。地面が z=0"""
     HX, HY = -.2, 1.0; hole = lambda x, y: math.hypot((x - HX) / 2.2, (y - HY) / 1.5); rng = np.random.default_rng(3); G = 150; V = []
     def gz(x, y):
@@ -45,6 +45,7 @@ def garden(night=False):
         for i in range(70): r = q.uniform(.010, .026); ball((HX + q.gauss(0, 1.5), HY + q.uniform(-1, 2), q.uniform(-.3, 7)), (r, r, r * 2), sp, seg=8)
         mesh("nsky", [(-90, 75, -20), (90, 75, -20), (90, 75, 90), (-90, 75, 90)], [(0, 1, 2, 3)], M("nsky", Base_Color=(0, 0, 0), Emission_Color=(.022, .045, .13), Emission_Strength=1.0).m)
         area((-8, 12, 13), (0, 4, 2), 3, 900, (.40, .56, 1)); world((.10, .16, .36), .16)
+        if bare: return dict(parcel=b, ember=o, hot=hot, soil=k.m, hole=(HX, HY), gz=gz)
         A = [(-1, 0, (-1.25, -3.55, .15), (.75, -.5, -.3)), (1, 0, (1.25, -3.55, .15), (-.75, -.5, -.3)), (-1, 1, (-2.7, -1.3, 2.9), (0, -.4, .9)), (1, 1, (2.7, -1.3, 2.9), (0, -.4, .9))]
         pot((-.15, 4.75, .55), 0, True, A[:2]); smoke((HX, HY + .4, -.5), 1.6, 5.0, seed=5, power=.4, col=(1, .5, .25), alpha=.10); c = camera(36, 3.5); look(c, (.1, -8.2, 5.0), (0, 4.0, 2.1)); c.data.dof.focus_distance = 11.6; return
     sky(75, 0, 1.35); sun((math.radians(48), 0, math.radians(-38)), 4.6, (1, .90, .74), .02); area((-7, -8, 9), (0, 3, 1), 7, 420, (1, .95, .88)); world((.55, .72, 1), .55)

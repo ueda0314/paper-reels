@@ -150,7 +150,7 @@ def board(loc=(0, 0, 0), size=(5.6, 3.2, .32), rot=0.0):
 
 
 def knife(loc, rot):
-    e = link(bpy.data.objects.new("knife", None)); st = m_steel(); L, H = 2.7, .62; pts = [(0, 0)]
+    e = link(bpy.data.objects.new("knife", None)); st = plain("blade", (.62, .63, .65), .17, 1.0); L, H = 2.7, .62; pts = [(0, 0)]
     pts = [(0, 0), (.9, -.0), (1.8, .05), (2.35, .2), (L, .5), (2.4, .6), (1.2, H), (0, H)]
     V = []; F = []; n = len(pts)
     for t in (-.022, .022): V += [(x, t * (z / H + .05), z) for x, z in pts]
