@@ -226,6 +226,10 @@ if __name__ == "__main__":
     m = sys.argv[1]
     if m == "video": video(int(sys.argv[2]), int(sys.argv[3]))
     elif m == "audio": audio()
+    elif m == "cover":  # 表紙。一覧（3:4）で上下が切れても文字が残る位置に置く
+        im = load(sys.argv[2]).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 45, 2)); im.paste((6, 6, 10), (0, 0), VN)
+        for t, c, y, sz in (("冷蔵庫の食材で", WH, 335, 104), ("何ができる？", YE, 505, 168)): q = line([(t, c)], sz, stroke=round(sz * .15)); put(im, q, 540, y, min(1, 1030 / q.width))
+        put(im, pill("世界の料理クイズ", 54), 540, 1590); im.save(sys.argv[3], quality=93)
     elif m == "stills":
         for f in map(int, sys.argv[2].split(",")): frame(f).save(f"{sys.argv[3]}/{f:05d}.jpg", quality=90)
     elif m == "mux":
