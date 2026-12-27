@@ -1,10 +1,10 @@
 """本気モード用のフリー音源（incompetech / Kevin MacLeod, CC BY 4.0・クレジット表記が必要）。
-cut(name) が、120 BPM のカット割りに拍をそろえた 20 秒を返す。18 秒（仕上げのカットの頭）に最後の決めが来る。
+cut(曲名, 決めの秒, 長さ) が、120 BPM のカット割りに拍をそろえた曲を返す。「決めの秒」（仕上げのカットの頭）に最後の決めが来る。
 音源は初回に公式サイトから out_bgm/ に落とす（リポジトリには入れない）。"""
 import os, subprocess, urllib.parse, urllib.request
 import numpy as np
 
-SR, HIT, LEN = 48000, 18.0, 20.0
+SR = 48000
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out_bgm")
 URL = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/"
 # 元の BPM, そろえる BPM, 最初の拍の位置(秒), 決めを置く小節（そろえた後）, 曲本来の終わりを使うか
@@ -14,7 +14,8 @@ TRACKS = {"Your Call": (120, 120, .015, 16, False), "RetroFuture Clean": (91, 90
 def credit(n): return f'"{n}" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 License\nhttp://creativecommons.org/licenses/by/4.0/'
 
 
-def cut(n):
+def cut(n, sec_=18.0, len_=20.0):
+    HIT, LEN = sec_, len_
     src, bpm, ph, bar, end = TRACKS[n]; os.makedirs(D, exist_ok=True); f = f"{D}/{n}.mp3"
     if not os.path.exists(f): urllib.request.urlretrieve(URL + urllib.parse.quote(n) + ".mp3", f)
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-af", f"rubberband=tempo={bpm / src}", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout

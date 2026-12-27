@@ -131,9 +131,9 @@ def m_sear():  # 葉を火であぶる
     return up
 
 
-def m_wrap():
-    base = s_wrap(); C = Cam(56, 2.2)
-    def up(f): base(14 + f * 1.15); u = f / 45; d = hh(f, 1.0, 4); C.set(Vector((1.6 - 1.0 * u, -2.6, 3.0)) + d, Vector((0, 1.9, 1.0)) + d * .5, Vector((0, 1.2, 1.1)), .07)
+def m_wrap():  # 葉が左右から閉じるところまで見せる
+    base = s_wrap(); C = Cam(44, 2.8)
+    def up(f): base(10 + f * .72); u = f / 75; d = hh(f, .9, 4); C.set(Vector((1.5 - 1.1 * u, -4.2, 3.9 - .3 * u)) + d, Vector((0, 2.0, 1.05)) + d * .5, Vector((0, 1.4, 1.0)), .05)
     return up
 
 
@@ -197,8 +197,46 @@ def m_finish():
     return up
 
 
+# ---------- 4版: 初見でわからなかった所を補うカット ----------
+def m_hole():  # 庭と穴の引き。ここが庭で、地面に穴があることを見せる
+    base = s_lower(); G = (-.2, 1.0); C = Cam(30, 5.6); em = [n for n in bpy.data.materials["hot"].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].links[0].from_node.inputs if not n.is_linked]; em[0].default_value = .9; area((5, -7, 10), (0, 4, 1), 5, 900, (.50, .64, 1))
+    def up(f): base(f * .35); bpy.data.objects['ember'].data.energy *= .55; u = sm(f / 60); d = hh(f, .8, 6); C.set(Vector((G[0] + 2.6 - 1.4 * u, -8.6 + 1.2 * u, 7.6 - .5 * u)) + d, Vector((G[0], 3.0, 1.0)) + d * .4, Vector((G[0], 2.4, .8)), .03)
+    return up
+
+
+def m_dig():  # 朝。土の中から包みを持ち上げる
+    G = LK.garden(True, True); (hx, hy) = G["hole"]; b = G["parcel"]; soil = G["soil"]
+    for o in list(bpy.data.objects):
+        if o.type == "LIGHT": o.data.energy = 0
+        if o.name.startswith("nsky") or o.name.startswith("ball") and o.data.materials and o.data.materials[0].name.startswith(("spark", "hot")): o.hide_render = True
+    LK.sky(75, 0, 1.35); LK.sun((math.radians(56), 0, math.radians(-38)), 4.2, (1, .86, .66), .02); area((-6, -8, 8), (0, 3, 1), 6, 420, (1, .93, .84)); LK.world((.55, .72, 1), .5)
+    grid(lambda u, v: (4.2 * (u - .5) + hx, 2.9 * (v - .5) + hy, -.62 + .10 * math.sin(u * 23) * math.sin(v * 19) + .05 * math.sin(u * 61 + v * 47)), 60, 44, soil, "fill"); rng = random.Random(9); D = []; top = []
+    for i in range(110): r = rng.uniform(.04, .13); o = ball((0, 0, -9), (r, r * rng.uniform(.7, 1), r * .8), soil, seg=8); o["x"], o["y"], o["t"], o["r"] = rng.uniform(-1.1, 1.1), rng.uniform(-.75, .75), rng.uniform(0, 22), rng.uniform(0, 6); D.append(o)
+    for i in range(46): r = rng.uniform(.03, .08); ball((rng.uniform(-.85, .85), rng.uniform(-.55, .55), .32), (r, r, r * .6), soil, b, seg=8)
+    R = Robot((hx, 4.7, .75)); smoke((hx, hy, .3), 1.1, 2.6, seed=5, power=.5, col=(1, 1, 1), alpha=.08); C = Cam(38, 4.0)
+    def up(f):
+        t = 1 - (1 - lin(f, 0, 24)) ** 2; z = -.55 + 2.0 * t; b.location = (hx, hy + .1 + .3 * t, z); b.rotation_euler = (.05, .05 * math.sin(f * .6) * (1 - t), 0)
+        for o in D: k = max(0, f - o["t"]); z0 = -.55 + 2.0 * (1 - (1 - lin(o["t"], 0, 24)) ** 2); g = max(-.5, z0 - .02 * k * k); o.location = (hx + o["x"] * (1 + .02 * k), hy + o["y"], g if f >= o["t"] else z + .28); o.rotation_euler = (o["r"] + k * .2, o["r"], 0)
+        R.pose(eyes="serious", mouth="flat", serious=True, steam=False, nod=.30 - .12 * t, z=-.25 + .25 * t, L=((hx - 1.42, hy + .8 + .3 * t, z + .25), (.75, -.6, -.2)), R=((hx + 1.42, hy + .8 + .3 * t, z + .25), (-.75, -.6, -.2))); u = f / 30; d = hh(f, 1.2, 7); C.set(Vector((hx - 1.9 + .5 * u, -6.0, 4.0)) + d, Vector((hx, 2.9, 1.45 + .3 * u)) + d * .5, Vector((hx, hy, 1.0)), .04)
+    return up
+
+
+def m_open():  # 包みがひらいて、蒸し上がった肉が出てくる
+    kitchen(mood="serious"); board((0, 1.9, 0), (5.0, 3.0, .32), 0); R = Robot(); P, cv, wet = pork((0, 1.9, B + .52), 1.12); cv.default_value = 1.05; wet.default_value = .9; W = LeafWrap((0, 1.9, B)); area((-3, -.5, 6), (0, 1.8, .6), 1.6, 460, (1, .88, .74)); S1.spot(); smoke((0, 1.9, .9), 1.3, 3.4, seed=6, power=.9, col=(1, .95, .88), alpha=.34); C = Cam(44, 2.8)
+    def up(f):
+        t = 1 - sm(lin(f, 8, 40)); W.set(t); uL, uR = min(1, t * 1.25), max(0, t * 1.25 - .25); a = lambda s, q: (s * (1.21 + 1.8 * math.cos(q * math.pi / 2) - .75 * q), 2.55, B + .55 + 1.35 * math.sin(q * math.pi / 2)); R.pose(eyes="serious", mouth="flat", serious=True, steam=False, nod=.22, L=(a(-1, uL), (.35, -.8, -.45)), R=(a(1, uR), (-.35, -.8, -.45)))
+        u = f / 60; d = hh(f, .8, 9); C.set(Vector((-1.3 + .9 * u, -4.2 + .7 * u, 3.7 - .3 * u)) + d, Vector((0, 2.0, 1.05)) + d * .5, Vector((0, 1.4, 1.0)), -.04)
+    return up
+
+
+def s_quiz2():  # 考える時間のぶん、首を左右にかしげつづける
+    kitchen(); dish(); R = Robot(); cam(*CM); smoke((0, 1.8, .7), .7, 2.2, seed=6, power=.7, col=(1, 1, 1), alpha=.12)
+    def up(f): r = math.sin(f * 2 * math.pi / 84); r = math.copysign(abs(r) ** .5, r) * lin(f, 0, 8); R.pose(eyes="open", mouth="smile", roll=.2 * r, z=bob(f), blink=blink(f, 10, 62, 110, 150), look=(.05 * r, .03), nod=.06, lid=.1 * abs(math.sin(f * .3)), L=((-1.7, 4.3, .8 + .6 * max(0, -r)), (.5, -.7, .3)), R=((1.7, 4.3, .8 + .6 * max(0, r)), (-.5, -.7, .3)))
+    return up
+
+
 N2 = [("hook2", 72, s_hook2), ("g_pork", 36, grab("pork")), ("g_seed", 36, grab("seed")), ("g_orange", 34, grab("orange")), ("g_garlic", 32, grab("garlic")),
-      ("m_eyes", 30, m_eyes), ("m_grab", 45, grab("onion", True)), ("m_chop", 45, m_chop), ("m_face", 30, m_face), ("m_pickle", 45, m_pickle), ("m_sear", 45, m_sear), ("m_wrap", 45, m_wrap), ("m_tie", 30, m_tie),
-      ("m_ember", 30, m_ember), ("m_lower", 45, m_lower), ("m_bury", 45, m_bury), ("m_shred", 45, m_shred), ("m_place", 30, m_place), ("m_finish", 60, m_finish)]
-S1.BORDER.update({n: (0, 1, 0 if n == "g_seed" else .11, .82) for n in ("g_pork", "g_seed", "g_orange", "g_garlic")})  # 冷蔵庫の上と手前は動かないので、2枚目から描かない
-if __name__ == "__main__": S1.run([(n, 0, d, fn, 2) for n, d, fn in N2])
+      ("m_eyes", 30, m_eyes), ("m_grab", 45, grab("onion", True)), ("m_chop", 45, m_chop), ("m_pickle", 45, m_pickle), ("m_sear", 45, m_sear), ("m_wrap", 75, m_wrap), ("m_tie", 30, m_tie),
+      ("m_hole", 60, m_hole), ("m_lower", 60, m_lower), ("m_bury", 45, m_bury), ("m_dig", 30, m_dig), ("m_open", 60, m_open), ("m_shred", 45, m_shred), ("m_place", 30, m_place), ("m_finish", 60, m_finish), ("quiz2", 168, s_quiz2)]  # quiz2 だけ3コマに1回描く
+S1.BORDER["quiz2"] = S1.BORDER["quiz"]; S1.BORDER.update({n: (0, 1, 0 if n == "g_seed" else .11, .82) for n in ("g_pork", "g_seed", "g_orange", "g_garlic")})  # 冷蔵庫の上と手前は動かないので、2枚目から描かない
+if __name__ == "__main__": S1.run([(n, 0, d, fn, 3 if n == "quiz2" else 2) for n, d, fn in N2])

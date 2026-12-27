@@ -7,16 +7,16 @@ TM = json.load(open(f"{O}/timed.json")); T = {s["id"]: s for s in TM["scenes"]};
 FONT = f"{HERE}/../../template/assets/fonts/NotoSansJP.ttf"; _f = {}; YE, WH, RD = (255, 206, 10), (255, 255, 255), (255, 74, 40)
 sm = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u)))
 # カットの順番: (コマの名前, 始まり, 長さ)。長さは scene.py / scene2.py のカットに合わせる
-HK = [("m_eyes", 30), ("m_grab", 45), ("m_chop", 45), ("m_face", 30), ("m_pickle", 45), ("m_sear", 45), ("m_wrap", 45), ("m_tie", 30), ("m_ember", 30), ("m_lower", 45), ("m_bury", 45), ("night", 30), ("m_shred", 45), ("m_place", 30), ("m_finish", 60)]  # 本気モード。15コマ=1拍
-S = [("hook2", 0, 72), ("hello", 72, A("pork")), ("g_pork", A("pork"), A("pork", 36)), ("pork", A("pork", 36), A("seed")), ("g_seed", A("seed"), A("seed", 36)), ("p_seeds", A("seed", 36), A("seed", 66)), ("p_open", A("seed", 66), A("paste")), ("mortar", A("paste"), A("paste", 56)), ("paint", A("paste", 56), A("orange")), ("g_orange", A("orange"), A("orange", 34)), ("orange", A("orange", 34), A("rub")), ("g_garlic", A("rub"), A("rub", 32)), ("rub", A("rub", 32), A("switch")), ("wonder", A("switch"), A("switch", 64)), ("black", A("switch", 64), A("honki"))]
+HK = [("m_eyes", 30), ("m_grab", 45), ("m_chop", 45), ("m_pickle", 45), ("m_sear", 30), ("m_wrap", 75), ("m_tie", 30), ("m_hole", 60), ("m_lower", 60), ("m_bury", 45), ("night", 30), ("m_dig", 30), ("m_open", 60), ("m_shred", 45), ("m_place", 30), ("m_finish", 60)]  # 本気モード。15コマ=1拍
+S = [("hook2", 0, 72), ("hello", 72, A("pork")), ("g_pork", A("pork"), A("pork", 36)), ("pork", A("pork", 36), A("seed")), ("g_seed", A("seed"), A("seed", 36)), ("p_seeds", A("seed", 36), A("seed", 66)), ("p_open", A("seed", 66), A("paste")), ("mortar", A("paste"), A("paste", 54)), ("paint", A("paste", 54), A("orange")), ("g_orange", A("orange"), A("orange", 34)), ("orange", A("orange", 34), A("rub")), ("g_garlic", A("rub"), A("rub", 32)), ("rub", A("rub", 32), A("switch")), ("wonder", A("switch"), A("switch", 64)), ("black", A("switch", 64), A("h_in"))]
 for n_, d_ in HK: S.append((n_, S[-1][2], S[-1][2] + d_))
 assert S[-1][2] == A("quiz"), S[-1]
-S += [("quiz", A("quiz"), A("ans")), ("tada", A("ans"), A("ans", 48)), ("photo1", A("ans", 48), A("name", 45)), ("photo2", A("name", 45), A("end")), ("bye", A("end"), END)]
+S += [("quiz2", A("quiz"), A("ans")), ("tada", A("ans"), A("ans", 48)), ("photo2", A("ans", 48), A("name")), ("photo1", A("name"), A("name", 78)), ("photo3", A("name", 78), A("end")), ("bye", A("end"), END)]
 C0 = {n: a for n, a, _ in S}; HON = {n for n, _ in HK}
 # 寄り方: (始めの倍率, 終わりの倍率, 中心x, 中心y)。本気モードは3Dのカメラが動くので、ここでは寄らない
-Z = dict(hook2=(1.0, 1.10, .5, .5), hello=(1.0, 1.06, .5, .45), g_pork=(1.0, 1.05, .5, .55), g_seed=(1.0, 1.05, .45, .6), g_orange=(1.0, 1.05, .45, .6), g_garlic=(1.0, 1.05, .5, .6), pork=(1.04, 1.12, .5, .60), mortar=(1.0, 1.10, .5, .55), paint=(1.0, 1.08, .45, .5), orange=(1.0, 1.10, .5, .42), rub=(1.06, 1.14, .5, .58), wonder=(1.0, 1.12, .5, .40), quiz=(1.0, 1.08, .5, .45), tada=(1.08, 1.0, .5, .45), bye=(1.0, 1.05, .5, .5))
+Z = dict(hook2=(1.0, 1.10, .5, .5), hello=(1.0, 1.06, .5, .45), g_pork=(1.0, 1.05, .5, .55), g_seed=(1.0, 1.05, .45, .6), g_orange=(1.0, 1.05, .45, .6), g_garlic=(1.0, 1.05, .5, .6), pork=(1.04, 1.12, .5, .60), mortar=(1.0, 1.10, .5, .55), paint=(1.0, 1.08, .45, .5), orange=(1.0, 1.10, .5, .42), rub=(1.06, 1.14, .5, .58), wonder=(1.0, 1.12, .5, .40), quiz2=(1.0, 1.12, .5, .45), tada=(1.08, 1.0, .5, .45), bye=(1.0, 1.05, .5, .5))
 SHAKE = [(C0["pork"] + 12, 16), (C0["m_eyes"] + 8, 14), (C0["m_tie"] + 14, 12), (C0["m_bury"], 8), (C0["m_finish"], 6), (A("ans", 2), 8)]
-WHIP = {"m_chop": 1, "m_face": -1, "m_sear": 1, "m_lower": -1, "m_shred": 1}  # 横に振って切り替えるカット
+WHIP = {"m_chop": 1, "m_sear": 1, "m_hole": -1, "m_shred": 1}  # 横に振って切り替えるカット
 
 
 def font(sz, w=900):
@@ -52,14 +52,18 @@ def put(fr, im, cx, cy, s=1.0, a=1.0):
     fr.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)), im)
 
 
-def serif(t, sz=78):
+def serif(t, sz=118):
     if ("s", t) not in _c:
         f = ImageFont.truetype(f"{HERE}/ShipporiMincho-SemiBold.ttf", sz); gap = 10; w = sum(f.getlength(c) + gap for c in t); im = Image.new("RGBA", (int(w) + 60, sz * 2)); sh = Image.new("L", im.size); x = 30
-        for c in t: ImageDraw.Draw(sh).text((x, sz * .3), c, 255, f, stroke_width=5, stroke_fill=255); x += f.getlength(c) + gap
-        im.putalpha(sh.filter(ImageFilter.GaussianBlur(7))); x = 30
+        for c in t: ImageDraw.Draw(sh).text((x, sz * .3), c, 255, f, stroke_width=12, stroke_fill=255); x += f.getlength(c) + gap
+        im.putalpha(sh.filter(ImageFilter.GaussianBlur(9))); x = 30
         for c in t: ImageDraw.Draw(im).text((x, sz * .3), c, (255, 252, 244, 255), f); x += f.getlength(c) + gap
         _c["s", t] = im
     return _c["s", t]
+
+
+def inset(k, w=560, h=560):
+    im = cel("m_hole", k); r = im.width / 1.0; y = int(im.height * .36); q = im.crop((0, y, im.width, y + int(r))).resize((w, h), Image.LANCZOS).convert("RGBA"); m = Image.new("L", (w, h)); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), 48, 255); q.putalpha(m); ImageDraw.Draw(q).rounded_rectangle((3, 3, w - 4, h - 4), 46, None, (255, 255, 255, 255), 8); return q
 
 
 def pop(k):
@@ -69,23 +73,25 @@ def pop(k):
 
 # 見出し: (出る, 消える, 行, y, 大きさ[, 中心x])
 def ing(no, name, t0, t1, t2, sz=112, y=340): return [(t0, t1, [[(f"材料 {no}", WH)]], 320, 76), (t1, t2, [[(f"材料 {no}", WH)], [(name, YE)]], y, sz)]
-HD = [(6, 72, [[("この食材で", WH)], [("何を作る？", YE)]], 330, 118), (72, A("pork"), [[("材料だけで", WH)], [("料理を当てて", YE)]], 300, 112), *ing(1, "豚のかたまり肉", A("pork"), at("pork", 1.3), A("seed")), *ing(2, "赤い種", A("seed"), at("seed", 1.1), A("seed", 66), 128),
-      (A("seed", 66), at("seed", 3.55), [[("ベニノキ", YE), ("という木の", WH)]], 330, 100), (at("seed", 3.55), A("paste"), [[("実の中に", WH)], [("入っている", YE)]], 330, 118), (A("paste"), C0["paint"], [[("すりつぶして", WH)], [("ペーストに", YE)]], 1328, 104), (C0["paint"], A("orange"), [[("チーズの", YE)], [("色づけにも", YE)]], 1345, 104, 370), *ing(3, "すっぱいオレンジ", A("orange"), at("orange", 1.3), A("rub"), 104),
+HD = [(6, 72, [[("この材料で", WH)], [("何の料理？", YE)]], 330, 118), (72, A("pork"), [[("世界の料理を", WH)], [("当ててみて", YE)]], 300, 112), *ing(1, "豚のかたまり肉", A("pork"), at("pork", 1.3), A("seed")), *ing(2, "赤い種", A("seed"), at("seed", 1.1), A("seed", 66), 128),
+      (A("seed", 66), A("paste"), [[("アチョーテ", WH)], [("ベニノキの実の種", YE)]], 330, 104), (A("paste"), C0["paint"], [[("すりつぶして", WH)], [("ペーストに", YE)]], 1328, 104), (C0["paint"], A("orange"), [[("お肉にぬる", YE)]], 1345, 112), *ing(3, "すっぱいオレンジ", A("orange"), at("orange", 1.3), A("rub"), 104),
       (A("rub"), at("rub", 3.3), [[("材料 4", WH)], [("にんにく・オレガノ・塩", YE)]], 330, 82), (at("rub", 3.3), A("switch"), [[("よく もみこむ", WH)]], 330, 108), (A("switch"), A("switch", 64), [[("チャーシュー？", WH)]], 330, 118),
-      (A("quiz"), A("ans"), [[("何の料理", YE), ("でしょう？", WH)]], 340, 104), (A("ans"), at("ans", 1.6), [[("正解は", WH)]], 300, 124), (at("ans", 1.6), A("name"), [[("メキシコ料理", WH)], [("コチニータ・ピビル", YE)]], 330, 100),
-      (at("name", .7), A("name", 78), [[("ピビル ＝", WH)], [("地面の窯で焼いた", YE)]], 330, 104), (at("name", 2.65), A("end"), [[("世界の料理ベスト100", WH)], [("30位", YE)]], 330, 100), (A("end"), END, [[("どこで", WH)], [("わかった？", YE)]], 300, 124)]
+      (A("quiz"), at("quiz", 1.43), [[("ヒント", WH)], [("メキシコ", YE)]], 330, 128), (at("quiz", 1.43), A("ans"), [[("メキシコの", WH)], [("何の料理？", YE)]], 330, 124), (A("ans"), at("ans", .85), [[("正解は", WH)]], 300, 124), (at("ans", .85), A("name"), [[("メキシコ料理", WH)], [("コチニータ・ピビル", YE)]], 330, 100),
+      (at("name", .7), A("name", 78), [[("ピビル ＝", WH)], [("地面の窯で焼いた", YE)]], 330, 104), (at("name", 2.64), A("end"), [[("世界の料理ベスト100", WH)], [("30位", YE)]], 330, 100), (A("end"), at("end", 1.09), [[("知ってた？", YE)]], 330, 128), (at("end", 1.09), END, [[("食べて", WH)], [("みたい？", YE)]], 300, 128)]
 MEMO = [(at("pork", 1.3), "豚肉"), (at("seed", 1.1), "赤い種"), (at("orange", 1.3), "オレンジ"), (at("rub", 1.4), "にんにく等"), (A("quiz"), "紫玉ねぎ"), (A("quiz"), "バナナの葉")]
-# 本気モードの文字: 小さな明朝体だけ（材料名と時間）
-TAG = [("m_chop", "紫玉ねぎ"), ("m_pickle", "酢漬け"), ("m_sear", "バナナの葉"), ("m_ember", "焼けた石"), ("night", "ひと晩")]
-CAP = {"hook": ["冷蔵庫の食材だけで、", "何の料理か、わかりますか？"], "pork": ["1つめは、", "豚の、かたまり肉。"], "seed": ["2つめは、", "赤い種。", "ベニノキという木の、", "実の中に、入っています。"], "paste": ["すりつぶして、ペーストに。", "チーズの色づけにも、使われます。"], "orange": ["3つめは、", "すっぱいオレンジ。"], "rub": ["にんにくと、オレガノ、塩も入れて、", "よく、もみこみます。"], "switch": ["チャーシュー？", "いいえ。"],
-       "quiz": ["さあ、何の料理でしょう？"], "ans": ["正解は、メキシコの、", "コチニータ・ピビル！"], "name": ["ピビルは、地面の窯で焼いた、という意味。", "世界の料理ベスト100の、30位です。"], "end": ["どこで、わかりましたか？", "コメントで、教えてください。"]}
-KEY = {"hook": ["ナニノ"], "pork": ["ブタノ"], "seed": ["アカイタネ", "ベニ", "ミノ"], "paste": ["チイズノ"], "orange": ["スッパイ"], "rub": ["ヨク"], "switch": ["イイエ"], "ans": ["コチニイタピビル"], "name": ["セカイノ"], "end": ["コメントデ"]}
+# 本気モードの文字: 明朝体で「何をしているか」を書く（出るカット, 文字, 消えるカット）
+TAG = [("m_chop", "紫玉ねぎ", "m_pickle"), ("m_pickle", "酢漬けにする", "m_sear"), ("m_sear", "バナナの葉", "m_wrap"), ("m_wrap", "葉で包む", "m_hole"), ("m_hole", "地面の穴で蒸し焼き", "m_bury"), ("m_bury", "土に埋める", "night"), ("night", "ひと晩", "m_dig"), ("m_dig", "掘り出す", "m_open"), ("m_open", "葉をひらく", "m_shred"), ("m_shred", "手でほぐす", "m_place"), ("m_place", "紫玉ねぎをのせる", "m_finish")]
+CAP = {"hook": ["この材料で作る、", "世界の料理。", "何か、わかりますか？"], "pork": ["1つめは、", "豚の、かたまり肉。"], "seed": ["2つめは、", "赤い種。", "ベニノキという木の、", "実の中に、入っています。"], "paste": ["すりつぶして、ペーストに。", "お肉に、ぬります。"], "orange": ["3つめは、", "すっぱいオレンジ。"], "rub": ["にんにくと、オレガノ、塩も入れて、", "よく、もみこみます。"], "switch": ["チャーシュー？", "いいえ。"],
+       "h_onion": ["紫玉ねぎは、", "酢漬けに。"], "h_wrap": ["バナナの葉で包んで、", "水分をのがさず、", "香りをうつします。"], "h_hole": ["昔ながらの作り方では、", "地面の穴で、蒸し焼きに。"], "h_night": ["土に埋めて、", "ひと晩。"], "h_open": ["掘り出して、", "葉をひらいて、", "手で、ほぐします。"],
+       "quiz": ["ヒントは、メキシコ。", "何の料理でしょう？"], "ans": ["正解は、", "コチニータ・ピビル！"], "name": ["ピビルは、地面の窯で焼いた、という意味。", "世界の料理ベスト100の、30位です。"], "end": ["知っていましたか？", "食べてみたいか、", "コメントで、教えてください。"]}
+KEY = {"hook": ["セカイノ", "ナニカ"], "h_onion": ["スズケ"], "h_wrap": ["スイブン", "カオリ"], "h_hole": ["ジメンノ"], "h_night": ["ヒトバン"], "h_open": ["ハオ", "テデ"], "quiz": ["ナニノ"], "pork": ["ブタノ"], "seed": ["アカイタネ", "ベニ", "ミノ"], "paste": ["オニク"], "orange": ["スッパイ"], "rub": ["ヨク"], "switch": ["イイエ"], "ans": ["コチニイタピビル"], "name": ["セカイノ"], "end": ["タベテ", "コメントデ"]}
 SUB = []
 for i, ls in CAP.items():
-    m = dict((k, t) for k, t in reversed(T[i]["marks"])); ts = [0] + [m[k] for k in KEY.get(i, [])] + [min(T[i]["dur"] + .35, (T[i]["f1"] - T[i]["f0"]) / 30)]; assert len(ts) == len(ls) + 1, i; SUB += [(at(i, a), at(i, b), l) for a, b, l in zip(ts, ts[1:], ls)]
+    ts = [0] + [next(t for m, t in T[i]["marks"] if m.startswith(k)) for k in KEY.get(i, [])] + [min(T[i]["dur"] + .35, (T[i]["f1"] - T[i]["f0"]) / 30)]; assert len(ts) == len(ls) + 1, i; SUB += [(at(i, a), at(i, b), l) for a, b, l in zip(ts, ts[1:], ls)]
+CNT = [A("quiz", 76 + 29 * i) for i in range(3)]
 SRC = [(A("name", 78), END, ["ランキング：TasteAtlas（テイストアトラス）2026/27年版", "世界の伝統料理を集めたサイト。約54万件の評価から平均点順に100品"])]
 # 写真: 名前 → (ファイル, 撮った人とライセンス, 横の中心, 横の動き)
-PH = dict(photo1=("photo2", "Ryan Snyder（CC BY 2.0）", .5, .18), photo2=("photo1", "Jennifer Woodard Maderazo（CC BY 2.0）", .5, -.18), p_seeds=("annatto1", "Misterneedlemouse（CC0）", .5, .1), p_open=("annatto2", "Jyotsna Nag（CC BY 4.0）", .56, .1))
+PH = dict(photo1=("photo2", "Ryan Snyder（CC BY 2.0）", .5, .18), photo2=("photo1", "Jennifer Woodard Maderazo（CC BY 2.0）", .5, -.18), photo3=("photo1", "Jennifer Woodard Maderazo（CC BY 2.0）", .5, .18), p_seeds=("annatto1", "Misterneedlemouse（CC0）", .5, .1), p_open=("annatto2", "Jyotsna Nag（CC BY 4.0）", .56, .1))
 
 _im = {}
 def load(p):
@@ -126,8 +132,8 @@ def base(f):
         elif nx in WHIP and f1 - f <= 4: q = -((4 - (f1 - f) + 1) / 4) ** 2 * WHIP[nx]
         if q: v = abs(q); sh = int(260 * q); b = Image.new("RGB", (W, H)); b.paste(im, (sh, 0)); b.paste(im.crop((0, 0, 1, H)).resize((max(1, sh), H)) if sh > 0 else im.crop((W - 1, 0, W, H)).resize((max(1, -sh), H)), (0 if sh > 0 else W + sh, 0)); im = b.filter(ImageFilter.BoxBlur((70 * v, 0))).filter(ImageFilter.BoxBlur((35 * v, 0)))
     im.paste((6, 6, 10), (0, 0), VN if n in HON else VD)
-    if k < 3 and n in ("quiz", "night"): im = Image.blend(Image.new("RGB", (W, H), (4, 4, 6)), im, (k + 1) / 4)
-    if n in ("tada", "photo1", "photo2", "p_seeds", "p_open") and k < 4: im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 238)), .7 * (1 - k / 4))
+    if k < 3 and n in ("quiz2", "night"): im = Image.blend(Image.new("RGB", (W, H), (4, 4, 6)), im, (k + 1) / 4)
+    if n in ("tada", "photo1", "photo2", "photo3", "p_seeds", "p_open") and k < 4: im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 238)), .7 * (1 - k / 4))
     return im, n, k
 
 
@@ -136,8 +142,13 @@ def frame(f):
     if n == "night":  # 眠りの Z
         for i in range(3):
             q = (f * .022 + i / 3) % 1; put(im, line([("Z", WH)], 60 + 22 * i), 760 + 130 * q + 20 * math.sin(q * 9), 560 - 260 * q, .5 + .7 * q, .85 * math.sin(math.pi * q))
-    for c, t in TAG:
-        if c == n: q = serif(t); d = next(d for a, d in HK if a == n); put(im, q, 540, 1130, 1, min(1, k / 5, (d - k) / 4) * .95)
+    for a, t, b in TAG:
+        if C0[a] <= f < C0[b]: q = serif(t, 118); put(im, q, 540, 1345, min(1, 1010 / q.width), min(1, (f - C0[a] + 1) / 4, (C0[b] - f) / 3))
+    if n == "photo1" and k >= 18:  # 「地面の窯」の言葉に合わせて、穴の場面を小さく見せる
+        s, a = pop(k - 18); put(im, inset(min(58, 2 + k - 18)), 540, 1130, s, a)
+    if n == "quiz2":  # 考える時間
+        for i, t in enumerate(CNT):
+            if t <= f < t + 29: s, a = pop(f - t); put(im, pill(str(3 - i), 120), 900, 620, s, a)
     for t0, t1, ls, y, sz, *cx in HD:
         if t0 <= f < t1:
             s, a = pop(f - t0); lh = sz * 1.32
@@ -177,7 +188,7 @@ def audio():
     def hiss(t, d, g=.10, m=2): k = K(d); add((nz(d) - lp(nz(d), 6)) * np.minimum(1, k / .02) * np.exp(-k / (d * .35)), t, g)
     def boom(t, g=.9): k = K(1.8); add(np.sin(2 * np.pi * (58 * k - 7 * k * k)) * np.exp(-k / .5), t, g); add(lp(nz(.7), 40) * np.exp(-K(.7) / .15), t, g * 2)
     # ふだんの曲: 軽いマリンバ（自作）。本気モードの曲は cook/music.py
-    sw0, q0, a0, h0 = sec(A("switch", 32)), sec(A("quiz")), sec(A("ans")), sec(A("honki")); b = 60 / 126 / 2; ch = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]]; pat = [0, 2, 1, 3, 2, 1, 3, 2]
+    sw0, q0, a0, h0 = sec(A("switch", 32)), sec(A("quiz")), sec(A("ans")), sec(A("h_in")); b = 60 / 126 / 2; ch = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]]; pat = [0, 2, 1, 3, 2, 1, 3, 2]
     for st, en in ((0, sw0), (q0, sec(END))):
         i = 0
         while st + i * b < en - .05:
@@ -203,35 +214,33 @@ def audio():
     # 本気モード: 料理の音を曲の下に小さく重ねる
     boom(Q("m_eyes", 8), .55); hiss(Q("m_eyes", 12), .6, .10); door(Q("m_grab"), .7); plop(Q("m_grab", 15), .2, 200); whoosh(Q("m_grab", 28), .4)
     for f in range(0, 45, 5): add(nz(.03) * np.exp(-K(.03) / .004), Q("m_chop", f), .24); k = K(.10); add(np.sin(2 * np.pi * 190 * k) * np.exp(-k / .02), Q("m_chop", f), .42)
-    for f in range(0, 30, 8): k = K(.10); add(np.sin(2 * np.pi * 190 * k) * np.exp(-k / .02), Q("m_face", f), .25)
+    whoosh(Q("m_dig", 4), .5); [thud(Q("m_dig", f), .4) for f in (3, 9, 14)]; hiss(Q("m_open", 10), 1.2, .12); swish(Q("m_open", 12), .4, .4, 14)
     k = K(1.4); add(lp(nz(1.4), 14) * np.minimum(1, np.minimum(k / .1, (1.4 - k) / .2)) * (1 + .4 * np.sin(2 * np.pi * 11 * k)), Q("m_pickle"), .30); [plop(Q("m_pickle", 4 + 6 * j), .10, 300 + 20 * j) for j in range(6)]
     k = K(1.5); add((lp(nz(1.5), 50) * 1.6 + (nz(1.5) - lp(nz(1.5), 5)) * .10) * np.minimum(1, np.minimum(k / .06, (1.5 - k) / .15)), Q("m_sear"), .75)
     for f in (4, 18, 32): add(nz(.3) * np.abs(np.sin(2 * np.pi * 7 * K(.3))) * np.sin(np.pi * K(.3) / .3), Q("m_wrap", f), .10)
     k = K(.22); add(np.sin(2 * np.pi * (240 * k + 700 * k * k)) * (k / .22), Q("m_tie", 8), .12); thud(Q("m_tie", 14), .6); hiss(Q("m_tie", 15), .5, .12)
-    k = K(4.0); add(lp(nz(4.0), 70) * np.minimum(1, np.minimum(k / .1, (4.0 - k) / 1.2)), Q("m_ember"), 1.0); [add(nz(.02) * np.exp(-K(.02) / .004), Q("m_ember") + q, .16) for q in rng.uniform(0, 2.6, 40)]
+    k = K(4.0); add(lp(nz(4.0), 70) * np.minimum(1, np.minimum(k / .1, (4.0 - k) / 1.2)), Q("m_hole"), 1.0); [add(nz(.02) * np.exp(-K(.02) / .004), Q("m_hole") + q, .16) for q in rng.uniform(0, 2.6, 40)]
     for f in range(0, 44, 7): add(lp(nz(.24), 34) * np.exp(-K(.24) / .06), Q("m_bury", f), 1.5)
     q = K(.8); add(lp(nz(.8), 30) * np.sin(np.pi * q / .8) ** 2 * (1 + .6 * np.sin(2 * np.pi * 24 * q)), Q("night", 2), .8); swish(Q("m_shred", 4), .35, .5, 12); hiss(Q("m_shred"), 1.2, .05); add(mar(1174, 1.2), Q("m_place", 24), .14); boom(Q("m_finish"), .5)
-    boing(P("quiz", 14), .10, 260); boing(P("quiz", 44), .10, 220); k = K(1.8)
+    [add(mar(988, .6), sec(t), .22) for t in CNT]; k = K(1.8)
     for f in (523, 659, 784, 1047): add(np.sin(2 * np.pi * f * k) * np.exp(-k / .5) * np.minimum(1, k / .004), a0, .13)
     add(nz(1.4) * np.exp(-K(1.4) / .35), a0, .035); clank(a0 + .1, .16); popn(P("name", 80), 640, .16); add(mar(1318, .8), P("name", 122), .2)
     for t0, *_ in HD: popn(sec(t0), 640, .07)
     for n, f0, f1 in S[1:]:
         if n in WHIP: whoosh(sec(f0), .6, .3, 16)
-        elif n not in HON and n not in ("black", "photo2"): whoosh(sec(f0), .22)
+        elif n not in HON and n not in ("black", "photo3"): whoosh(sec(f0), .22)
     vo = np.zeros(N)
     for i, s in enumerate(TM["scenes"]):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O}/vo{i}.wav", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout; a = np.frombuffer(r, np.float32); p = int(s["start"] * SR); q = min(N, p + len(a)); vo[p:q] += a[:q - p]
     env = lp(np.abs(vo), 6000); duck = 1 - .5 * np.clip(env / (np.percentile(env[env > 1e-4], 60) + 1e-9), 0, 1); y = vo / np.abs(vo).max() * .88 + np.tanh(x * 1.1) * (.35 + .65 * duck) * .55 + mu * duck * .75
     m = np.asarray(tune_cut(os.environ.get("TUNE", "Your Call"))); L = np.zeros((N, 2)); i0 = int(h0 * SR); e = min(N, i0 + len(m)); L[i0:e] = m[:e - i0]; k = np.arange(N) / SR; L *= np.clip((q0 + .35 - k) / .4, 0, 1)[:, None]
-    y = np.tanh((y[:, None] + L * .62) * 1.05); y = y / np.abs(y).max() * .95
+    y = np.tanh((y[:, None] + L * .62 * (.25 + .75 * duck)[:, None]) * 1.05); y = y / np.abs(y).max() * .95
     w = wave.open(os.environ.get("MIX", f"{O}/mix.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
 
 
 def tune_cut(n):
-    """13小節の曲から3小節ぶん抜き、20秒の本気モードに合わせる（最後の決めが仕上げのカットの頭に来る）。フリー音源は曲名で指定する"""
-    sys.path.insert(0, f"{HERE}/../cook"); import free_music, music
-    if n in free_music.TRACKS: return free_music.cut(n)
-    a = music.tune(n); p, q = 4 * 2 * SR, 7 * 2 * SR; c = 480; r = np.linspace(0, 1, c)[:, None]; return np.concatenate([a[:p - c], a[p - c:p] * (1 - r) + a[q - c:q] * r, a[q:]])
+    """フリー音源を本気モードの長さに合わせる（最後の決めが仕上げのカットの頭に来る）"""
+    sys.path.insert(0, f"{HERE}/../cook"); import free_music; return free_music.cut(n, sec_=(C0["m_finish"] - A("h_in")) / 30, len_=(A("quiz") - A("h_in")) / 30)
 
 
 def video(i, n):
