@@ -153,7 +153,7 @@ def frame(f):
             for j, l in enumerate(ls): q = line([(l, WH)], 27, stroke=4, w=700, sp=0); put(im, q, 540, 1655 + j * 40, min(1, 1030 / q.width))
     if n in PH: put(im, line([(("写真：" if n.startswith("p_") else "実物の写真：") + PH[n][1], WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
     if n == "bye":
-        put(im, line([("曲：“Your Call” Kevin MacLeod (incompetech.com)　CC BY 4.0", WH)], 21, stroke=4, w=600, sp=0), 540, 1705)
+        put(im, line([("曲：“Your Call” Kevin MacLeod (incompetech.com)　CC BY 4.0", WH)], 21, stroke=4, w=600, sp=0), 540, 1790)
         put(im, line([("音声：" + TM["credit"] + "　※3DとAIで制作したイメージです", WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
     return im
 
