@@ -152,7 +152,9 @@ def frame(f):
         if ls and t0 <= f < t1:
             for j, l in enumerate(ls): q = line([(l, WH)], 27, stroke=4, w=700, sp=0); put(im, q, 540, 1655 + j * 40, min(1, 1030 / q.width))
     if n in PH: put(im, line([(("写真：" if n.startswith("p_") else "実物の写真：") + PH[n][1], WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
-    if n == "bye": put(im, line([("音声：" + TM["credit"] + "　※3DとAIで制作したイメージです", WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
+    if n == "bye":
+        put(im, line([("曲：“RetroFuture Clean” Kevin MacLeod (incompetech.com)　CC BY 4.0", WH)], 21, stroke=4, w=600, sp=0), 540, 1705)
+        put(im, line([("音声：" + TM["credit"] + "　※3DとAIで制作したイメージです", WH)], 25, stroke=4, w=600, sp=0), 540, 1745)
     return im
 
 
@@ -220,7 +222,7 @@ def audio():
     for i, s in enumerate(TM["scenes"]):
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O}/vo{i}.wav", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout; a = np.frombuffer(r, np.float32); p = int(s["start"] * SR); q = min(N, p + len(a)); vo[p:q] += a[:q - p]
     env = lp(np.abs(vo), 6000); duck = 1 - .5 * np.clip(env / (np.percentile(env[env > 1e-4], 60) + 1e-9), 0, 1); y = vo / np.abs(vo).max() * .88 + np.tanh(x * 1.1) * (.35 + .65 * duck) * .55 + mu * duck * .75
-    m = np.asarray(tune_cut(os.environ.get("TUNE", "funk"))); L = np.zeros((N, 2)); i0 = int(h0 * SR); e = min(N, i0 + len(m)); L[i0:e] = m[:e - i0]; k = np.arange(N) / SR; L *= np.clip((q0 + .35 - k) / .4, 0, 1)[:, None]
+    m = np.asarray(tune_cut(os.environ.get("TUNE", "RetroFuture Clean"))); L = np.zeros((N, 2)); i0 = int(h0 * SR); e = min(N, i0 + len(m)); L[i0:e] = m[:e - i0]; k = np.arange(N) / SR; L *= np.clip((q0 + .35 - k) / .4, 0, 1)[:, None]
     y = np.tanh((y[:, None] + L * .62) * 1.05); y = y / np.abs(y).max() * .95
     w = wave.open(os.environ.get("MIX", f"{O}/mix.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
 
