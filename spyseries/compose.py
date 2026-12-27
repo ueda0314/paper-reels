@@ -109,4 +109,4 @@ if __name__ == "__main__":
         for f in range(E * i // n, E * (i + 1) // n): p.stdin.write(frame(f).tobytes())
         p.stdin.close(); assert p.wait() == 0
     else:
-        open(f"{O}/list.txt", "w").write("".join(f"file part{i}.mp4\n" for i in range(int(sys.argv[3])))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", f"{O}/list.txt", "-i", f"{O}/mix.wav", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", f"{O}/ep{EP}.mp4"], check=True)
+        open(f"{O}/list.txt", "w").write("".join(f"file part{i}.mp4\n" for i in range(int(sys.argv[3])))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", f"{O}/list.txt", "-i", f"{O}/mix.wav", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-2,aresample=48000,alimiter=limit=0.8:level=false", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", f"{O}/ep{EP}.mp4"], check=True)
