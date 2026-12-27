@@ -2,12 +2,12 @@
 import json, math, os, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from script import WHO
+from script import RECAP, ROLE, TAG, WHO
 cv2.setNumThreads(1); H_ = os.path.dirname(os.path.abspath(__file__)); W, H = 1080, 1920; EP = sys.argv[1]; O = f"{H_}/out/ep{EP}"; T = json.load(open(f"{O}/timed.json")); FPS, S = T["fps"], T["shots"]
 F = f"{H_}/../blender3d/spy/fonts"; JP, LA, NS = f"{F}/ShipporiMincho-ExtraBold.ttf", f"{F}/ShipporiMincho-ExtraBold-Latin.ttf", f"{H_}/../template/assets/fonts/NotoSansJP.ttf"
 ez = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u))); _f, _t = {}, {}; hexc = lambda s: tuple(int(s[i:i + 2], 16) for i in (1, 3, 5))
-INDOOR = {"knock", "vault", "dash", "take", "flick", "boss", "slide", "plat", "want", "open", "foot", "many", "trace", "reward", "platrun", "gait", "jump", "tunnel", "dive", "code", "hand", "who", "job", "ask", "nagi2", "plan", "plan2", "enter", "shut", "wait", "made", "erase", "why", "break", "block", "press", "cellin", "sorry", "knock2", "sister", "count", "alone2", "row", "tsu2", "ready", "doors", "flood", "which", "snatch", "shut5", "dawn", "trust"}
-CCTV = {"nagi": .5, "stamp": 1, "many": 1, "hand": 1}; HIT = {"turn", "alert", "car", "ring", "platrun", "gait", "spot", "caught", "break", "press", "street5", "alert5", "wall5", "who", "stamp", "hand", "chase", "leap", "rleap", "pov", "pov5"}
+INDOOR = {"knock", "vault", "dash", "take", "flick", "boss", "slide", "plat", "want", "open", "foot", "many", "trace", "reward", "platrun", "gait", "jump", "tunnel", "dive", "code", "hand", "who", "job", "ask", "nagi2", "plan", "plan2", "enter", "shut", "wait", "made", "erase", "why", "break", "block", "press", "cellin", "sorry", "knock2", "sister", "count", "alone2", "row", "tsu2", "ready", "doors", "flood", "which", "coat5", "grab5", "snatch", "palm", "idea0", "knock5", "shut5", "dawn", "trust"}
+CCTV = {"nagi": .5, "stamp": 1, "many": 1, "hand": 1}; HIT = {"turn", "alert", "car", "ring", "platrun", "gait", "spot", "caught", "break", "press", "street5", "alert5", "wall5", "who", "stamp", "hand", "chase", "leap", "rleap", "pov", "pov5", "coat", "palm", "grab5"}
 
 
 def fnt(p, s, w=700):
@@ -45,12 +45,15 @@ def rain_layer():
 RAIN = [rain_layer() for _ in range(9)]; SCAN = np.zeros((H, W, 3), np.uint8); SCAN[::6] = 26; SCAN[1::6] = 26
 
 
+FIRST = {}
+for q_ in S:
+    for l_ in q_["lines"]: FIRST.setdefault(l_["who"], (q_["id"], l_["at"]))
 def caption(im, s, k):
     t = k / FPS
     for l in s["lines"]:
         for a, b, c in l["cap"]:
             if l["at"] + a <= t < l["at"] + b + (.10 if b >= l["dur"] - .01 else 0):
-                col = hexc(WHO[l["who"]][4]); n = sum(1 if ord(x) > 255 else .56 for x in c); sz = int(min(86, 960 / max(1, n * 1.02))); u = (t - l["at"] - a) * FPS; put(im, text(c, sz, .01, col), W / 2, 1400, 1, .92 + .08 * min(1, (u + 1) / 3)); put(im, text(l["who"], 34, .12, col, w=700), W / 2, 1400 - sz * .5 - 52, .92)
+                col = hexc(WHO[l["who"]][4]); n = sum(1 if ord(x) > 255 else .56 for x in c); sz = int(min(86, 960 / max(1, n * 1.02))); u = (t - l["at"] - a) * FPS; put(im, text(c, sz, .01, col), W / 2, 1400, 1, .92 + .08 * min(1, (u + 1) / 3)); new = FIRST[l["who"]] == (s["id"], l["at"]) and l["who"] in ROLE; put(im, text(l["who"] + ("　" + (ROLE[l["who"]] if (l["who"], T["ep"] > 3) != ("ツバメ", True) else "元・保安局の夜勤") if new else ""), 48 if new else 40, .06 if new else .12, col, w=800 if new else 700), W / 2, 1400 - sz * .5 - (58 if new else 52), .97)
 
 
 def frame(f):
@@ -74,9 +77,22 @@ def frame(f):
         else: put(im, text("消えた60秒", 150, .04, (255, 255, 255), True), 540, 850, a); put(im, text("完", 120, 0, (255, 210, 122), True), 540, 1060, a)
         who = list(dict.fromkeys("VOICEVOX:" + WHO[l["who"]][6] for q in S for l in q["lines"])); L = [who[i:i + 2] for i in range(0, len(who), 2)]; put(im, text("この物語はフィクションです", 30, .04, (200, 210, 218), w=600), 540, 1330, a)
         for j, l in enumerate(L): put(im, text("　".join(l), 30, .02, (200, 210, 218), w=600), 540, 1390 + j * 50, a)
-    if s["timer"]:
+    if s["timer"] and not (T["ep"] in RECAP and f < 96):
         a, b = s["timer"]; v = max(0, a + (b - a) * k / max(1, N - 1)); red = v < 10; c = (255, 92, 72) if red else (240, 246, 250); im[190:392, 250:830] = (im[190:392, 250:830] * PLATE).astype(np.uint8); put(im, text("監視停止　残り", 34, .12, c, w=700), 540, 236); put(im, text(f"00:{int(v):02d}.{int(v * 10) % 10}", 108, 0, c), 540, 318, 1, 1 + (.05 * math.exp(-(f % 12) / 3) if red else 0))
     if n in CCTV and n != "nagi": put(im, text("● 記録", 44, .06, (255, 100, 84), w=700), 190, 250); put(im, text(f"00:00:{dict(stamp=18, hand=52).get(n, 20) + int(t):02d}", 44, .02, (225, 240, 248), w=700), 860, 250)
+    kind, tg, ty = (*TAG.get((T["ep"], n), (None, None)), None)[:3]; a = min(1, (k + 1) / 4)
+    if kind == "place": put(im, text(tg, 72, .06, (255, 236, 190)), 540, ty or (470 if s["timer"] else 370 if n in CCTV else 320), a)
+    elif kind == "big": put(im, text(tg, 78, .03, (255, 226, 120)), 540, 470 if s["timer"] else 400, a, 1.12 - .12 * min(1, k / 5))
+    elif kind == "sfx":
+        L = s["lines"]; t0 = L[0]["at"] + L[0]["dur"] + .05 if L else .7
+        for j, (w_, v) in enumerate(zip(tg.split("　"), (0, .35, .60))):
+            u = (t - t0 - v) * FPS
+            if u >= 0: put(im, text(w_, 112, .02, (255, 255, 255)), 250 + 290 * j, 560 - 40 * (j % 2), min(1, max(0, (t0 + 1.9 - t) * 6)), 1 + .35 * math.exp(-u / 2.5))
+    elif kind == "code":
+        c = tg[:max(0, min(4, int((t - .15) / .17) + 1))]; put(im, text("暗証番号", 40, .1, (200, 225, 235), w=700), 540, 360, a); put(im, text(c + "_" * (4 - len(c)), 130, .16, (120, 255, 170) if len(c) == 4 else (255, 255, 255)), 540, 470, a)
+    if T["ep"] in RECAP and f < 96:
+        a = min(1, (f + 1) / 5) * min(1, (96 - f) / 6); im[150:372] = (im[150:372] * (1 - .6 * a)).astype(np.uint8)
+        for j, l in enumerate(RECAP[T["ep"]].split("|")): put(im, text(l, 44, .02, (255, 236, 190), w=700), 540, 222 + 76 * j, a)
     caption(im, s, k)
     if f < 4 and T["ep"] != 1: im = cv2.convertScaleAbs(im, alpha=(f + 1) / 5)
     if f > T["frames"] - 12: im = cv2.convertScaleAbs(im, alpha=(T["frames"] - f) / 12)

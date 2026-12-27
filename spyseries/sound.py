@@ -47,7 +47,7 @@ def drive(t0, t1, lvl=1.0, full=True):
         elif k % 4 == 2: tick(t, .12, k % 8 == 2)
         i += 1
 
-BED = {**dict.fromkeys("chase run slide car train doors".split(), "drive"), **dict.fromkeys("tense alarm ring build cams lamps walk metro cube light".split(), "pulse"), **dict.fromkeys("sad knock mystery heart glitch wind pad quiet zero hit door trainhit".split(), "dark"), **dict.fromkeys("hope dawn reveal fin".split(), "warm"), **dict.fromkeys("title end leap".split(), "none")}
+BED = {**dict.fromkeys("chase run slide car train doors".split(), "drive"), **dict.fromkeys("tense alarm ring build cams lamps walk metro cube light coat".split(), "pulse"), **dict.fromkeys("sad knock mystery heart glitch wind pad quiet zero hit door trainhit".split(), "dark"), **dict.fromkeys("hope dawn reveal fin".split(), "warm"), **dict.fromkeys("title end leap".split(), "none")}
 groups = []
 for s in S:
     b = BED[s["sfx"] or "pad"]; a, e = s["f0"] / FPS, s["f1"] / FPS
@@ -64,7 +64,7 @@ for b, a, e in groups:
             d = min(4.0, e - t); ch = (DARK if b == "dark" else WARM)[i % 4]; pad(t, ch, d + .7, .15 if b == "dark" else .17, 520 if b == "dark" else 1100)
             for j in range(int(d / (1.0 if b == "warm" else 2.0))): bell(t + j * (1.0 if b == "warm" else 2.0) + .02, MEL[(i * 2 + j) % 8] * (1 if b == "warm" else .5), .10 if b == "warm" else .07)
             t += d; i += 1
-OUT = {"hook", "title", "city", "cams", "nagi", "radio", "alert", "turn", "chase", "pov", "leap", "car", "ring", "face", "back", "gone", "empty", "trick", "stamp", "meet", "face2", "alive", "goal", "joke", "spot", "rrun", "rleap", "plead", "doubt", "caught", "alone", "idea", "street5", "alert5", "pov5", "ring5", "open5", "wall5", "look5", "no5", "shield", "fade5", "saw", "cams5", "after"}
+OUT = {"coat", "faces5", "dad5", "idea", "hook", "title", "city", "cams", "nagi", "radio", "alert", "turn", "chase", "pov", "leap", "car", "ring", "face", "back", "gone", "empty", "trick", "stamp", "meet", "face2", "alive", "goal", "joke", "spot", "rrun", "rleap", "plead", "doubt", "caught", "alone", "idea", "street5", "alert5", "pov5", "ring5", "open5", "wall5", "look5", "no5", "shield", "fade5", "saw", "cams5", "after"}
 for n_, s in enumerate(S):
     a, e, x, n = s["f0"] / FPS, s["f1"] / FPS, s["sfx"], s["id"]; d = e - a
     if n in OUT: add(flt(nz(d + .1), [700, 9000], "band") * env(T(d + .1), .05, .05, d + .1), a, .035, -.5, .1); add(flt(nz(d + .1), [700, 9000], "band") * env(T(d + .1), .05, .05, d + .1), a, .035, .5, .1)
@@ -91,13 +91,14 @@ for n_, s in enumerate(S):
     elif x == "glitch": glitch(a + .3, 1.2, .22); hum(a, d, .08)
     elif x == "knock":
         L = s["lines"]; t0 = (a + L[0]["at"] + L[0]["dur"] + .05) if L else a + .7; [knock(t0 + v, .85) for v in (0, .35, .60)]
+    elif x == "coat": whoosh(a + d * .38, .7, .7, 250, 5000); snap(a + d * .5, .4)
     elif x == "door": u = {"shut": .92, "block": .6, "shut5": 2.05, "cellin": .05}.get(n, .3); add(flt(nz(.5), [300, 2500], "band") * env(T(.5), .1, .05, .5), a + u - .45, .25, -.3, .4); clang(a + u, .9)
     elif x == "doors": [clang(a + .5 + i * .09, .35) for i in range(9)]; [beep(a + .45 + i * .09, 1320, .08) for i in range(9)]
     elif x == "lamps": [(tick(a + .25 + i * .13, .3), taiko(a + .25 + i * .13, .3, 120)) for i in range(10)]
     elif x == "wind": add(flt(nz(d), [200, 900], "band") * (1 + .6 * np.sin(2 * np.pi * .4 * T(d))) * env(T(d), .2, .3, d), a, .25, 0, .4); boom(a, .5)
     elif x == "metro": add(flt(nz(d), [60, 500], "band") * env(T(d), .3, .3, d), a, .22, 0, .5); beep(a + .1, 880, .12, .25); beep(a + .4, 1108, .12, .4)
     elif x == "walk": [step(a + .2 + i * .52, .3, (-.2, .2)[i % 2]) for i in range(int((d - .3) / .52))]
-    elif x == "reveal" and n == "wall5": boom(a, .9); [bell(a + .3 + i * .1, MEL[i % 8] * (1 + i // 8), .06, 1.5) for i in range(24)]
+    elif x == "reveal" and n in ("wall5", "faces5"): boom(a, .9); [bell(a + .3 + i * .1, MEL[i % 8] * (1 + i // 8), .06, 1.5) for i in range(24)]
     if n == "trick": pass
     if n_ + 1 < len(S) and S[n_ + 1]["sfx"] in ("title", "hit") and x not in ("leap", "title"): riser(max(a, e - 1.1), e - .02, .26)
     if s["timer"]: [tick(a + i * .5, .13, i % 2 == 0) for i in range(int(d / .5))]
