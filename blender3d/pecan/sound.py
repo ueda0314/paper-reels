@@ -109,8 +109,8 @@ pluck(t + .35, 86, .10, .2, 2.6)
 S = json.load(open(f"{H}/script.json")); voice = np.zeros(len(dry)); duck = np.ones(len(dry))
 for i, l in enumerate(S["lines"]):
     with wave.open(f"{O}/vo{i}.wav") as f: v = np.frombuffer(f.readframes(f.getnframes()), np.int16) / 32768
-    v = flt(v, 80, "high"); v = v / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)) * .145; a = int(at(*l["at"]) * SR); voice[a:a + len(v)] += v; duck[max(0, a - 2400):a + len(v) + 4800] = .50
-duck = flt(np.r_[np.ones(SR), duck], 5, "low", 1)[SR:]; ir = rng.standard_normal((int(2.4 * SR), 2)) * np.exp(-np.arange(int(2.4 * SR)) / SR / .5)[:, None]; ir = np.c_[flt(ir[:, 0], [250, 6000], "band"), flt(ir[:, 1], [250, 6000], "band")]; ir /= np.sqrt((ir ** 2).sum(0)); L = len(dry)
+    v = flt(v, 80, "high"); v = v / np.sqrt(np.mean(v[np.abs(v) > .02] ** 2)) * .145; a = int(at(*l["at"]) * SR); big = l["kind"] == "big"; voice[a:a + len(v)] += v * (1.3 if big else 1); duck[max(0, a - 2400):a + len(v) + 4800] = .30 if big else (.40 if l["kind"] == "line" else .50)  # 追ってくるものの名前は、衝撃音に負けないように
+duck = flt(np.r_[np.ones(SR), duck], 9, "low", 1)[SR:]; ir = rng.standard_normal((int(2.4 * SR), 2)) * np.exp(-np.arange(int(2.4 * SR)) / SR / .5)[:, None]; ir = np.c_[flt(ir[:, 0], [250, 6000], "band"), flt(ir[:, 1], [250, 6000], "band")]; ir /= np.sqrt((ir ** 2).sum(0)); L = len(dry)
 rv = np.c_[fftconvolve(wet[:, 0], ir[:, 0])[:L], fftconvolve(wet[:, 1], ir[:, 1])[:L]]; late = np.zeros(L); late[int(at("popen") * SR):] = 1; m = (dry + rv * .55) * duck[:, None] * np.where(late > 0, 1.15, .52)[:, None]
 vr = np.c_[fftconvolve(voice, ir[:, 0])[:L], fftconvolve(voice, ir[:, 1])[:L]] * .07; m = m + voice[:, None] + vr; m = np.tanh(m * 1.05); m = m[:N]; f = int(1.1 * SR); m[-f:] *= np.cos(np.linspace(0, np.pi / 2, f))[:, None] ** 1.2; m *= .89 / np.abs(m).max()
 with wave.open(f"{O}/mix.wav", "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((m * 32767).astype(np.int16).tobytes())

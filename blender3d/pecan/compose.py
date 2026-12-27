@@ -6,7 +6,7 @@ import grade
 from shots import CUTS, END, FPS, SHOTS
 H_ = os.path.dirname(os.path.abspath(__file__)); O = f"{H_}/out"; W, H = 1080, 1920
 NS, MB, MK = f"{H_}/../../template/assets/fonts/NotoSansJP.ttf", f"{H_}/fonts/ZenMaruGothic-Bold.ttf", f"{H_}/fonts/ZenMaruGothic-Black.ttf"
-NAMES = [c[0] for c in CUTS]; NIGHT = NAMES[:12]; SUNSET = {"home": .8, "ptable": .35, "ppizza": .12}; EXPO = {"prun": 1.35, "home": 1.10, "mirror": 1.0}
+NAMES = [c[0] for c in CUTS]; NIGHT = NAMES[:12]; SUNSET = {"home": .8, "ptable": .35, "ppizza": .12}; EXPO = {"prun": 1.35, "face": 1.25, "home": 1.10, "mirror": 1.0}
 ez = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u))); _f, _t, _g = {}, {}, {}
 
 
@@ -61,7 +61,7 @@ S = json.load(open(f"{H_}/script.json"))["lines"]; VO = lambda i: float(subproce
 CARDS = []
 for i, l in enumerate(S):
     n, d = l["at"]; t = SHOTS[n][0] / FPS + d
-    if l["cap"]: e = SHOTS[n][1] / FPS if l["kind"] == "big" else min(t + VO(i) + (.55 if l["kind"] == "soft" else .35), SHOTS[n][1] / FPS - (.0 if l["kind"] == "line" else .10)); CARDS.append((round(t * FPS), round(e * FPS), l["cap"], l["kind"]))
+    if l["cap"]: e = SHOTS[n][1] / FPS if l["kind"] == "big" else min(t + VO(i) + (.55 if l["kind"] == "soft" else .35), SHOTS[n][1] / FPS - (.0 if l["kind"] == "line" else .10)); CARDS.append((round(t * FPS), round(e * FPS), l["cap"], l["kind"], l.get("y", 1440 if l["kind"] == "soft" else 1400)))
 PUNCH = {"face": .10, "coin": .09, "pclock": .09, "cap": .09, "mirror": .09, "ptrophy": .09, "swarm": .10}
 XF = 7  # 後半のカットは、前後をなじませてつなぐ
 
@@ -81,17 +81,17 @@ def frame(f):
         if f1 - f <= half and n != "home": m = NAMES[i + 1]; u = .5 * (half - (f1 - f) + 1) / half * .9; im = cv2.addWeighted(im, 1 - u, picture(m, 0), u, 0)
         if n == "popen": u = 1 - ez((k - 5) / 34); im = cv2.addWeighted(im, 1 - u, np.full_like(im, (255, 252, 242)), u, 0)
         im = im.copy()
-    for t0, t1, ls, kd in CARDS:
+    for t0, t1, ls, kd, cy in CARDS:
         if not t0 <= f < t1: continue
         u, r = f - t0, t1 - f
         if kd == "big":
             z = 1 + 1.1 * math.exp(-u / 1.5); jx, jy = 5 * math.sin(f * 2.3), 5 * math.cos(f * 3.1); sz = {2: 300, 3: 250, 5: 186}[len(ls[0])]; put(im, text(ls[0], sz, NS, .03, (255, 214, 64), (28, 8, 0), .9, 12), 540 + jx, 1370 + jy, min(1, (u + 1) / 3), z * (1 + .0012 * u))
         elif kd == "line":
             a = min(1, (u + 1) / 4) * min(1, r / 4)
-            for j, l in enumerate(ls): put(im, text(l, 92 if len(l) < 10 else 82, NS, .05, w=800), 540, 1400 + (j - (len(ls) - 1) / 2) * 128, a)
+            for j, l in enumerate(ls): put(im, text(l, 92 if len(l) < 10 else 82, NS, .05, w=800), 540, cy + (j - (len(ls) - 1) / 2) * 128, a)
         else:
             a = ez((u + 1) / 9) * min(1, r / 6); s = min(94, int(900 / (len(ls[0]) * 1.06)))
-            put(im, text(ls[0], s, MB, .06, (255, 255, 255), (52, 58, 34), .72), 540, 1440 + 14 * (1 - ez(u / 14)), a)
+            put(im, text(ls[0], s, MB, .06, (255, 255, 255), (52, 58, 34), .72), 540, cy + 14 * (1 - ez(u / 14)), a)
     if n == "home":
         a = ez((k - 9) / 12); y = 14 * (1 - ez((k - 9) / 18)); c, sd = (255, 255, 255), (96, 58, 40)
         put(im, text("カエル", 34, MB, .16, c, sd, .75), 540 - 78, 246 + y, a); put(im, text("帰る場所", 76, MB, .10, c, sd, .75), 540, 318 + y, a)
@@ -105,7 +105,7 @@ if __name__ == "__main__":
         os.makedirs(sys.argv[3], exist_ok=True)
         for f in map(int, sys.argv[2].split(",")): cv2.imwrite(f"{sys.argv[3]}/{f:04d}.jpg", frame(f)[..., ::-1], [1, 92])
     elif m == "video":
-        i, n = int(sys.argv[2]), int(sys.argv[3]); p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "12M", "-bufsize", "18M", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{O}/part{i}.mp4"], stdin=subprocess.PIPE)
+        i, n = int(sys.argv[2]), int(sys.argv[3]); p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-maxrate", "7M", "-bufsize", "12M", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{O}/part{i}.mp4"], stdin=subprocess.PIPE)
         for f in range(END * i // n, END * (i + 1) // n): p.stdin.write(frame(f).tobytes())
         p.stdin.close(); assert p.wait() == 0
     elif m == "mux":
