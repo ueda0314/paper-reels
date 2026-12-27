@@ -222,12 +222,14 @@ def audio():
     env = lp(np.abs(vo), 6000); duck = 1 - .5 * np.clip(env / (np.percentile(env[env > 1e-4], 60) + 1e-9), 0, 1); y = vo / np.abs(vo).max() * .88 + np.tanh(x * 1.1) * (.35 + .65 * duck) * .55 + mu * duck * .75
     m = np.asarray(tune_cut(os.environ.get("TUNE", "funk"))); L = np.zeros((N, 2)); i0 = int(h0 * SR); e = min(N, i0 + len(m)); L[i0:e] = m[:e - i0]; k = np.arange(N) / SR; L *= np.clip((q0 + .35 - k) / .4, 0, 1)[:, None]
     y = np.tanh((y[:, None] + L * .62) * 1.05); y = y / np.abs(y).max() * .95
-    w = wave.open(f"{O}/mix.wav", "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
+    w = wave.open(os.environ.get("MIX", f"{O}/mix.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
 
 
 def tune_cut(n):
-    """13小節の曲から3小節ぶん抜き、20秒の本気モードに合わせる（最後の決めが仕上げのカットの頭に来る）"""
-    sys.path.insert(0, f"{HERE}/../cook"); import music; a = music.tune(n); p, q = 4 * 2 * SR, 7 * 2 * SR; c = 480; r = np.linspace(0, 1, c)[:, None]; return np.concatenate([a[:p - c], a[p - c:p] * (1 - r) + a[q - c:q] * r, a[q:]])
+    """13小節の曲から3小節ぶん抜き、20秒の本気モードに合わせる（最後の決めが仕上げのカットの頭に来る）。フリー音源は曲名で指定する"""
+    sys.path.insert(0, f"{HERE}/../cook"); import free_music, music
+    if n in free_music.TRACKS: return free_music.cut(n)
+    a = music.tune(n); p, q = 4 * 2 * SR, 7 * 2 * SR; c = 480; r = np.linspace(0, 1, c)[:, None]; return np.concatenate([a[:p - c], a[p - c:p] * (1 - r) + a[q - c:q] * r, a[q:]])
 
 
 def video(i, n):
