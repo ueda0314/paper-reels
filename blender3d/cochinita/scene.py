@@ -79,10 +79,10 @@ def s_mortar():
 
 
 def s_paint():
-    day(); R = Robot(); cam(*CF); P, cv, wet = pork((-.1, 1.8, B + .5), 1.25); ch = cheese((1.05, .15, 0), -2.2, .62); mp = m_paste(); br = empty("br"); tube([(0, 0, .55), (0, 0, 2.0)], .09, m_oak(), br); lathe([(.001, -.02), (.10, 0), (.17, .3), (.15, .55), (.001, .58)], mp, parent=br)
+    day(); R = Robot(); cam(*CF); P, cv, wet = pork((-.1, 1.8, B + .5), 1.25); mp = m_paste(); br = empty("br"); tube([(0, 0, .55), (0, 0, 2.0)], .09, m_oak(), br); lathe([(.001, -.02), (.10, 0), (.17, .3), (.15, .55), (.001, .58)], mp, parent=br)
     def up(f):
         t = lin(f, 0, 78); cv.default_value = .05 + 1.0 * t; wet.default_value = .3 + .3 * t; s = math.sin(f * .55); x, y = -.1 + .95 * s, 1.55 + .45 * math.sin(f * .16); br.location = (x, y, B + 1.02 - .22 * abs(s)); br.rotation_euler = (-.25, .45 * math.cos(f * .55), 0); h = (x + .35 * math.cos(f * .55), y + .55, B + 2.35)
-        ch.location = (1.05, .15, fall(f, 34, 0, 5, 9, .35)); R.pose(eyes="happy", z=bob(f), roll=.07 * s, nod=.15, R=(h, (-.1, -.5, -.8)), L=((-1.75, 2.6, B + .7), (.8, -.6, -.2)))
+        R.pose(eyes="happy", z=bob(f), roll=.07 * s, nod=.15, R=(h, (-.1, -.5, -.8)), L=((-1.75, 2.6, B + .7), (.8, -.6, -.2)))
     return up
 
 
@@ -287,7 +287,7 @@ def run(SHOTS):
         if want != ["all"] and name not in want: continue
         fr = list(range(0, f1 - f0, step * int(os.environ.get("SKIP", 1))))
         if len(sys.argv) > 3: fr = [int((f1 - f0 - 1) * float(u)) // step * step for u in sys.argv[3].split(",")]
-        fr = [f for f in fr if not os.path.exists(f"{out}/{name}_{f:03d}.jpg")]
+        fr = [f for f in fr if not os.path.exists(f"{out}/{name}_{f:03d}.jpg")]; pi, pn = map(int, os.environ.get("PART", "0/1").split("/")); fr = fr[pi::pn]
         if not fr or time.time() - t00 > lim: continue
         t = time.time(); sc = reset(); up = fn(); setup(sc); tb = time.time() - t; n = 0
         bx = BORDER.get(name); base = f"{out}/{name}_000.jpg"
