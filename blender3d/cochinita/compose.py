@@ -234,7 +234,10 @@ def audio():
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{O}/vo{i}.wav", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout; a = np.frombuffer(r, np.float32); p = int(s["start"] * SR); q = min(N, p + len(a)); vo[p:q] += a[:q - p]
     env = lp(np.abs(vo), 6000); duck = 1 - .5 * np.clip(env / (np.percentile(env[env > 1e-4], 60) + 1e-9), 0, 1); y = vo / np.abs(vo).max() * .88 + np.tanh(x * 1.1) * (.35 + .65 * duck) * .55 + mu * duck * .75
     m = np.asarray(tune_cut(os.environ.get("TUNE", "Your Call"))); L = np.zeros((N, 2)); i0 = int(h0 * SR); e = min(N, i0 + len(m)); L[i0:e] = m[:e - i0]; k = np.arange(N) / SR; L *= np.clip((q0 + .35 - k) / .4, 0, 1)[:, None]
-    y = np.tanh((y[:, None] + L * .62 * (.25 + .75 * duck)[:, None]) * 1.05); y = y / np.abs(y).max() * .95
+    dk = np.ones(N)  # 本気モードの曲は、声のある間だけ下げる（声が曲より 8 dB ほど大きくなる）
+    for c in TM["scenes"]:
+        if c["say"]: dk = np.minimum(dk, 1 - .66 * np.clip(np.minimum(k - c["start"] + .12, c["start"] + c["dur"] + .2 - k) / .15, 0, 1))
+    y = np.tanh((y[:, None] + L * .62 * dk[:, None]) * 1.05); y = y / np.abs(y).max() * .95
     w = wave.open(os.environ.get("MIX", f"{O}/mix.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes()); w.close()
 
 
