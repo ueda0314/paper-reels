@@ -121,23 +121,57 @@ def headband(parent, z):
         o = mesh("tail", V, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(G)], k.m, True, parent); o.modifiers.new("s", "SOLIDIFY").thickness = .05
 
 
-def pot(loc, rot=0.0):
-    """ホーロー鍋のロボット。ふたが帽子で、できあがると湯気が出る"""
+def smoke(loc, w=.5, h=1.6, rot=(0, 0, 0), seed=1, parent=None, power=.55, col=(.80, .86, 1), alpha=.5):
+    """湯気: ゆらぐ透ける板。+Z に向かって吹き出す"""
+    rng = random.Random(seed); e = link(bpy.data.objects.new("smoke", None), parent); e.location = loc; e.rotation_euler = rot
+    for i in range(4):
+        k = M("smoke", Base_Color=(0, 0, 0), Roughness=1.0); q = k.n("ShaderNodeSeparateXYZ"); k.put(q, 0, k.co); X, Z = q.outputs[0], q.outputs[2]; sd = rng.uniform(0, 50); zz = k.math("DIVIDE", Z, h)
+        nz = k.noise(2.2 / w * .5, 5, .6, vec=vec3(k, k.math("ADD", X, sd), k.math("MULTIPLY", Z, .8), sd), dist=.8); wd = k.math("ADD", k.math("MULTIPLY", zz, w), w * .16)
+        d = k.math("SUBTRACT", 1.0, k.math("DIVIDE", k.math("ABSOLUTE", k.math("ADD", X, k.math("MULTIPLY", k.math("MULTIPLY", k.math("SUBTRACT", nz, .5), zz), w * 1.5))), wd))
+        a = k.math("MULTIPLY", k.ramp(k.math("ADD", d, k.math("MULTIPLY", k.math("SUBTRACT", nz, .6), 1.5)), [(.05, 0.0), (.8, 1.0)]), k.ramp(zz, [(0, 0.0), (.06, 1.0), (.4, .7), (1, 0.0)]))
+        k.set("Alpha", k.math("MULTIPLY", a, alpha)); k.set("Emission Color", col); k.set("Emission Strength", power)
+        W = w * 1.6; o = mesh("sm", [(-W, 0, 0), (W, 0, 0), (W, 0, h), (-W, 0, h)], [(0, 1, 2, 3)], k.m, parent=e); o.location = (0, (i - 1.5) * .08, 0); o.visible_shadow = False
+    return e
+
+
+def grip(e, h, d, mat, base, r=.30, spread=.30):
+    """3本指のやわらかい手。h は手首、d は指の向き"""
+    d = Vector(d).normalized(); u = d.cross(Vector((0, 0, 1))); u = (u if u.length > .1 else Vector((1, 0, 0))).normalized(); w = u.cross(d); h = Vector(h); ball(tuple(h), r, base, e)
+    for a in (.5, math.pi - .5, -math.pi / 2):
+        o = u * math.cos(a) + w * math.sin(a); tube([tuple(h + o * r * .55 + d * r * .5), tuple(h + o * spread * 1.35 + d * (r + .22)), tuple(h + o * spread * .75 + d * (r + .52))], [.12, .14, .115], mat, e)
+
+
+def pot(loc, rot=0.0, serious=False, arms=None, lid=0.0, eye_look=(0, 0)):
+    """ホーロー鍋のロボット。ふたが帽子。本気モードでは腕が4本になり、バンダナを頭に巻き、取っ手から湯気を吹く。
+    arms: [(右左 -1/1, 段 0/1, 手首の位置, 指の向き)]"""
+    from mathutils import Matrix
     e = link(bpy.data.objects.new("pot", None)); k = M("enamel", Base_Color=(.80, .17, .055), Roughness=.16, Coat_Weight=.9, Coat_Roughness=.03); k.bump(k.noise(1.2, 2), .05, .05); en = k.m
     cr = plain("cream", (.86, .78, .63), .2, Coat_Weight=.7); st = plain("st", (.72, .72, .70), .22, 1.0); wd = m_oak(); H = 3.0; dk = plain("rub", (.05, .045, .045), .55)
-    lathe([(.001, -3), (1.3, -3), (1.6, -2.6), (1.62, -.2), (1.45, .55), (1.0, .85), (.6, .9)], cr, parent=e); lathe([(1.635, -1.2), (1.66, -1.2), (1.66, -.95), (1.635, -.95)], en, parent=e)
-    lathe([(.5, .75), (.5, 1.4)], st, parent=e)
+    lathe([(.001, -3), (1.3, -3), (1.6, -2.6), (1.62, -.2), (1.45, .55), (1.0, .85), (.6, .9)], cr, parent=e); lathe([(1.635, -1.2), (1.66, -1.2), (1.66, -.95), (1.635, -.95)], en, parent=e); lathe([(.5, .75), (.5, 1.4)], st, parent=e)
+    # 胸の温度計（本気モードで振り切れる）
+    q = lathe([(.001, 0), (.44, 0), (.44, .08), (.38, .12), (.38, .07), (.001, .07)], st, parent=e); q.matrix_local = Matrix.Translation((0, -1.56, -.42)) @ Matrix.Rotation(math.pi / 2, 4, "X"); f = lathe([(.001, .075), (.37, .075)], plain("dial", (.93, .90, .82), .3), parent=q)
+    for i in range(7): a = math.radians(210 - 40 * i); box("tk", (.09, .025, .01), (.29 * math.cos(a), .29 * math.sin(a), .08), plain("tk", (.75, .06, .02) if i > 4 else (.08, .07, .06), .5), parent=q).rotation_euler.z = a
+    a = math.radians(-28 if serious else 130); nd = box("nd", (.27, .035, .02), (.11 * math.cos(a), .11 * math.sin(a), .10), plain("nd", (.75, .05, .02), .4), parent=q); nd.rotation_euler.z = a
     P = [(.001, H - 1.55), (1.2, H - 1.55), (1.65, H - 1.35), (1.95, H - .8), (2.02, H), (2.0, H + .85), (1.98, H + .95)]; u = np.linspace(0, 6, 60); q = np.c_[np.interp(u, range(7), [p[0] for p in P]), np.interp(u, range(7), [p[1] for p in P])]; q = np.array([q[max(0, i - 4):i + 5].mean(0) if 4 < i < 55 else q[i] for i in range(60)]); lathe([tuple(p) for p in q], en, parent=e)
     lathe([(1.98, H + .92), (2.08, H + .92), (2.1, H + 1.0), (2.04, H + 1.07), (1.9, H + 1.07)], st, parent=e)
-    lathe([(2.0, H + 1.05), (1.92, H + 1.22), (1.55, H + 1.52), (.9, H + 1.76), (.3, H + 1.84), (.001, H + 1.85)], en, parent=e); lathe([(.001, H + 1.8), (.16, H + 1.8), (.14, H + 2.0), (.34, H + 2.1), (.40, H + 2.24), (.3, H + 2.38), (.001, H + 2.42)], wd, parent=e)
-    # 顔: 鍋の前に丸い窓
-    face = blob([(0, -1.55, H - .12, 1.38, .62, .80)], .04, 2, plain("fc", (.018, .02, .026), .06, Coat_Weight=1.0), e); g = M("glow", Base_Color=(0, 0, 0), Emission_Color=(1, .78, .42), Emission_Strength=3.2).m
-    for s in (-1, 1): ball((s * .56, -2.10, H - .02), (.20, .07, .27), g, e, rot=(0, 0, s * .22)); lathe([(.001, 0), (.42, 0), (.42, .22), (.3, .3), (.001, .3)], st, parent=e).matrix_local = __import__("mathutils").Matrix.Translation((s * 1.93, 0, H + .3)) @ __import__("mathutils").Matrix.Rotation(s * math.pi / 2, 4, "Y"); tube([(s * 2.1, 0, H + .55), (s * 2.55, 0, H + .5), (s * 2.55, 0, H + .1), (s * 2.1, 0, H + .05)], .13, wd, e)
-    tube([(-.22, -2.17, H - .36), (0, -2.19, H - .46), (.22, -2.17, H - .36)], .035, g, e)
+    L = link(bpy.data.objects.new("lid", None), e); L.location = (0, 0, lid)  # ふた（はね上げて動かせる）
+    lathe([(2.0, H + 1.05), (1.92, H + 1.22), (1.55, H + 1.52), (.9, H + 1.76), (.3, H + 1.84), (.001, H + 1.85)], en, parent=L); lathe([(.001, H + 1.8), (.16, H + 1.8), (.14, H + 2.0), (.34, H + 2.1), (.40, H + 2.24), (.3, H + 2.38), (.001, H + 2.42)], wd, parent=L)
+    blob([(0, -1.55, H - .12, 1.38, .62, .80)], .04, 2, plain("fc", (.018, .02, .026), .06, Coat_Weight=1.0), e)
+    g = M("glow", Base_Color=(0, 0, 0), Emission_Color=(1, .30, .035) if serious else (1, .78, .42), Emission_Strength=7.0 if serious else 3.2).m; ex, ez = eye_look
     for s in (-1, 1):
-        a, b, h = (s * 1.45, -.1, .1), (s * 2.55, -.9, -.1), ((-1.6, -2.4, .42) if s < 0 else (1.75, -2.3, 1.15)); ball(a, .42, en, e); tube([a, b, h], .17, st, e); ball(b, .27, cr, e); ball(h, .30, cr, e)
-        for i, (dx, dz) in enumerate(((-.2, .12), (.2, .12), (0, -.24))): tube([h, (h[0] + dx * 1.3, h[1] - .32, h[2] + dz * 1.2), (h[0] + dx * .6, h[1] - .6, h[2] + dz * .6)], [.11, .13, .11], dk, e)
-    scarf(e, 1.12, .95, .95); spatula(e, (1.75, -2.72, 1.2), (.15, .22, 0)); e.location = loc; e.rotation_euler.z = rot; return e
+        if serious: ball((s * .58, -2.09, H + .0), (.36, .07, .085), g, e, rot=(0, -s * .36, s * .22))
+        else: ball((s * .56 + ex, -2.10, H - .02 + ez), (.20, .07, .27), g, e, rot=(0, 0, s * .22))
+        lathe([(.001, 0), (.42, 0), (.42, .22), (.3, .3), (.001, .3)], st, parent=e).matrix_local = Matrix.Translation((s * 1.93, 0, H + .3)) @ Matrix.Rotation(s * math.pi / 2, 4, "Y"); tube([(s * 2.1, 0, H + .55), (s * 2.55, 0, H + .5), (s * 2.55, 0, H + .1), (s * 2.1, 0, H + .05)], .13, wd, e)
+        if serious: smoke((s * 2.45, -.1, H + .45), .62, 2.3, (0, s * .85, 0), 3 + s, e, .55, (1, .84, .70), .34)
+    tube([(-.20, -2.17, H - .43), (0, -2.19, H - .43), (.24, -2.17, H - .38)] if serious else [(-.22, -2.17, H - .36), (0, -2.19, H - .46), (.22, -2.17, H - .36)], .035, g, e)
+    if arms is None: arms = [(-1, 0, (-1.6, -2.4, .50), (0, -.8, -.6)), (1, 0, (1.75, -2.3, 1.15), (0, -1, 0))]
+    for s, up, h, d in arms:
+        a = (s * 1.45, -.1, .1) if not up else (s * 1.15, .25, .72); m = [(p + q) / 2 for p, q in zip(a, h)]; b = (m[0] + s * .75, m[1] + .1, m[2] - .35 + .5 * up)
+        ball(a, .42 if not up else .34, en, e); tube([a, b, h], .16, st, e); ball(b, .26, cr, e); grip(e, h, d, dk, cr)
+    if serious:
+        hb = link(bpy.data.objects.new("hb", None), e); hb.scale = (1.20, 1.36, 1); headband(hb, H + .70)
+    else: scarf(e, 1.12, .95, .95, cloth=m_onion_cloth("onion_s"))
+    e.location = loc; e.rotation_euler.z = rot; return e
 
 
 def mitt(loc, rot=0.0):

@@ -10,7 +10,7 @@ def table():
     knife((.45, 1.35, B + .03), (math.radians(90), 0, 2.2))
 
 
-def garden():
+def garden(night=False):
     """家の庭。土に穴を掘って蒸し焼きにする回などで使う。地面が z=0"""
     HX, HY = -.2, 1.0; hole = lambda x, y: math.hypot((x - HX) / 2.2, (y - HY) / 1.5); rng = np.random.default_rng(3); G = 150; V = []
     def gz(x, y):
@@ -24,7 +24,7 @@ def garden():
     fur(lw, 260000, .38, lambda P, N: np.array([.17, .34, .05]) * (1 + .35 * np.sin(P[:, :1] * 1.3) * np.sin(P[:, 1:2] * 1.7)) + rng.uniform(0, .07, (len(P), 1)) * np.array([1, .8, .1]), comb=(.1, 0, .2), rad=.016, seed=9, skip=lambda P: np.hypot((P[:, 0] - HX) / 2.2, (P[:, 1] - HY) / 1.5) < 1.56)
     # バナナの葉の包み
     lf = M("bl"); sx = lf.n("ShaderNodeSeparateXYZ"); lf.put(sx, 0, lf.co); vn = lf.math("ABSOLUTE", lf.math("SINE", lf.math("ADD", lf.math("MULTIPLY", sx.outputs[0], 26.0), lf.math("MULTIPLY", sx.outputs[1], 8.0)))); lf.set("Base Color", lf.mix(vn, (.09, .22, .035), (.20, .38, .07))); lf.set("Roughness", .32); lf.set("Coat Weight", .3); lf.bump(vn, .5, .03)
-    b = box("parcel", (1.9, 1.25, .62), (HX, HY - .05, -.62), lf.m, .2, seg=6); b.rotation_euler = (.10, 0, .12); tw = plain("tw", (.62, .47, .27), .9)
+    b = box("parcel", (1.9, 1.25, .62), (HX, HY - .05, -.62), lf.m, .2, seg=6); b.rotation_euler = (.10, 0, .12); b.location.z += .95 if night else 0; tw = plain("tw", (.62, .47, .27), .9)
     for x in (-.5, .5): box("tw", (.09, 1.33, .70), (x, 0, 0), tw, .04, b)
     box("tw", (1.98, .09, .70), (0, 0, 0), tw, .04, b)
     for i, (x, y, r) in enumerate(((-1.35, .1, .6), (1.3, .5, -.5), (.2, -1.0, .1))):
@@ -37,6 +37,16 @@ def garden():
     for i in range(7): foliage((2.6 + i * 3.4, 17 + .4 * (i % 2), 1.4), (2.4, 1.6, 2.4), 3000, i + 1, (.08, .20, .035), .42)
     foliage((5.6, 14, 9.6), (4.2, 3.4, 3.4), 9000, 11, (.13, .31, .05), .48); tube([(5.6, 14, -.2), (5.4, 14, 3.5), (5.6, 14, 8.5)], [.55, .38, .28], plain("trunk", (.17, .10, .055), .9))
     for i, (x, y) in enumerate(((3.4, 10.5), (4.6, 10.2), (5.8, 10.6))): lathe([(.001, 0), (.45, 0), (.6, .95), (.66, .95), (.66, 1.12), (.55, 1.12), (.5, .9), (.001, .9)], plain("tc", (.62, .25, .12), .8), (x, y, 0)); foliage((x, y, 1.6), (.7, .6, .7), 500, 20 + i, ((.12, .30, .05), (.20, .34, .08), (.09, .24, .07))[i], .22)
+    if night:  # 夜の庭: 穴の中の焼けた石が下から照らす
+        q = random.Random(8); hot = M("hot", Roughness=.9); cr = hot.math("ADD", hot.noise(2.6, 6, .7), 0.0); hot.set("Base Color", (.03, .025, .022)); hot.set("Emission Color", hot.ramp(cr, [(.45, (.9, .05, .003)), (.7, (1, .36, .05))])); hot.set("Emission Strength", hot.ramp(cr, [(.44, 0.0), (.62, 1.0)])); ms = hot.math("MULTIPLY", hot.b.inputs["Emission Strength"].links[0].from_socket, 3.2); hot.set("Emission Strength", ms)
+        for i in range(46): t = q.uniform(0, 6.28); d = q.uniform(0, .72); r = q.uniform(.17, .33); ball((HX + 2.2 * d * math.cos(t), HY + 1.5 * d * math.sin(t), -1.12 + .18 * d + r * .4), (r, r * q.uniform(.7, 1), r * .72), hot.m, rot=(q.uniform(-.3, .3), q.uniform(-.3, .3), t), seg=18)
+        l = bpy.data.lights.new("ember", "POINT"); l.energy = 1500; l.color = (1, .36, .08); l.shadow_soft_size = .9; o = link(bpy.data.objects.new("ember", l)); o.location = (HX, HY - .9, .1)
+        sp = M("spark", Base_Color=(0, 0, 0), Emission_Color=(1, .42, .08), Emission_Strength=14.0).m
+        for i in range(70): r = q.uniform(.010, .026); ball((HX + q.gauss(0, 1.5), HY + q.uniform(-1, 2), q.uniform(-.3, 7)), (r, r, r * 2), sp, seg=8)
+        mesh("nsky", [(-90, 75, -20), (90, 75, -20), (90, 75, 90), (-90, 75, 90)], [(0, 1, 2, 3)], M("nsky", Base_Color=(0, 0, 0), Emission_Color=(.022, .045, .13), Emission_Strength=1.0).m)
+        area((-8, 12, 13), (0, 4, 2), 3, 900, (.40, .56, 1)); world((.10, .16, .36), .16)
+        A = [(-1, 0, (-1.25, -3.55, .15), (.75, -.5, -.3)), (1, 0, (1.25, -3.55, .15), (-.75, -.5, -.3)), (-1, 1, (-2.7, -1.3, 2.9), (0, -.4, .9)), (1, 1, (2.7, -1.3, 2.9), (0, -.4, .9))]
+        pot((-.15, 4.75, .55), 0, True, A[:2]); smoke((HX, HY + .4, -.5), 1.6, 5.0, seed=5, power=.4, col=(1, .5, .25), alpha=.10); c = camera(36, 3.5); look(c, (.1, -8.2, 5.0), (0, 4.0, 2.1)); c.data.dof.focus_distance = 11.6; return
     sky(75, 0, 1.35); sun((math.radians(48), 0, math.radians(-38)), 4.6, (1, .90, .74), .02); area((-7, -8, 9), (0, 3, 1), 7, 420, (1, .95, .88)); world((.55, .72, 1), .55)
     e = tanuki((.1, 4.6, 1.95), 0, .85, hands=((-1.0, -2.3, .55), (1.05, -2.2, 1.35)), tool=None)
     for s in (-1, 1): ft = blob([(s * .95, -1.35, -1.75, .52, .75, .38)], .05, 2, plain("ft", (.04, .025, .018), .9), e); fur(ft, 9000, .16, lambda P, N: np.tile([.055, .032, .02], (len(P), 1)), comb=(0, -.3, -.2), seed=8)
@@ -73,8 +83,42 @@ def plating():
     c = camera(42, 2.4); p, t = (-.5, -5.6, 2.55), (.0, 3.4, 1.75); look(c, p, t); c.data.dof.focus_distance = 7.2
 
 
+def hold(kind, loc, rot):
+    """手に持つ道具"""
+    if kind == "knife": o = knife(loc, rot); o.scale = (1.0,) * 3; return o
+    e = link(bpy.data.objects.new(kind, None)); st = plain("tst", (.75, .75, .73), .2, 1.0)
+    if kind == "ladle": tube([(0, 0, -.6), (0, 0, 2.2)], .06, st, e); lathe([(.001, -.30), (.22, -.24), (.36, -.06), (.40, .08), (.37, .08), (.33, -.05), (.2, -.2), (.001, -.26)], st, (0, -.38, 2.3), e)
+    if kind == "whisk":
+        tube([(0, 0, -.7), (0, 0, .7)], .11, m_oak(1.05), e)
+        for i in range(6): a = i * math.pi / 6; c, q = math.cos(a), math.sin(a); tube([(0, 0, .7), (c * .34, q * .34, 1.7), (0, 0, 2.3), (-c * .34, -q * .34, 1.7), (0, 0, .7)], .018, st, e)
+    e.location = loc; e.rotation_euler = rot; return e
+
+
+def pot_kitchen():
+    """ふだん: 首にバンダナ。食材を前に"""
+    kitchen(); table(); pot((.1, 7.0, .35)); spatula(None, (1.85, 4.28, 1.45), (.15, .22, 0)); c = camera(40, 3.5); look(c, (-.2, -10.6, 5.4), (-.30, 6.0, 1.35)); c.data.dof.focus_distance = 15.4
+
+
+def pot_serious():
+    """本気モード: 腕が4本になり、目が光り、取っ手から湯気"""
+    kitchen(mood="serious"); board((-1.6, 1.8, 0), (4.4, 2.8, .32), .05); stove(2.8, 3.2); pan((2.85, 3.1, .5), 1.4, math.radians(170), False); fire((2.95, 3.3, .7), .95, 3.9, 9, 3, 6.0)
+    P = (-.45, 6.9, .45); A = [(-1, 0, (-2.05, -3.2, .95), (.2, -.8, -.5)), (1, 0, (1.75, -3.0, .85), (.6, -.8, -.1)), (-1, 1, (-2.75, -1.6, 2.6), (0, -.5, .9)), (1, 1, (2.65, -1.4, 3.0), (0, -.5, .9))]; pot(P, .04, True, A, .12)
+    hold("knife", (-2.05, 3.0, .75), (.0, .30, -.50)); hold("whisk", (-3.2, 4.95, 3.75), (.25, -.30, 0)); hold("ladle", (2.2, 5.1, 4.0), (.2, .30, 0))
+    k = M("redon", Roughness=.2, Coat_Weight=.4, Subsurface_Weight=.2, Subsurface_Scale=.05); rr = k.n("ShaderNodeSeparateXYZ"); k.put(rr, 0, k.co); k.set("Base Color", k.mix(k.ramp(k.math("ADD", rr.outputs[2], .5), [(.44, 0.0), (.56, 1.0)]), (.80, .62, .74), (.40, .035, .17)))
+    q = random.Random(5)
+    for i in range(26):  # 紫玉ねぎの薄切りが舞う
+        r = q.uniform(.2, .42); a0 = q.uniform(0, 6); n = 22; pts = [(r * math.cos(a0 + 3.6 * j / n), r * math.sin(a0 + 3.6 * j / n), 0) for j in range(n + 1)]; V = []
+        for x, y, z in pts: f = 1 + .07 / r; V += [(x, y, -.05), (x * f, y * f, -.05), (x * f, y * f, .05), (x, y, .05)]
+        o = mesh("ro", V, [(4 * j + c, 4 * j + (c + 1) % 4, 4 * j + 4 + (c + 1) % 4, 4 * j + 4 + c) for j in range(n) for c in range(4)], k.m, True); fly = i > 12
+        o.location = (-1.1 + q.gauss(0, .9), 2.2 + q.gauss(0, .4), q.uniform(.75, 1.75)) if fly else (-1.0 + q.gauss(0, .45), 1.7 + q.gauss(0, .35), .40 + .05 * (i % 4)); o.rotation_euler = (q.uniform(0, 3), q.uniform(0, 3), 0) if fly else (q.uniform(-.25, .25), q.uniform(-.25, .25), 0)
+    c = camera(35, 2.8); look(c, (-.5, -8.8, 2.3), (-.05, 6.0, 3.0), -.03); c.data.dof.focus_distance = 13.3
+
+
+def pot_pit(): garden(True)
+
+
 def shot(kind):
-    if kind in ("garden", "serious", "plating"): return globals()[kind]()
+    if kind in ("pot_kitchen", "pot_serious", "pot_pit", "garden", "serious", "plating"): return globals()[kind]()
     if kind == "fridge":
         kitchen(105); z = FLOOR; f = (-4.6, 13.0)
         R = lambda lv: z + lv + .05
