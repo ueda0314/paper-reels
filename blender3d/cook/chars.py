@@ -45,9 +45,15 @@ def eye(loc, r, parent, look=(0, -1, 0), iris=None):
     ball((loc[0] - r * .32, loc[1] - r * .60, loc[2] + r * .42), (r * .25, r * .10, r * .28), w, parent, seg=20); ball((loc[0] + r * .32, loc[1] - r * .62, loc[2] - r * .38), (r * .11, r * .05, r * .12), w, parent, seg=16)
 
 
-def scarf(parent, z, rx, ry, col=(.72, .045, .03), y=0.0):
+def m_onion_cloth(name, col=(.70, .05, .025)):
+    """たぬき専用の柄: 玉ねぎの輪切り（二重の輪と芯）を散らした布"""
+    k = M(name); d = k.voro(1.9); r = k.ramp(d, [(0, 1.0), (.07, 1.0), (.085, 0.0), (.16, 0.0), (.175, 1.0), (.205, 1.0), (.22, 0.0), (.275, 0.0), (.29, 1.0), (.335, 1.0), (.35, 0.0)])
+    k.set("Base Color", k.mix(r, col, (.92, .83, .62))); k.set("Roughness", .8); k.set("Sheen Weight", .3); k.bump(k.noise(40, 2), .2, .01); return k
+
+
+def scarf(parent, z, rx, ry, col=(.72, .045, .03), y=0.0, cloth=None):
     """首に巻いた赤いバンダナ。どの案にも共通の目印"""
-    k = M("scarf"); wv = k.noise(40, 2); s = k.voro(3.2); k.set("Base Color", k.mix(k.ramp(s, [(.0, 1.0), (.16, 1.0), (.19, 0.0)]), col, (.90, .84, .72))); k.set("Roughness", .8); k.set("Sheen Weight", .3); k.bump(wv, .2, .01)
+    k = M("scarf"); wv = k.noise(40, 2); s = k.voro(3.2); k.set("Base Color", k.mix(k.ramp(s, [(.0, 1.0), (.16, 1.0), (.19, 0.0)]), col, (.90, .84, .72))); k.set("Roughness", .8); k.set("Sheen Weight", .3); k.bump(wv, .2, .01); k = cloth or k
     V, F, n, m = [], [], 90, 12
     for i in range(n):
         a = 2 * math.pi * i / n
@@ -73,7 +79,7 @@ def tanuki(loc, rot=0.0, n=1.0, serious=False, hands=None, tool="spatula"):
     H = 2.95; head = blob([(0, 0, H, 1.72, 1.45, 1.38), (-.95, -.2, H - .42, .95, .95, .80), (.95, -.2, H - .42, .95, .95, .80), (0, -1.18, H - .42, .66, .62, .46)], .05, 9, plain("sk2", (.16, .09, .045), .9), e)
     def ch(P, N):
         x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2] - H; c = np.tile(BR, (len(P), 1)); fr = ss(-.35, -.75, y)
-        c = mx(c, CR, fr * ss(.15, -.1, z + .15 * x) * 1.0); c = mx(c, CR, fr * ss(.34, .20, np.hypot((x - .55) / 1.3, (z - .72)))); c = mx(c, CR, fr * ss(.75, .55, np.hypot(x, (z + .42) / .75)))
+        c = mx(c, CR, fr * ss(.15, -.1, z + .15 * x) * 1.0); c = mx(c, CR * 1.12, ss(.0, -.4, y) * np.maximum(ss(1.08, .90, np.hypot(x / .40, (z - .86) / .46)), ss(.20, .13, x) * ss(.72, .60, z))); c = mx(c, CR, fr * ss(.75, .55, np.hypot(x, (z + .42) / .75)))
         d = np.hypot(((x - .86) * .80 + (z + .02) * .60) / .74, (-(x - .86) * .60 + (z + .02) * .80) / .42)
         d = np.hypot(((x - .84) * .83 - (z + .06) * .55) / .66, ((x - .84) * .55 + (z + .06) * .83) / .43); return mx(c, DK, fr * ss(1.08, .88, d))
     fl = lambda P: .15 + .24 * ss(-.8, .1, P[:, 1]) + .16 * ss(.9, 1.6, np.abs(P[:, 0])); eyes = np.array([[.62, -1.32, H + .08], [-.62, -1.32, H + .08], [0, -1.74, H - .26]])
@@ -90,15 +96,23 @@ def tanuki(loc, rot=0.0, n=1.0, serious=False, hands=None, tool="spatula"):
         lid = plain("lid", (.035, .02, .014), .85)
         for s in (-1, 1): o = lathe([(.30 * math.sin(t), .30 * math.cos(t)) for t in np.linspace(.001, 1.45, 16)], lid, (s * .62, -1.33, H + .135), e, 40); o.scale = (1, .84, .95); o.rotation_euler = (0, -s * .42, 0)
     for s in (-1, 1): tube([(0, -1.86, H - .48), (s * .14, -1.86, H - .59), (s * .32, -1.79, H - (.51 if not serious or s > 0 else .60))], [.034, .034, .022], mt, e)
-    (headband(e, H + .80) if serious else scarf(e, 1.62, 1.33, 1.18, y=-.1)); lf = m_leaf((.13, .33, .05)); G = 16; V = []  # 頭の葉っぱ
+    (headband(e, H + .80) if serious else scarf(e, 1.62, 1.33, 1.18, y=-.1, cloth=m_onion_cloth("onion_s"))); return finish_tanuki(e, H, tool, loc, rot)
+
+
+def old_leaf(e, H):
+    lf = m_leaf((.13, .33, .05)); G = 16; V = []  # 頭の葉っぱ
     for i in range(G + 1):
         for j in range(G + 1): v = i / G; u = j / G * 2 - 1; w = .42 * math.sin(math.pi * v ** .8) ** .9; V.append((u * w, -v * 1.35 + .5, .16 * math.sin(v * 3) + .10 * abs(u) * w * 2))
     F = [(i * (G + 1) + j, i * (G + 1) + j + 1, (i + 1) * (G + 1) + j + 1, (i + 1) * (G + 1) + j) for i in range(G) for j in range(G)]; o = mesh("leaf", V, F, lf, True, e); o.modifiers.new("s", "SOLIDIFY").thickness = .03; o.location = (.05, -.1, H + 1.60); o.rotation_euler = (.12, .1, .5); tube([(0, .5, 0), (0, .75, .1), (0, .95, .28)], .035, lf, o)
+
+
+def finish_tanuki(e, H, tool, loc, rot):
+    q = spatula(e, (1.22, -.80, H + .98), (-.10, .95, 0)); q.scale = (.62, .62, .62)  # 耳にはさんだ木のスプーン
     (spatula(e, (1.75, -2.45, 1.2), (.15, .22, 0)) if tool == "spatula" else None); e.location = loc; e.rotation_euler.z = rot; return e
 
 
 def headband(parent, z):
-    k = M("hband"); k.set("Base Color", k.mix(k.ramp(k.voro(3.2), [(.0, 1.0), (.16, 1.0), (.19, 0.0)]), (.72, .045, .03), (.90, .84, .72))); k.set("Roughness", .8); k.bump(k.noise(40, 2), .2, .01); P = [(.0, -.24), (.10, -.2), (.13, 0), (.10, .2), (0, .24)]
+    k = m_onion_cloth("hband"); P = [(.0, -.24), (.10, -.2), (.13, 0), (.10, .2), (0, .24)]
     o = lathe([(1 + r, h) for r, h in P], k.m, (0, -.02, z), parent, 90, lambda a, r, h: (r + .012 * math.sin(a * 13 + h * 9), h * (1 + .12 * math.sin(a * 5)) + .05 * math.sin(a * 2))); o.scale = (1.66, 1.42, 1); o.rotation_euler = (.10, 0, 0)
     ball((1.72, .15, z + .02), (.2, .22, .2), k.m, parent)
     for dz, L in ((.25, 1.5), (-.35, 1.3)):  # 風になびく結び目の端
