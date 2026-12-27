@@ -52,10 +52,10 @@ def put(fr, im, cx, cy, s=1.0, a=1.0):
     fr.paste(im, (round(cx - im.width / 2), round(cy - im.height / 2)), im)
 
 
-def serif(t, sz=62):
+def serif(t, sz=78):
     if ("s", t) not in _c:
         f = ImageFont.truetype(f"{HERE}/ShipporiMincho-SemiBold.ttf", sz); gap = 10; w = sum(f.getlength(c) + gap for c in t); im = Image.new("RGBA", (int(w) + 60, sz * 2)); sh = Image.new("L", im.size); x = 30
-        for c in t: ImageDraw.Draw(sh).text((x, sz * .3), c, 190, f, stroke_width=2, stroke_fill=190); x += f.getlength(c) + gap
+        for c in t: ImageDraw.Draw(sh).text((x, sz * .3), c, 255, f, stroke_width=5, stroke_fill=255); x += f.getlength(c) + gap
         im.putalpha(sh.filter(ImageFilter.GaussianBlur(7))); x = 30
         for c in t: ImageDraw.Draw(im).text((x, sz * .3), c, (255, 252, 244, 255), f); x += f.getlength(c) + gap
         _c["s", t] = im
@@ -124,7 +124,7 @@ def base(f):
         im = im.convert("RGB", (1.05, .02, 0, -3, .02, 1.0, 0, 0, 0, .03, .90, 0)); i = [a for a, *_ in HK].index(n); nx = HK[i + 1][0] if i + 1 < len(HK) else None; q = 0
         if n in WHIP and k < 5: q = (1 - k / 5) ** 2 * WHIP[n]
         elif nx in WHIP and f1 - f <= 4: q = -((4 - (f1 - f) + 1) / 4) ** 2 * WHIP[nx]
-        if q: v = abs(q); sh = int(260 * q); b = Image.new("RGB", (W, H)); b.paste(im, (sh, 0)); b.paste(im.crop((0, 0, 1, H)).resize((max(1, sh), H)) if sh > 0 else im.crop((W - 1, 0, W, H)).resize((max(1, -sh), H)), (0 if sh > 0 else W + sh, 0)); im = b.resize((max(6, int(W / (1 + 46 * v))), H), Image.BOX).resize((W, H), Image.BICUBIC)
+        if q: v = abs(q); sh = int(260 * q); b = Image.new("RGB", (W, H)); b.paste(im, (sh, 0)); b.paste(im.crop((0, 0, 1, H)).resize((max(1, sh), H)) if sh > 0 else im.crop((W - 1, 0, W, H)).resize((max(1, -sh), H)), (0 if sh > 0 else W + sh, 0)); im = b.filter(ImageFilter.BoxBlur((70 * v, 0))).filter(ImageFilter.BoxBlur((35 * v, 0)))
     im.paste((6, 6, 10), (0, 0), VN if n in HON else VD)
     if k < 3 and n in ("quiz", "night"): im = Image.blend(Image.new("RGB", (W, H), (4, 4, 6)), im, (k + 1) / 4)
     if n in ("tada", "photo1", "photo2", "p_seeds", "p_open") and k < 4: im = Image.blend(im, Image.new("RGB", (W, H), (255, 250, 238)), .7 * (1 - k / 4))

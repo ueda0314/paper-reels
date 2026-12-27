@@ -200,4 +200,5 @@ def m_finish():
 N2 = [("hook2", 72, s_hook2), ("g_pork", 36, grab("pork")), ("g_seed", 36, grab("seed")), ("g_orange", 34, grab("orange")), ("g_garlic", 32, grab("garlic")),
       ("m_eyes", 30, m_eyes), ("m_grab", 45, grab("onion", True)), ("m_chop", 45, m_chop), ("m_face", 30, m_face), ("m_pickle", 45, m_pickle), ("m_sear", 45, m_sear), ("m_wrap", 45, m_wrap), ("m_tie", 30, m_tie),
       ("m_ember", 30, m_ember), ("m_lower", 45, m_lower), ("m_bury", 45, m_bury), ("m_shred", 45, m_shred), ("m_place", 30, m_place), ("m_finish", 60, m_finish)]
+S1.BORDER.update({n: (0, 1, 0 if n == "g_seed" else .11, .82) for n in ("g_pork", "g_seed", "g_orange", "g_garlic")})  # 冷蔵庫の上と手前は動かないので、2枚目から描かない
 if __name__ == "__main__": S1.run([(n, 0, d, fn, 2) for n, d, fn in N2])
