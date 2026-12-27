@@ -48,7 +48,7 @@ def body(coat):
     ch = sm(z, .98, 1.22); tail = 1 - sm(z, .74, .97); base = (1 - ch) * (1 - tail); a = np.arctan2(y, x); l = .5 - .5 * np.cos(a) * 1.0; l = sm(l, .47, .53) if coat else sm(l, .35, .65); f = sm(np.sin(a), -.35, .35)
     W = {"chest": ch, "root": base, "tFL": tail * l * f, "tFR": tail * (1 - l) * f, "tBL": tail * l * (1 - f), "tBR": tail * (1 - l) * (1 - f)}
     ce = np.array([V[list(q)].mean(0) for q in F]); top = 1.475; vw = np.clip((ce[:, 2] - 1.17) / (top - 1.17), 0, 1) * .062
-    m = np.zeros(len(F), int); front = ce[:, 1] > .03; sh = front & (np.abs(ce[:, 0]) < vw) & (ce[:, 2] > 1.17); m[sh] = 4
+    m = np.zeros(len(F), int)
     if coat:  # すその合わせ目を割る（走ると左右に開く）
         ok = [i for i, q in enumerate(F) if len(q) == 4 and not (ce[i, 2] < .93 and abs(ce[i, 0]) < .008)]; F = [F[i] for i in ok]; m = m[ok]; v, f = loft([(.76, 0, 0, .13, .09), (.86, 0, 0, .15, .105), (.98, 0, 0, .15, .10)], 6); p.add(v, f, 1, {"root": np.ones(len(v))})
     p.add(V, F, m, W)
@@ -59,7 +59,17 @@ def body(coat):
         L = [(s * .068, .062, 1.475), (s * .052, .098, 1.43), (s * .012, .137, 1.19), (s * .055, .142, 1.27), (s * .098, .121, 1.37), (s * .108, .100, 1.41)]
         v = [np.array(q) + (0, d, 0) for d in (.014, 0) for q in L]; f = [tuple(range(6))[::s], tuple(range(6, 12))[::-s]] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)]
         p.add(v, f, 0, {"chest": np.ones(12)})
-    T = [(-.014, .086, 1.465), (.014, .086, 1.465), (.027, .147, 1.22), (0, .150, 1.17), (-.027, .147, 1.22)]; p.add(T + [(a_, b_ - .012, c_) for a_, b_, c_ in T], [tuple(range(5)), tuple(range(9, 4, -1))] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5) for i in range(5)], 5, {"chest": np.ones(10)})
+    # シャツの三角とネクタイ: 胸の面に沿わせた、なめらかな帯
+    from scipy.interpolate import PchipInterpolator
+    K = np.array(sorted(keys)); prof = PchipInterpolator(K[:, 0], K[:, 1:])
+    def strip(zs, hw, off, mat, nx=9):
+        V = []
+        for z_, w_ in zip(zs, hw):
+            _, cy, rx, ry = prof(z_)
+            for u in np.linspace(-1, 1, nx): x_ = u * w_; V.append((x_, cy + ry * (1 - min(.99, abs(x_) / rx) ** 2.3) ** (1 / 2.3) + off, z_))
+        F = [(i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j) for i in range(len(zs) - 1) for j in range(nx - 1)]; p.add(V, [f[::-1] for f in F], mat, {"chest": np.ones(len(V))})
+    zs = np.linspace(1.17, 1.49, 26); strip(zs, .004 + .064 * np.clip((zs - 1.17) / .27, 0, 1), .004, 4)
+    zt = np.linspace(1.175, 1.468, 26); strip(zt, np.interp(zt, [1.175, 1.24, 1.42, 1.434, 1.45, 1.468], [.030, .028, .015, .015, .021, .018]), .009, 5, 5)
     # 首と頭
     V, F = loft([(1.44, 0, -.012, .058, .06), (1.50, 0, -.008, .054, .058), (1.58, 0, .0, .054, .06)], 8); p.add(V, F, 2, {"head": sm(V[:, 2], 1.45, 1.53), "chest": 1 - sm(V[:, 2], 1.45, 1.53)})
     hk = [(1.555, 0, .038, .018, .028), (1.565, 0, .030, .038, .052), (1.59, 0, .018, .056, .076), (1.63, 0, .008, .067, .088), (1.68, 0, .002, .073, .093), (1.73, 0, -.004, .074, .095), (1.775, 0, -.008, .062, .080), (1.80, 0, -.010, .036, .048), (1.808, 0, -.010, .008, .01)]
@@ -67,7 +77,7 @@ def body(coat):
     V[:, 1] += fr * (.024 * np.exp(-(x / .011) ** 2) * np.exp(-((z - 1.655) / .017) ** 2) + .012 * np.exp(-(x / .009) ** 2) * np.exp(-((z - 1.68) / .02) ** 2)  # 鼻
                      - .010 * np.exp(-((np.abs(x) - .031) / .016) ** 2) * np.exp(-((z - 1.692) / .012) ** 2) + .005 * np.exp(-((z - 1.712) / .008) ** 2) * (np.abs(x) < .055)  # 目のくぼみ・まゆ
                      + .005 * np.exp(-(x / .022) ** 2) * np.exp(-((z - 1.612) / .007) ** 2) - .004 * np.exp(-(x / .03) ** 2) * np.exp(-((z - 1.598) / .006) ** 2))
-    ce = np.array([V[list(q)].mean(0) for q in F]); ax = np.abs(ce[:, 0]); fz = ce[:, 1] > .04; eye = fz & (((ax - .031) / .013) ** 2 + ((ce[:, 2] - 1.690) / .0055) ** 2 < 1); brow = fz & (ax > .014) & (ax < .052) & (np.abs(ce[:, 2] - 1.713 + .10 * np.abs(ax - .036)) < .0042)
+    ce = np.array([V[list(q)].mean(0) for q in F]); ax = np.abs(ce[:, 0]); fz = ce[:, 1] > .04; eye = fz & (((ax - .031) / .013) ** 2 + ((ce[:, 2] - 1.690) / .0055) ** 2 < 1); brow = fz & (ax > .014) & (ax < .052) & (np.abs(ce[:, 2] - 1.7035 - .20 * (ax - .014)) < .0042)
     p.add(V, F, np.where(eye | brow, 3, 2), {"head": one(V)})  # 目とまゆは黒い面で
     H = V.copy(); c = np.array([0, -.008, 1.70]); H = c + (H - c) * np.array([1.10, 1.10, 1.085]); H[:, 2] += .008 * (H[:, 2] > 1.76); H[:, 1] += .006 * np.sin(H[:, 0] * 160) * (H[:, 2] > 1.72)
     ce = np.array([H[list(q)].mean(0) for q in F]); line = 1.738 - .115 * sm(-ce[:, 1], -.055, .03); line = np.where(ce[:, 1] < -.03, 1.605, line)
@@ -100,7 +110,7 @@ def mats(kind):
         k.set("Base Color", col if col else k.n("ShaderNodeObjectInfo").outputs["Color"]); k.bump(k.noise(240, 2), .15, .002, normal=None); return k.m
     skin = M("skin", Base_Color=(.50, .30, .21), Roughness=.42, Subsurface_Weight=.12, Subsurface_Scale=.01).m; hair = plain("hair", (.010, .008, .007), .38); shirt = plain("shirt", (.62, .62, .64), .7); shoe = plain("shoe", (.008, .008, .009), .18, Coat_Weight=.5)
     glass = plain("shades", (.004, .004, .005), .05); black = plain("tie", (.006, .006, .007), .5)
-    glove = plain("glove", (.010, .010, .011), .35)
+    glove = plain("glove", (.10, .050, .026), .38)
     if kind == "hero": m = [cloth("coat", (.30, .215, .125), .62, .15), cloth("trs", (.012, .013, .016)), glove, hair, plain("tn", (.015, .015, .017), .7), black, shoe, None]
     elif kind == "agent": m = [cloth("suit", (.010, .011, .014), .6), cloth("strs", (.010, .011, .014), .6), skin, hair, shirt, black, shoe, glass]
     else: m = [cloth("civ"), cloth("civt", (.03, .032, .04)), skin, hair, shirt, black, shoe, None]
@@ -161,6 +171,9 @@ class Person:
             s.last[b] = m; pb.rotation_quaternion = m
             if frame is not None: pb.keyframe_insert("rotation_quaternion", frame=frame)
         pb = s.arm.pose.bones["root"]; pb.location = s.R["root"].transposed() @ Vector((0, 0, dz)); s.arm.location = loc; s.arm.rotation_euler = (math.radians(tilt[0]), math.radians(tilt[1]), yaw)
+        T = q["root"]; P = Vector(BONES["root"][1]) + Vector((0, 0, dz)); pr = "root"  # 目の位置（一人称のカメラ用）
+        for b in ("chest", "head"): P = P + T @ (Vector(BONES[b][1]) - Vector(BONES[pr][1])); T = T @ q[b]; pr = b
+        s.eye = Matrix.Rotation(yaw, 3, "Z") @ (P + T @ Vector((0, .06, .19))) + Vector(loc)
         if case:  # かばんは右手からぶら下げる（向きは体と同じ、少し揺れる）
             T = q["root"]; pt = Vector(BONES["root"][1]) + Vector((0, 0, dz)); pr = "root"
             for b in ("chest", "uaR", "faR", "haR"): pt = pt + T @ (Vector(BONES[b][1]) - Vector(BONES[pr][1])); T = T @ q[b]; pr = b

@@ -2,9 +2,9 @@
 import json, os, subprocess, wave
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
-from scene import SHOTS, FPS, END
+from scene import SHOTS, OFF, FPS, END
 H = os.path.dirname(os.path.abspath(__file__)); O = f"{H}/out"; SR = 48000; N = END * SR // FPS; rng = np.random.default_rng(7)
-dry, wet = np.zeros((N + SR * 6, 2)), np.zeros((N + SR * 6, 2)); at = lambda n, f=0: (SHOTS[n][0] + f) / FPS
+dry, wet = np.zeros((N + SR * 6, 2)), np.zeros((N + SR * 6, 2)); at = lambda n, f=None: (SHOTS[n][0] + (0 if f is None else f - OFF[n])) / FPS
 T = lambda d: np.arange(int(d * SR)) / SR
 flt = lambda x, f, k="low", o=2: sosfilt(butter(o, f, k, fs=SR, output="sos"), x)
 nz = lambda d: rng.standard_normal(int(d * SR))
@@ -38,7 +38,7 @@ def splash(t, g=.35): q = T(.8); add(flt(nz(.8), [900, 8000], "band") * np.minim
 D, F, G, A, Bb, C_ = 36.71, 43.65, 49.0, 55.0, 58.27, 65.41
 # 雨: 外の場面だけ
 inside = np.zeros(N)
-for n in ("vault", "case", "shutter"): inside[int(at(n) * SR):int(SHOTS[n][1] / FPS * SR)] = 1
+for n in ("vault", "case", "pslide", "shutter"): inside[int(at(n) * SR):int(SHOTS[n][1] / FPS * SR)] = 1
 inside[int(at("title") * SR):int(at("gone") * SR)] = .7; r = np.c_[flt(nz(N / SR), [700, 9000], "band"), flt(nz(N / SR), [700, 9000], "band")]; low_ = flt(r[:, 0], 900); lev = flt(1 - .85 * inside, 12, "low", 1); dry[:N] += r * (.055 * lev)[:, None]
 # 前半: 時計と低い音
 pad(0, (D * 2, A * 2, D * 4), 5.2, .16, 420); pad(4.6, (D * 2, Bb, F * 4), 5.2, .18, 520)
@@ -62,13 +62,15 @@ def drive(t0, t1, lvl=1.0, top=True):
         add(flt(nz(.05), 7000, "high") * np.exp(-T(.05) / .012), t, .16 * lvl * (1.3 if k % 2 else .8), .35, .1); t += .125; i += 1
 boom(10, 1.0); braam(10, D * 2, 2.0, .55); drive(10, 16.95); braam(12, D * 2, 1.0, .35); braam(14, Bb, 1.8, .5); boom(14, .7); braam(16, C_, .95, .42)
 for i in range(8): snap(16.5 + i * .0625, .15 + .05 * i, 0)
-for n in ("chase", "side", "roof1", "legs", "face"):
+for n in ("chase", "prun", "proof", "legs", "face"):
     a, b = SHOTS[n][0] / FPS, SHOTS[n][1] / FPS; t = a + .05; i = 0
     while t < b: step(t, .42, -.2 if i % 2 else .2); t += 7.75 / 24; i += 1
     for _ in range(int((b - a) * 16)): step(rng.uniform(a, b), .13, rng.uniform(-.9, .9))
-for n in ("side", "top", "shutter", "roof1", "car", "legs", "face"): whoosh(at(n), .42, .45, pan=rng.uniform(-.4, .4))
-q = T(41 / 24); add((flt(nz(41 / 24), [500, 4200], "band") * (.5 + .5 * np.sign(np.sin(2 * np.pi * 27 * q))) * .8 + .15 * saw(92, q)) * env(q, .1, .05, 41 / 24), at("shutter"), .32, .2, .5); add(flt(nz(1.0), [500, 5000], "band") * np.exp(-T(1.0) / .22), at("shutter", 13), .40, -.2, .3)
+for n in ("prun", "top", "pslide", "proof", "pdown", "car", "legs", "face"): whoosh(at(n), .42, .45, pan=rng.uniform(-.4, .4))
+q = T(41 / 24); add((flt(nz(41 / 24), [500, 4200], "band") * (.5 + .5 * np.sign(np.sin(2 * np.pi * 27 * q))) * .8 + .15 * saw(92, q)) * env(q, .1, .05, 41 / 24), at("pslide"), .32, .2, .5); add(flt(nz(1.0), [500, 5000], "band") * np.exp(-T(1.0) / .22), at("pslide", 11), .55, -.2, .3)
 boom(at("shutter", 41), .9, 60, 1.2); add(sum(np.sin(2 * np.pi * f * T(1.2)) * np.exp(-T(1.2) / a) for f, a in ((311, .2), (523, .15), (847, .1), (1290, .06))), at("shutter", 41), .16, 0, .9)
+for f in (16, 34): whoosh(at("prun", f), .6, .35, 400, 5000, -.3 if f < 20 else .3)  # 振り返り
+for i in range(9): add(flt(nz(.10), [500, 1800], "band") * np.hanning(int(.10 * SR)), at("prun", 6 + i * 4.6), .34, rng.uniform(-.7, .7), .3)  # 近い息づかい
 # 跳ぶ: 音が消える
 add(flt(nz(2.4), [200, 900], "band") * np.sin(np.pi * np.linspace(0, 1, int(2.4 * SR))) ** 1.2, 16.95, .42, 0, .4); whoosh(17.35, .5, .7); pad(17.0, (D * 8, A * 8, F * 16), 2.3, .055, 2400); heart(17.55, .55); heart(18.35, .6); riser(18.1, 18.98, .30)
 # 着地から

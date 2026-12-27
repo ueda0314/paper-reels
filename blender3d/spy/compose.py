@@ -3,10 +3,10 @@ import json, math, os, subprocess, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import grade
-from scene import CUTS, END, FPS, SHOTS
+from scene import END, FPS, OFF, SHOTS
 H_ = os.path.dirname(os.path.abspath(__file__)); O = f"{H_}/out"; W, H = 1080, 1920
 JP, LA, NS = f"{H_}/fonts/ShipporiMincho-ExtraBold.ttf", f"{H_}/fonts/ShipporiMincho-ExtraBold-Latin.ttf", f"{H_}/../../template/assets/fonts/NotoSansJP.ttf"
-INDOOR = ("vault", "case", "shutter"); EXPO = {"cross": 1.0, "case": 1.25, "shutter": 1.55, "leap": 1.35, "roof1": 1.25, "land": 1.2, "top": 1.35, "car": 1.15, "gone": 1.05, "turn": 1.1}
+INDOOR = ("vault", "case", "shutter", "pslide"); EXPO = {"cross": 1.0, "case": 1.25, "shutter": 1.55, "leap": 1.35, "proof": 1.25, "pdown": 1.2, "prun": 1.1, "land": 1.2, "top": 1.35, "car": 1.15, "gone": 1.05, "turn": 1.1}
 ez = lambda u: (lambda v: v * v * (3 - 2 * v))(min(1, max(0, u))); _f, _t = {}, {}
 
 
@@ -37,8 +37,8 @@ def put(im, t, cx, cy, a=1.0, sc=1.0):
 S = lambda t: round(t * FPS)
 CARDS = [  # 出る, 消える, 行, 大きさ
     (S(.15), S(2.3), ["午前零時"], 118), (S(2.6), S(4.0), ["街じゅうのカメラが"], 84), (S(4.0), S(5.62), ["60秒だけ、止まる"], 96),
-    (S(5.72), S(6.42), ["盗め"], 150), (S(6.5), S(7.56), ["そして、逃げろ"], 104), (S(7.62), S(9.8), ["追っ手は、", "街の全員"], 112),
-    (S(17.4), S(19.0), ["残り、20秒"], 112), (S(23.75), S(25.45), ["逃げ場は、", "もうない"], 112)]
+    (S(5.72), S(6.42), ["盗め"], 150), (S(6.5), S(7.56), ["そして、逃げろ"], 104), (S(7.62), S(9.8), ["追っ手は", "街の全員"], 112),
+    (S(17.4), S(19.0), ["残り、20秒"], 112), (S(23.75), S(25.45), ["逃げ場は", "もうない"], 112)]
 KEY = [(240, 48.0), (408, 21.5), (456, 19.4), (552, 9.2), (564, 5.0), (612, 0.0)]
 def remain(f):
     for (a, x), (b, y) in zip(KEY, KEY[1:]):
@@ -60,22 +60,22 @@ def title(k):
     return im
 
 
-PUNCH = {"chase": .07, "side": .05, "top": .05, "shutter": .04, "roof1": .05, "land": .06, "car": .05, "cctv2": .10, "legs": .10, "face": .10, "clock": .12, "ring": .05, "turn": 0}
+PUNCH = {"chase": .07, "prun": .05, "top": .05, "shutter": .04, "proof": .05, "land": .06, "car": .05, "cctv2": .10, "legs": .10, "face": .10, "clock": .12, "ring": .05, "turn": 0}
 def frame(f):
-    n = next(k for k, (a, b, _) in SHOTS.items() if a <= f < b); f0, f1, hz = SHOTS[n]; k = f - f0
+    n = next(k for k, (a, b, _) in SHOTS.items() if a <= f < b); f0, f1, hz = SHOTS[n]; k = f - f0 + OFF[n]
     if n == "title": im = title(k)
     else:
-        p = f"{O}/exr/{n}/{k:03d}.exr"; im = grade.grade(p, hz, EXPO.get(n, 1.0)) if os.path.exists(p) else np.full((H, W, 3), 50, np.uint8); s = 1 + PUNCH.get(n, 0) * math.exp(-k / 3.0); dx = dy = 0
+        p = f"{O}/exr/{n}/{k:03d}.exr"; im = grade.grade(p, hz, EXPO.get(n, 1.0)) if os.path.exists(p) else np.full((H, W, 3), 50, np.uint8); s = 1 + PUNCH.get(n, 0) * math.exp(-(f - f0) / 3.0); dx = dy = 0
         for nn, kk, amp in (("land", 3, 26), ("shutter", 41, 20), ("car", 37, 12)):
             if n == nn and k >= kk: e = amp * math.exp(-(k - kk) / 3); dx, dy = e * math.sin(k * 2.7), e * math.cos(k * 3.4); s = max(s, 1 + 2.2 * e / W)
         if s > 1.002: im = cv2.warpAffine(im, np.float32([[s, 0, W / 2 * (1 - s) + dx], [0, s, H / 2 * (1 - s) + dy]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        fl = {("chase", 0): 1.0, ("chase", 1): .45, ("land", 3): .35, ("turn", 13): .3}.get((n, k), 0)
+        fl = {("chase", 0): .4, ("chase", 1): .15, ("land", 3): .35, ("turn", 13): .3}.get((n, k), 0)
         if fl: im = cv2.addWeighted(im, 1, np.full_like(im, 255), fl * .75, 0)
         if n == "cross": im = cv2.convertScaleAbs(im, alpha=ez((k + 5) / 9))
         if n == "case" and k >= 15: im = cv2.convertScaleAbs(im, alpha=max(.0, 1 - (k - 15) / 5))
         if n == "ring" and k >= n.__len__() and f >= f1 - 2: im = cv2.convertScaleAbs(im, alpha=.35)
         if n == "gone": im = cv2.convertScaleAbs(im, alpha=ez((k + 1) / 7) * (1 - ez((k - 32) / 4) * .75))
-    im = grade.finish(im, f, 0 if n in INDOOR else (.45 if n == "title" else 1.0), ang=.22 if n in ("side", "car") else .10, scale=1.6 if n in ("chase", "side", "face", "legs") else 1.0)
+    im = grade.finish(im, f, 0 if n in INDOOR else (.45 if n == "title" else 1.0), ang=.22 if n in ("prun", "car") else .10, scale=1.6 if n in ("chase", "prun", "proof", "face", "legs") else 1.0)
     for t0, t1, ls, sz in CARDS:
         if t0 <= f < t1:
             u = f - t0; a = min(1, (u + 1) / 5) * min(1, (t1 - f) / 4)
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     if m == "stills":
         for f in map(int, sys.argv[2].split(",")): cv2.imwrite(f"{sys.argv[3]}/{f:03d}.jpg", frame(f)[..., ::-1], [1, 92])
     elif m == "video":
-        i, n = int(sys.argv[2]), int(sys.argv[3]); p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-maxrate", "14M", "-bufsize", "20M", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{O}/part{i}.mp4"], stdin=subprocess.PIPE)
+        i, n = int(sys.argv[2]), int(sys.argv[3]); p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "14M", "-bufsize", "20M", "-threads", "1", "-pix_fmt", "yuv420p", "-profile:v", "high", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", f"{O}/part{i}.mp4"], stdin=subprocess.PIPE)
         for f in range(END * i // n, END * (i + 1) // n): p.stdin.write(frame(f).tobytes())
         p.stdin.close(); assert p.wait() == 0
     elif m == "mux":

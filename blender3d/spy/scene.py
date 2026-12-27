@@ -3,12 +3,13 @@
 import math, os, random, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]; sys.dont_write_bytecode = True
 FPS, END = 24, 720
-CUTS = [  # 名前, 長さ(コマ), もや(1mあたり), 
-    ("cross", 60, .016), ("cctv", 36, .010), ("vault", 48, .022), ("case", 24, .0), ("turn", 48, .022), ("bolt", 24, .016),
-    ("chase", 48, .020), ("side", 24, .012), ("top", 24, .012), ("shutter", 48, .040), ("roof1", 24, .006), ("leap", 48, .006), ("land", 12, .020), ("car", 48, .024),
-    ("cctv2", 12, .010), ("legs", 12, .020), ("face", 12, .014), ("clock", 12, .012), ("ring", 48, .032), ("title", 72, 0), ("gone", 36, .018)]
-SHOTS, _f = {}, 0
-for _n, _d, _h in CUTS: SHOTS[_n] = (_f, _f + _d, _h); _f += _d
+CUTS = [  # 名前, 場面の全長, もや(1mあたり), 使いはじめのコマ, 使うコマ数。名前が p で始まるカットは一人称
+    ("cross", 60, .016, 0, 60), ("cctv", 36, .010, 0, 36), ("vault", 48, .022, 0, 48), ("case", 24, .0, 0, 24), ("turn", 48, .022, 0, 48), ("bolt", 24, .016, 0, 24),
+    ("chase", 48, .020, 0, 24), ("prun", 48, .018, 0, 48), ("top", 24, .012, 0, 24), ("pslide", 48, .014, 0, 30), ("shutter", 48, .040, 30, 18),
+    ("proof", 24, .006, 0, 24), ("leap", 48, .006, 0, 28), ("pdown", 48, .010, 24, 20), ("land", 12, .020, 0, 12), ("car", 48, .024, 0, 48),
+    ("cctv2", 12, .010, 0, 12), ("legs", 12, .020, 0, 12), ("face", 12, .014, 0, 12), ("clock", 12, .012, 0, 12), ("ring", 48, .032, 0, 48), ("title", 72, 0, 0, 72), ("gone", 36, .018, 0, 36)]
+SHOTS, OFF, LEN, _f = {}, {}, {}, 0
+for _n, _l, _h, _o, _d in CUTS: SHOTS[_n] = (_f, _f + _d, _h); OFF[_n] = _o; LEN[_n] = _l; _f += _d
 assert _f == END, _f
 OUT = f"{HERE}/out"
 
@@ -121,7 +122,7 @@ if __name__ == "__main__":
 
     def s_turn(n):
         W.street(-10, 90, (0,), seed=21, wet=.60); XY = [(-.75, 1.0), (.62, 1.5), (-1.75, 2.0), (1.75, 2.4), (-.15, 2.9), (-2.8, 3.4), (2.9, 3.7), (.95, 4.2), (-1.3, 4.5), (-3.6, 5.6), (3.7, 5.4), (.1, 6.1), (2.1, 6.6), (-2.3, 7.1), (1.2, 8.2), (-.9, 8.6)]
-        for i, p in enumerate(crowd(16, 5, lambda i, r: XY[i], .55)):
+        for i, p in enumerate(crowd(16, 5, lambda i, r: XY[i], .75)):
             y0 = random.Random(i).choice([.2, -.4, .6, 1.9, -1.7, -.1]); d = 13 + (i * 5) % 4; u = i in (3, 5, 9, 12, 14)
             if u: W.umbrella(p.arm)
             t = math.atan2(-(0 - p.p[0]), -2.6 - p.p[1]) ; t = math.atan2(p.p[0], -2.6 - p.p[1])
@@ -184,7 +185,7 @@ if __name__ == "__main__":
             for f in range(-1, n + 2): p.set(run(PH(f * p.v, p.o)), (p.p[0] - (-1) ** i * .15 * f, p.p[1] + .14 * f, 0), (-1) ** i * .82, f, ground=0 if abs(p.p[0]) < 5 else .0)
         c = camera(30, 4.0); cam_fn(c, n, lambda f: ((.5, -28.2 + V * f, 9.0 - .05 * f), (.0, -26.6 + V * f, 0), 9, .28 + .010 * f)); rim((-4, -18, 7), (0, -22, 0), 1100, (.5, .8, 1), 2); rim((4, -28, 6), (0, -24, 0), 800, (1, .4, .25), 2)
 
-    def s_shutter(n):
+    def s_shutter(n, first=False):
         k = M("tf"); s = k.n("ShaderNodeSeparateXYZ"); k.put(s, 0, k.co); m = k.math; fx = m("FRACT", m("MULTIPLY", m("ADD", s.outputs[0], 50.0), 1.6)); fy = m("FRACT", m("MULTIPLY", m("ADD", s.outputs[1], 50.0), 1.6)); gr = m("MAXIMUM", m("LESS_THAN", fx, .025), m("LESS_THAN", fy, .025))
         k.set("Base Color", k.mix(gr, k.mix(k.noise(2, 5), (.10, .10, .105), (.17, .165, .16)), (.02, .02, .02))); k.set("Roughness", k.ramp(k.noise(1.3, 4), [(.4, .06), (.65, .26)])); mesh("fl", [(-9, -30, 0), (9, -30, 0), (9, 14, 0), (-9, 14, 0)], [(0, 1, 2, 3)], k.m)
         wl = W.m_wall((.10, .10, .11)); g = W.Geo()
@@ -199,11 +200,21 @@ if __name__ == "__main__":
         h = carry(Person("hero", "hero"))  # 外（奥）から手前へ
         def yh(f): t = f - 12; return (-4.3 + .255 * (f + 1)) if t < 0 else -.98 + 3.55 * (1 - math.exp(-t / 13.5)) * 1.02
         for f in range(-1, n + 2): u = (f - 9) / 7; q = mix(run(PH(f, 2.4)), P.SLIDE, u); h.set(q, (.12, yh(f), 0), .10 * ez(u), f, ground=None if u > .99 else 0)
+        h.eyes = [h.eye.copy()] * (n + 3)
         # 滑りこみの高さ: 尻が床につく
-        for f in range(9, n + 2): pb = h.arm.pose.bones["root"]; u = ez((f - 9) / 7); q = mix(run(PH(f, 2.4)), P.SLIDE, (f - 9) / 7); h.set(q, (.12, yh(f), 0), .10 * u, None, ground=0); g0 = -h.low - .95; q["dz"] = lerp(g0, -.80, u); h.set(q, (.12, yh(f), 0), .10 * u, f)
+        for f in range(-1, n + 2):
+            if first and f < 9: h.set(arms(run(PH(f, 2.4), 1, 10), PH(f, 2.4)), (.12, yh(f), 0), 0, f, ground=0); h.eyes[f + 1] = h.eye.copy()
+        for f in range(9, n + 2): pb = h.arm.pose.bones["root"]; u = ez((f - 9) / 7); q = mix(run(PH(f, 2.4)), P.SLIDE, (f - 9) / 7); h.set(q, (.12, yh(f), 0), .10 * u, None, ground=0); g0 = -h.low - .95; q["dz"] = lerp(g0, -.80, u); h.set(q, (.12, yh(f), 0), .10 * u, f); h.eyes[f + 1] = h.eye.copy()
         for p in crowd(7, 51, lambda i, r: ((i - 3) * .52, -r.uniform(.55, 1.5)), .7):
             for f in range(-1, n + 2): t = min(1, max(0, (f - 24) / 18)); y = p.p[1] - (1 - t) * 6.2; k_ = 1 - ez((f - 38) / 6); p.set(mix(stand(p.o), run(PH(f * p.v, p.o)), k_), (p.p[0], y, 0), 0, f, ground=0)
         splash((.12, .2, .01), 20, 60, 1.9, 1.0, .010, (0, 1.6), 5, life=18); splash((.12, 1.2, .01), 27, 50, 1.6, 1.0, .010, (0, 1.6), 6, life=18)
+        if first:
+            g = W.Geo()
+            for s in (-1, 1): g.box((min(s * 1.75, s * 12), -.34, 0), (max(s * 1.75, s * 12), .34, 10), 0); g.box((min(s * 4.6, s * 9), -30, 0), (max(s * 4.6, s * 9), -.35, 9), 0)
+            g.box((-1.75, -.34, 2.62), (1.75, .34, 10), 0)
+            for i in range(6): g.box((-.7, 1.6 + i * 2.1, 2.93), (.7, 1.75 + i * 2.1, 2.98), 1)
+            g.box((-1.75, -.42, 2.50), (1.75, -.36, 2.60), 2); g.make("w2", [wl, W.emit("st", (.75, .92, 1), 9), W.emit("rl", (1, .06, .03), 7)]); p_, S = W.sign_tex(12, False); quad("s", [(-1.5, -.40, 3.0), (1.5, -.40, 3.0), (1.5, -.40, 3.0 + 3 * S[1] / S[0]), (-1.5, -.40, 3.0 + 3 * S[1] / S[0])], W.m_image(p_, 4)); rim((0, 9, 2.7), (0, 2, 0), 160, (.7, .9, 1), 2); st_ = lambda f: math.sin(2 * PH(f, 2.4)) * (1 - ez((f - 8) / 5))
+            pov(n, h, lambda f: (2.5 * math.sin(PH(f, 2.4)) * (1 - ez((f - 8) / 5)), lerp(-13 + 2 * st_(f), -9, ez((f - 9) / 7)), -7 * ez((f - 9) / 6)), 16); return
         c = camera(24, 2.4); cam_fn(c, n, lambda f: ((-1.80 + .004 * f, 3.0 + .012 * f, .34 + (shake(f, .03)[0] if 41 <= f < 46 else 0)), (lerp(.15, .62, ez((f - 16) / 24)), lerp(-.6, .95, ez((f - 12) / 26)), .80 - .22 * ez((f - 14) / 14)), max(1.5, math.hypot(1.9, 3.0 - yh(f))), -.06))
         rim((0, -7, 3.2), (0, 0, .8), 800, (.75, .90, 1), 2.4); rim((-3, -4, 2.6), (0, 0, .8), 260, (1, .35, .2)); rim((-.8, 4.2, 2.6), (0, 1.0, .3), 60, (1, .72, .48), .8); rim((1.9, 2.4, 1.6), (0, 1.4, .4), 26, (.4, .8, 1), .6); bg = quad("bg", [(-9, -14, 0), (9, -14, 0), (9, -14, 7), (-9, -14, 7)], W.emit("bg", (.35, .55, .8), .55)); world((.2, .35, .6), .02)
 
@@ -299,6 +310,61 @@ if __name__ == "__main__":
         bpy.data.objects.remove(e); e = briefcase(); e.location = (-.12, -1.75, .43 * 1.15); e.rotation_euler = (0, 0, -.38 + math.pi / 2); e.scale = (1.15,) * 3
         c = camera(26, 1.8); cam_fn(c, n, lambda f: ((.55 - .004 * f, -4.35 + .014 * f, .34), (0, 6, 2.9), 2.2, 0)); rim((1.5, -.2, 2.2), (0, -2.1, 0), 46, (.55, .85, 1), .6); rim((-1.6, -1.2, 1.6), (0, -2.1, 0), 30, (1, .4, .2), .6)
 
+    def pov(n, h, dirs, lens=18, fst=5.0, fill=16, fwd=0.0):
+        """一人称: 頭の位置にカメラ。dirs(f) -> (左右の向き 度, 上下 度, 傾き 度)"""
+        m = h.ob.modifiers.new("m", "MASK"); m.vertex_group = "head"; m.invert_vertex_group = True; c = camera(lens, fst); eyes = [e + Vector((0, fwd, 0)) for e in h.eyes]
+        def fn(f):
+            e = eyes[f + 1]; y, p, r = (math.radians(v) for v in dirs(f)); d = Vector((-math.sin(y) * math.cos(p), math.cos(y) * math.cos(p), math.sin(p))); return tuple(e), tuple(e + d), 4.0, r
+        cam_fn(c, n, fn); a = rim((0, 0, 0), (0, 1, -.35), fill, (.75, .88, 1), .5); b = rim((0, 0, 0), (0, 1, -.35), fill * 1.2, (1, .5, .3), .4)
+        for f in range(-1, n + 2):
+            for l, o in ((a, (-.7, -.1, .35)), (b, (.8, .1, .25))): l.location = eyes[f + 1] + Vector(o); l.keyframe_insert("location", frame=f)
+        return c
+
+    def arms(q, ph, up=46):
+        """腕の振りを、視界に入る高さまで上げる"""
+        for S, o in (("R", 0), ("L", math.pi)): sw = -math.sin(ph + o); q["ua" + S] = (up + 27 * sw, (-4 if S == "R" else 4), 0); q["fa" + S] = (62 + 12 * sw, 0, (16 if S == "R" else -16))
+        q["chest"] = (0, 0, -9 * math.sin(ph)); return q
+
+    def s_prun(n):
+        W.street(-96, 30, (-14, -40), seed=41, wet=.58); h = carry(Person("hero", "hero")); h.eyes = []; Y0 = -44
+        for f in range(-1, n + 2): h.set(arms(run(PH(f, .6), 1.0, 10), PH(f, .6)), (.1, Y0 + V * f, 0), 0, f, ground=0); h.eyes.append(h.eye.copy())
+        r0 = random.Random(5); slots = [(((i * .618 + .22) % 1 * 2 - 1) * 3.4, -1.35 - 6.0 * (i + r0.random() * .5) / 18) for i in range(18)]
+        for i, p in enumerate(crowd(18, 77, lambda i, r: slots[i], .6)):  # うしろの追っ手。近い人は手をのばす
+            for f in range(-1, n + 2):
+                q = run(PH(f * p.v, p.o), 1, 14)
+                if i % 3 == 0 or -p.p[1] < 3.4: S = "RL"[i % 2]; q["ua" + S] = (82 + 8 * math.sin(f * .5 + i), 0, 0); q["fa" + S] = (16, 0, 0)
+                p.set(q, (p.p[0] + .1 * math.sin(f * .12 + p.o), Y0 + p.p[1] + V * 1.03 * f, 0), 0, f, ground=0)
+        XY = [(-3.6, 7.0), (3.9, 9.5), (-2.2, 14.5), (2.4, 17), (-4.6, 19), (4.8, 21), (.6, 24)]
+        for i, p in enumerate(crowd(7, 83, lambda i, r: XY[i], .3)):  # 前から向かってくる人
+            for f in range(-1, n + 2): sx = -.030 * p.p[0] * min(f, 22) / 1.6; x, y = p.p[0] + sx * .8, Y0 + p.p[1] + (-.02 if i < 2 else -.10) * f; q = run(PH(f * .9, p.o), .85, 10); q["uaR"] = q["uaL"] = (74, 0, 0); q["faR"] = q["faL"] = (22, 0, 0); p.set(q, (x, y, 0), math.pi + math.atan2(x - .1, 6) * (1 if False else -1), f, ground=0)
+        w = lambda f: 168 * (ez((f - 13) / 6) - ez((f - 31) / 6)); st = lambda f: math.sin(2 * PH(f, .6))
+        pov(n, h, lambda f: (w(f) + 2.5 * math.sin(PH(f, .6)), -14 + 9 * (w(f) / 168) + 2.0 * st(f), 2.6 * math.sin(PH(f, .6)) - 7 * math.sin(math.pi * w(f) / 168)))
+        rg = link(bpy.data.objects.new("rig", None)); L_ = [rim((-3, Y0 - 1.0, 4.2), (0, Y0 - 4.5, 1.2), 420, (.55, .8, 1), 1.2), rim((3.2, Y0 - 2, 3.6), (0, Y0 - 5, 1.2), 420, (1, .32, .2), 1.2), rim((0, Y0 + 9, 5), (0, Y0 + 7, 0), 260, (.7, .85, 1), 1.5)]
+        for l in L_: l.parent = rg
+        for f in (-1, n + 1): rg.location = (0, V * f, 0); rg.keyframe_insert("location", frame=f)
+        linear(rg); e = W.car("pc", beam=4000); e.location = (2.6, -76, 0); e.keyframe_insert("location", frame=-1); e.location.y = -64; e.keyframe_insert("location", frame=n + 1); linear(e)
+
+    def s_proof(n):
+        roofs(); skyline(4, 14, 90, (-60, 60), moon=((9, 150, 44), 9)); h = carry(Person("hero", "hero")); h.eyes = []
+        for f in range(-1, n + 2): h.set(arms(run(PH(f, 1.0), 1, 10), PH(f, 1.0)), (.1, -7.8 + V * 1.15 * f, 0), 0, f, ground=0); h.eyes.append(h.eye.copy())
+        pov(n, h, lambda f: (2.5 * math.sin(PH(f, 1.0)) - 2, -9 + 2.2 * math.sin(2 * PH(f, 1.0)) - 9 * ez((f - 13) / 10), 3 * math.sin(PH(f, 1.0)))); rim((3, 5, 5), (0, -2, 0), 1500, (.55, .75, 1), 2); rim((-5, 0, 3), (0, -2, 0), 500, (1, .4, .2), 1.5)
+
+    def s_pdown(n):
+        roofs((0, 4.4), 1.1); skyline(6, 12, 60, (-60, 60), n=40); h = carry(Person("hero", "hero")); h.eyes = []
+        for f in range(-1, n + 2): u = f / n; q = dict(P.LEAP); q["dz"] = .95 - 1.1 * (u - .45) ** 2; q["head"] = (0, 0, 0); q["thR"] = (74, 0, 0); q["shR"] = (-34, 0, 0); q["thL"] = (38 + 10 * u, -8, 0); q["shL"] = (-30, 0, 0); q["uaR"] = (62, -46, 0); q["uaL"] = (66, 42, 0); q["faR"] = q["faL"] = (18, 0, 0); q["tFR"] = (66, 0, 0); q["tFL"] = (36, 0, 0); h.set(q, (0, -.1 + 2.9 * u, 0), 0, f); h.eyes.append(h.eye.copy())
+        G0 = -21.0; o = mesh("rd", [(-60, -.1, G0), (60, -.1, G0), (60, 4.5, G0), (-60, 4.5, G0)], [(0, 1, 2, 3)], W.m_road((), False, .62)); g = W.Geo()
+        for x in np.arange(-40, 41, 5.0): g.box((x, .12, G0 + 4.0), (x + 1.8, .16, G0 + 4.8), int(x / 5) % 3); g.box((x + 2.2, 4.24, G0 + 3.4), (x + 4.4, 4.28, G0 + 4.3), (int(x / 5) + 1) % 3)
+        g.make("al", [W.emit("a1", (1, .55, .2), 14), W.emit("a2", (1, .15, .12), 12), W.emit("a3", (.3, .8, 1), 12)]); r = random.Random(3)
+        for z in np.arange(-18, -3, 3.0):  # 壁の窓
+            for x in np.arange(-6.4, 6.5, 1.7):
+                for y, s in ((.02, 1), (4.38, -1)):
+                    if r.random() < .6: quad("wn", [(x, y, z), (x + .9, y, z), (x + .9, y, z + 1.3), (x, y, z + 1.3)], W.WIN())
+        for i, p in enumerate(crowd(26, 19, lambda i, r: (r.uniform(-5, 5), r.uniform(.6, 3.9)), .6)): p.set(stand(p.o), (p.p[0], p.p[1], G0), p.o, None, ground=0); p.arm.location = (p.p[0], p.p[1], G0); p.arm.rotation_euler = (0, 0, p.o)
+        for x, rr in ((-9, -math.pi / 2), (9.5, math.pi / 2)): e = W.car(f"c{x}", beam=9000); e.location = (x, 2.2, G0); e.rotation_euler = (0, 0, rr)
+        rim((0, 2.2, G0 + 9), (0, 2.2, G0), 2600, (1, .72, .45), 3); pov(n, h, lambda f: (3 * math.sin(f * .1), -70 + .16 * f, 8 - .35 * f), 18, 8, 22, .34); rim((0, 8, 2), (0, 5, -1), 500, (.55, .75, 1), 2)
+
+    def s_pslide(n): s_shutter(n, True)
+
     FN = {"cctv2": lambda n: s_cctv(n, True)}
     def setup(sc, haze):
         r = sc.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y = 720, 1280; r.resolution_percentage = int(os.environ.get("SC", 100)); r.fps = FPS; cy = sc.cycles; cy.device = "CPU"; cy.samples = int(os.environ.get("SPP", 12)); cy.use_adaptive_sampling = True; cy.adaptive_threshold = .04
@@ -312,7 +378,7 @@ if __name__ == "__main__":
         if os.environ.get("THREADS"): r.threads_mode = "FIXED"; r.threads = int(os.environ["THREADS"])
 
     def one(name, stills=None):
-        f0, f1, hz = SHOTS[name]; n = f1 - f0; d = f"{OUT}/{'pv' if stills else 'exr'}/{name}"; os.makedirs(d, exist_ok=True); fr = [round(float(u) * (n - 1)) for u in stills] if stills else range(n); path = lambda f: f"{d}/{f:03d}.exr"; todo = [f for f in fr if stills or not os.path.exists(path(f))]
+        f0, f1, hz = SHOTS[name]; n = LEN[name]; d = f"{OUT}/{'pv' if stills else 'exr'}/{name}"; os.makedirs(d, exist_ok=True); fr = [round(float(u) * (n - 1)) for u in stills] if stills else range(OFF[name], OFF[name] + f1 - f0); path = lambda f: f"{d}/{f:03d}.exr"; todo = [f for f in fr if stills or not os.path.exists(path(f))]
         k, m = map(int, os.environ.get("PART", "0/1").split("/")); todo = [f for i, f in enumerate(todo) if i * m // len(todo) == k]
         if not todo: return
         sc = reset(); world((.02, .035, .07), .35); FN.get(name) and FN[name](n) or (name not in FN and globals()["s_" + name](n)); setup(sc, hz)
