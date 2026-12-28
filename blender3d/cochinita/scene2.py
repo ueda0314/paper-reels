@@ -6,6 +6,8 @@ from lib import *
 
 ORDER = ["pork", "seed", "orange", "garlic", "onion", "leaf"]  # 冷蔵庫から出す順番。出したものは次から棚にない
 FX, FY = -4.6, 13.0
+OFF = dict(pork=.42, seed=.40, orange=.36, garlic=.36, onion=.62)  # つかむ手の高さ
+SIDE = "leaf"  # 暗い冷蔵庫で、反対の手でいっしょに取り出すもの
 
 
 def hh(f, a=1.0, s=0):
@@ -70,14 +72,14 @@ def s_hook2():
 def grab(item, dark=False):
     """扉がひらき、手がのびて、食材をつかんで引き寄せる"""
     def fn():
-        I = inside(dark); hide(I, ORDER[:ORDER.index(item)]); R = Robot((FX, 7.7, .95)); h = bpy.data.objects["hinge"]; C = Cam(27, 5.6 if not dark else 2.8); T_ = I[item] + (I["leaf"] if dark else []); P0 = [Vector(o.location) for o in T_]; tgt = P0[-1] if item == "orange" else P0[0]
+        I = inside(dark); hide(I, ORDER[:ORDER.index(item)]); R = Robot((FX, 7.7, .95)); h = bpy.data.objects["hinge"]; C = Cam(27, 5.6 if not dark else 2.8); T_ = I[item] + (I[SIDE] if dark else []); P0 = [Vector(o.location) for o in T_]; tgt = P0[-1] if item == "orange" else P0[0]
         if item == "orange": T_ = [I[item][1]]; P0 = [P0[1]]
-        side = "R" if tgt.x < FX + .1 else "L"; off = dict(pork=.42, seed=.40, orange=.36, garlic=.36, onion=.62)[item]
+        side = "R" if tgt.x < FX + .1 else "L"; off = OFF[item]
         def up(f):
             f = f * (1.0 if not dark else .95); o = 1 - (1 - lin(f, 0, 9)) ** 2; h.rotation_euler.z = -math.radians(24 + 88 * o); r = sm(lin(f, 5, 14)); g = sm(lin(f, 17, 31)); g = g * g; rest = Vector((FX + (-2.1 if side == "R" else 2.1), 9.0, 1.2)); up_ = Vector((0, 0, off)); away = Vector(((FX - tgt.x) * .7, -3.1, .55))
             hp = rest.lerp(tgt + up_ + Vector((0, -.42, 0)), r) + away * g + Vector((0, 0, .5 * math.sin(math.pi * r) * (1 - g)))
-            for ob, p in zip(T_, P0): ob.location = p + away * g + Vector((0, 0, .25 * math.sin(math.pi * g))) if ob is not I["leaf"][0] or not dark else p
-            if dark: gl = sm(lin(f, 22, 34)); I["leaf"][0].location = P0[1] + Vector((.4, -3.0, .5)) * gl
+            for ob, p in zip(T_, P0): ob.location = p + away * g + Vector((0, 0, .25 * math.sin(math.pi * g))) if ob is not I[SIDE][0] or not dark else p
+            if dark: gl = sm(lin(f, 22, 34)); I[SIDE][0].location = P0[1] + Vector((.4, -3.0, .5)) * gl
             R.pose(eyes="serious" if dark else ("wide" if f < 15 else "happy"), mouth="flat" if dark else ("o" if f < 15 else "smile"), serious=dark, steam=False, nod=.16 + .08 * r, z=bob(f), roll=.07 * (1 if side == "R" else -1) * r, lid=0 if dark else .3 * math.exp(-((f - 18) / 4) ** 2)); R.e.rotation_euler.z = math.pi; R.hd.rotation_euler.z = (.14 if side == "R" else -.14) * r
             ot = "L" if side == "R" else "R"; arm_to(R, side, hp, (0, .75, -.65))
             if dark: arm_to(R, ot, Vector((FX + 2.0, 9.2, 1.4)).lerp(P0[1] + Vector((.4, -.35, .42)), sm(lin(f, 10, 20))) + Vector((.4, -3.0, .5)) * gl, (0, .75, -.65))
