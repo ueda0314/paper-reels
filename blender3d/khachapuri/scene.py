@@ -188,10 +188,10 @@ def s_cheese():
 def s_brine():  # 塩水につける
     kitchen(); R = Robot(); S1.cam((.2, -5.2, 5.2), (0, 2.5, 1.15), 41, 4.0, (0, 1.5, .9)); lathe([(.001, .0), (.9, .0), (1.0, .10), (1.55, .60), (1.82, 1.28), (1.86, 1.34), (1.80, 1.34), (1.48, .66), (.90, .16), (.001, .12)], plain("bbl", (.07, .22, .28), .15, Coat_Weight=.8), (0, 1.8, 0)); w = M("brine", Base_Color=(.86, .93, .95), Roughness=.02, Alpha=.30, Coat_Weight=1.0); w.bump(w.noise(3, 4), .3, .04); lq = lathe([(1.72, 1.10), (.001, 1.10)], w.m, (0, 1.8, 0)); C2 = [sulguni((0, 1.8, 3), .80), sulguni((0, 1.8, 3), .72)]; st = plain("salt", (.95, .95, .95), .3); rng = random.Random(3); D = [(box("s", (.05,) * 3, (0, 0, -9), st), rng.gauss(0, .35), rng.gauss(0, .30), rng.uniform(0, 40)) for _ in range(150)]; dr = M("drp", Base_Color=(.86, .93, .95), Roughness=.02, Transmission_Weight=.9, IOR=1.2).m; Z = [(ball((0, 0, -9), rng.uniform(.03, .07), dr, seg=10), rng.uniform(0, 6.28), rng.uniform(.03, .09), rng.uniform(.10, .20)) for _ in range(34)]
     def up(f):
-        for i, (o, t0, x) in enumerate(zip(C2, (34, 58), (-.28, .30))): k = f - t0; u = lin(f, t0 - 12, t0); fl = .60 + .24 * i; z = 4.2 - (4.2 - 1.15) * u * u if k < 0 else fl + (1.15 - fl) * math.exp(-k / 7) - .22 * math.exp(-k / 9) * math.sin(k * .35); o.location = (x, 1.8, z if u > 0 else 9); o.rotation_euler = (.12 * math.sin(f * .08 + i), .16 * (1 if i else -1) + .06 * math.sin(f * .10), .4 * i)
+        for i, (o, t0, x) in enumerate(zip(C2, (22, 40), (-.28, .30))): k = f - t0; u = lin(f, t0 - 12, t0); fl = .60 + .24 * i; z = 4.2 - (4.2 - 1.15) * u * u if k < 0 else fl + (1.15 - fl) * math.exp(-k / 7) - .22 * math.exp(-k / 9) * math.sin(k * .35); o.location = (x, 1.8, z if u > 0 else 9); o.rotation_euler = (.12 * math.sin(f * .08 + i), .16 * (1 if i else -1) + .06 * math.sin(f * .10), .4 * i)
         for o, x, y, t0 in D: k = f - t0 * .7; z = 4.4 - .05 * k - .012 * k * k; o.location = (x, 1.8 + y, z if 0 < k and z > 1.1 else -9)
-        for i, (o, a, v, w_) in enumerate(Z): k = f - (34 if i % 2 else 58); z = 1.15 + w_ * k - .012 * k * k; o.location = (.6 * math.cos(a) + v * k * math.cos(a), 1.8 + .6 * math.sin(a) + v * k * math.sin(a), z) if k > 0 and z > 1.0 else (0, 0, -9)
-        R.pose(eyes="happy" if f > 62 else "open", z=bob(f), nod=.14, look=(0, -.05), roll=.10 * math.sin(f * .09), lid=.08 * abs(math.sin(f * .2)), blink=blink(f, 48), R=((1.5, 3.9, 3.0 - .5 * sm(lin(f, 58, 70))), (-.5, -.7, -.5)), L=((-1.95, 3.2, 1.0), (.6, -.7, -.1)))
+        for i, (o, a, v, w_) in enumerate(Z): k = f - (22 if i % 2 else 40); z = 1.15 + w_ * k - .012 * k * k; o.location = (.6 * math.cos(a) + v * k * math.cos(a), 1.8 + .6 * math.sin(a) + v * k * math.sin(a), z) if k > 0 and z > 1.0 else (0, 0, -9)
+        R.pose(eyes="happy" if f > 42 else "open", z=bob(f), nod=.14, look=(0, -.05), roll=.10 * math.sin(f * .09), lid=.08 * abs(math.sin(f * .2)), blink=blink(f, 32), R=((1.5, 3.9, 3.0 - .5 * sm(lin(f, 40, 52))), (-.5, -.7, -.5)), L=((-1.95, 3.2, 1.0), (.6, -.7, -.1)))
     return up
 
 
@@ -381,7 +381,7 @@ def s_dip():  # ちぎって、のびるチーズをつける
     return up
 
 
-N = [("hook2", 72, S2.s_hook2, 3), ("g_flour", 36, grab("flour"), 3), ("flour", 64, s_flour, 3), ("g_milk", 30, grab("milk"), 3), ("milk", 30, s_milk, 2), ("knead", 50, s_knead, 3), ("g_cheese", 36, grab("cheese"), 3), ("cheese", 27, s_cheese, 2), ("brine", 117, s_brine, 3), ("proof", 120, s_proof, 3), ("pizza", 64, s_pizza, 3),
+N = [("hook2", 72, S2.s_hook2, 3), ("g_flour", 36, grab("flour"), 3), ("flour", 64, s_flour, 3), ("g_milk", 30, grab("milk"), 3), ("milk", 30, s_milk, 2), ("knead", 50, s_knead, 3), ("g_cheese", 36, grab("cheese"), 3), ("cheese", 27, s_cheese, 2), ("brine", 63, s_brine, 3), ("proof", 120, s_proof, 3), ("pizza", 64, s_pizza, 3),
      ("k_grab", 45, grab("egg", True), 2), ("k_toss", 45, k_toss, 2), ("k_shape", 90, k_shape, 2), ("k_fall", 45, k_fall, 2), ("k_pile", 45, k_pile, 2), ("k_garden", 60, k_garden, 2), ("k_in", 45, k_in, 2), ("k_bake", 75, k_bake, 2), ("k_crack", 45, k_crack, 2), ("k_yolk", 45, k_yolk, 2), ("k_butter", 90, k_butter, 2), ("k_fin", 60, k_fin, 2),
      ("quizk", 168, s_quizk, 3), ("tada", 48, swap(S1.s_tada), 2), ("dip", 110, s_dip, 3), ("bye", 105, swap(S1.s_bye), 3)]
 S1.BORDER.clear(); S1.BORDER.update({n: (0, 1, .11, .82) for n in ("g_flour", "g_milk", "g_cheese")}); S1.BORDER.update(flour=(0, 1, .22, 1), knead=(0, 1, .22, 1), cheese=(0, 1, .22, 1), pizza=(0, 1, .14, .9), quizk=(0, 1, .18, .9), bye=(.05, 1, .2, .92))
