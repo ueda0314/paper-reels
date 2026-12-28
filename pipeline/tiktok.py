@@ -20,6 +20,7 @@ inbox で送った下書きにはキャプションを付けられない（API �
 import hashlib
 import http.server
 import json
+import re
 import os
 import secrets
 import sys
@@ -149,8 +150,10 @@ CHUNK = 5 * MB  # TikTok の決まり: 1つの塊は 5MB〜64MB（最後の塊�
 
 def chunks(size):
     """(chunk_size, total_chunk_count)。5MB ずつに分けて送る（最後の塊が余りを含む）。5MB 未満は1回で送る。
-    16.8MB を1回で送ったとき、TikTok 側に先頭の約4MBしか残らず、動画が17秒あたりで止まった（2026-12-24）"""
-    if size < CHUNK:
+    16.8MB を1回で送ったとき、TikTok 側に先頭の約4MBしか残らず、動画が17秒あたりで止まった（2026-12-24）。
+    10MB 未満は 5MB の塊を2つ作れないので1回で送る（chunk_size と動画の大きさを同じにしないと
+    "The chunk size is invalid" になる。9.9MB の動画で起きた 2026-12-27）"""
+    if size < 2 * CHUNK:
         return size, 1
     return CHUNK, size // CHUNK
 
@@ -174,6 +177,10 @@ def upload(upload_url, path, size, chunk, count):
                     time.sleep(5)
             got = _req.headers.get("Content-Range") or _req.headers.get("content-range") or ""
             print(f"upload: {i + 1}/{count} bytes {first}-{last}/{size} ({st}) {got}".rstrip())
+    # 最後の応答の Content-Range（例: bytes 0-21252728/21252728）で、全部受け取られたか確かめる
+    m = re.match(r"bytes 0-(\d+)/(\d+)", got or "")
+    if m and int(m.group(1)) + 1 < size:
+        raise SystemExit(f"TikTok が受け取ったのは {int(m.group(1)) + 1} バイトまででした（動画は {size} バイト）。途中で切れています")
 
 
 def check_bytes(st, size):
