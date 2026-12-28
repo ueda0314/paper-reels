@@ -287,7 +287,7 @@ def run(SHOTS):
         if want != ["all"] and name not in want: continue
         fr = list(range(0, f1 - f0, step * int(os.environ.get("SKIP", 1))))
         if len(sys.argv) > 3: fr = [int((f1 - f0 - 1) * float(u)) // step * step for u in sys.argv[3].split(",")]
-        fr = [f for f in fr if not os.path.exists(f"{out}/{name}_{f:03d}.jpg")]; pi, pn = map(int, os.environ.get("PART", "0/1").split("/")); fr = fr[pi::pn]
+        pi, pn = map(int, os.environ.get("PART", "0/1").split("/")); fr = [f for f in fr[pi::pn] if not os.path.exists(f"{out}/{name}_{f:03d}.jpg")]  # 先に分けてから、あるコマを抜く（動かし始める時刻がずれても抜けが出ない）
         if not fr or time.time() - t00 > lim: continue
         t = time.time(); sc = reset(); up = fn(); setup(sc); tb = time.time() - t; n = 0
         bx = BORDER.get(name); base = f"{out}/{name}_000.jpg"

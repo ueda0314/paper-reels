@@ -24,7 +24,7 @@ def m_melt():
     k.set("Base Color", k.mix(d, k.mix(sp, c, (.66, .30, .06)), (.22, .07, .015))); k.set("Roughness", .24); k.set("Coat Weight", .6); k.set("Subsurface Weight", .3); k.set("Subsurface Scale", .10); k.bump(k.math("ADD", k.noise(5, 5, .6), k.math("MULTIPLY", k.voro(6), .5)), .5, .05); return k.m, bk.outputs[0]
 
 
-def m_curd(): k = M("curd", Base_Color=(.97, .74, .46), Roughness=.42, Subsurface_Weight=.4, Subsurface_Scale=.10, Coat_Weight=.25); k.bump(k.noise(14, 5), .25, .015); return k.m
+def m_curd(): k = M("curd", Base_Color=(.97, .74, .40), Emission_Color=(1, .72, .30), Emission_Strength=.10, Roughness=.42, Subsurface_Weight=.4, Subsurface_Scale=.10, Coat_Weight=.25); k.bump(k.noise(14, 5), .25, .015); return k.m
 
 
 class Boat:
@@ -77,7 +77,7 @@ def m_dusting(r):
 def dusting(r=2.2): o = mesh("dst", [(-2.45, -1.48, 0), (2.45, -1.48, 0), (2.45, 1.48, 0), (-2.45, 1.48, 0)], [(0, 1, 2, 3)], m_dusting(r)); o.location = (0, 1.9, B + .006); return o
 
 
-def m_flour(): k = M("flour", Base_Color=(.90, .87, .80), Roughness=.95); k.bump(k.noise(9, 7, .7), .5, .03); return k.m
+def m_flour(): k = M("flour", Base_Color=(.88, .83, .73), Roughness=.95); k.bump(k.noise(7, 8, .8), .9, .07); return k.m
 
 
 def bag(loc, s=1.0, opened=False):
@@ -135,7 +135,10 @@ def heap(loc, r=1.3, h=.75, well=0.0):
     def st(t, well=well):
         V = []
         for i in range(27):
-            for j in range(65): u = i / 26; a = 6.2832 * j / 64; R = r * (.35 + .65 * t ** .5) * (1 + .06 * math.sin(3 * a) + .04 * math.sin(7 * a + 1)); z = h * t * (.5 + .5 * math.cos(math.pi * min(1, u))) + .025 * math.sin(u * 14 + 3 * a) * math.sin(5 * a) * u * (1 - u) * 4 * t - well * h * .9 * math.exp(-(u / .36) ** 2); V.append((u * R * math.cos(a), u * R * math.sin(a), max(.004, z)))
+            for j in range(65):
+                u = i / 26; a = 6.2832 * j / 64; R = r * (.35 + .65 * t ** .5) * (1 + .06 * math.sin(3 * a) + .04 * math.sin(7 * a + 1)); z = h * t * (.5 + .5 * math.cos(math.pi * min(1, u))) + .025 * math.sin(u * 14 + 3 * a) * math.sin(5 * a) * u * (1 - u) * 4 * t * (1 - well)
+                if well: z += h * well * .62 * math.exp(-((u - .56) / .20) ** 2) * (1 + .10 * math.sin(5 * a) + .06 * math.sin(11 * a + 2)) * min(1, (1 - u) * 8) + .10 * h * (1 - u)
+                R *= 1 + (.014 * math.sin(13 * a) + .010 * math.sin(23 * a + u * 4)) * u; V.append((u * R * math.cos(a), u * R * math.sin(a), max(.004, z)))
         o.data.vertices.foreach_set("co", np.array(V).reshape(-1)); o.data.update()
     st(1); return o, st
 
@@ -150,7 +153,7 @@ def dust(n, loc, sx, seed=2):
 
 
 def s_flour():
-    S1.day(); R = Robot(); S1.cam(*S1.CM); J = bag((0, 0, 0), 1.25, True); hp, st = heap((0, 1.9, B), 1.35, .85); rng = random.Random(3); m = m_flour(); D = [(ball((0, 0, -9), (r := rng.uniform(.03, .10), r, r * 1.6), m, seg=8), rng.random(), rng.gauss(0, .10), rng.gauss(0, .08)) for _ in range(90)]; pf = dust(130, (0, 1.9, B + .3), .9)
+    S1.day(); R = Robot(); S1.cam(*S1.CM); J = bag((0, 0, 0), 1.25, True); hp, st = heap((0, 1.9, B), 1.25, 1.05); dst = dusting(1.7); rng = random.Random(3); m = M("fst", Base_Color=(.93, .89, .81), Roughness=.9, Emission_Color=(1, .95, .86), Emission_Strength=.28).m; D = [(ball((0, 0, -9), (r := rng.uniform(.018, .055), r, r * 2.6), m, seg=8), rng.random(), rng.gauss(0, .085), rng.gauss(0, .07)) for _ in range(240)]; pf = dust(130, (0, 1.9, B + .3), .9)
     def up(f):
         t = sm(lin(f, 12, 54)); st(max(.02, t)); q = sm(lin(f, 2, 12)) * (1 - sm(lin(f, 54, 62))); top = 3.45; J.location = (1.62, 2.5, 3.0 + .2 * q); J.rotation_euler = (0, -1.85 * q - .1, 0)
         for o, p, x, y in D: k = (f * .055 + p) % 1; z = top - 3.0 * k * k - .1; o.location = (.12 + x * (1 + k), 2.1 + y * (1 + k), z) if 10 < f < 58 and z > B + .75 * t else (0, 0, -9)
@@ -159,7 +162,7 @@ def s_flour():
 
 
 def s_milk():
-    S1.day(); R = Robot(); S1.cam(*S1.CF); hp, st = heap((0, 1.8, B), 1.40, .80); st(1, .9); mk = M("mlk", Base_Color=(.94, .93, .89), Roughness=.08, Coat_Weight=.8, Subsurface_Weight=.2, Subsurface_Scale=.05).m; sm_ = stream(mk); lq = lathe([(.001, 0), (.52, 0)], mk, (0, 1.8, B + .1)); b = milk((0, 0, 0), 1.35); ys = plain("yeast", (.55, .38, .20), .8); rng = random.Random(5); Y = [(ball((0, 0, -9), (.030, .022, .022), ys, seg=6), rng.gauss(0, .22), rng.gauss(0, .16), rng.uniform(0, 14)) for _ in range(70)]
+    S1.day(); R = Robot(); S1.cam((.1, -5.0, 5.0), (0, 2.6, 1.45), 40, 4.0, (0, 1.6, .8)); hp, st = heap((0, 1.8, B), 1.45, .85); dst = dusting(2.2); st(1, .9); mk = M("mlk", Base_Color=(.94, .93, .89), Roughness=.08, Coat_Weight=.8, Subsurface_Weight=.2, Subsurface_Scale=.05).m; sm_ = stream(mk); lq = lathe([(.001, 0), (.52, 0)], mk, (0, 1.8, B + .1)); b = milk((0, 0, 0), 1.35); ys = plain("yeast", (.55, .38, .20), .8); rng = random.Random(5); Y = [(ball((0, 0, -9), (.030, .022, .022), ys, seg=6), rng.gauss(0, .22), rng.gauss(0, .16), rng.uniform(0, 14)) for _ in range(70)]
     def up(f):
         t = lin(f, 0, 28); lq.location.z = B + .16 + .30 * t; r = .5 + .55 * t; lq.scale = (r, r, 1); tip = (.10, 1.85, 3.0); b.location = (tip[0] + 2.1, tip[1] + .3, tip[2] + .95); b.rotation_euler = (0, math.radians(-114), .12); sm_(tip, lq.location.z, .085)
         for o, x, y, t0 in Y: k = f - t0; z = 3.4 - .03 * k - .014 * k * k; g = lq.location.z + .02; o.location = (-.30 + x, 1.75 + y, max(z, g) if k > 0 else -9)
@@ -241,7 +244,7 @@ def rain(n, seed=9):
 
 def k_fall():
     S1.day(mood="serious"); R = Robot(); b = Boat((0, 1.9, B)); b.set(1); p = b.pile(); rn = rain(150); warm(520); area((3, 5, 2.5), (0, 1.8, .8), 1.0, 200, (1, .55, .25)); C = Cam(52, 2.2)
-    def up(f): t = .12 + .55 * f / 45; p.scale = (1.36 * (.7 + .3 * t), .70 * (.7 + .3 * t), t); rn(f, 5.5, .6 * t); H8(R, f, ((-1.0, 3.2, 3.6), (.5, -.7, -.5)), ((1.0, 3.2, 3.6), (-.5, -.7, -.5)), nod=.14); v = f / 45; d = hh(f, .9, 1); C.set(Vector((-2.0 + .9 * v, -4.4, 1.25)) + d, Vector((0, 1.9, 1.35)) + d * .5, Vector((0, 1.4, .9)), .05)
+    def up(f): t = .25 + .55 * f / 45; p.scale = (1.36 * (.7 + .3 * t), .70 * (.7 + .3 * t), t); rn(f, 5.5, .6 * t); H8(R, f, ((-1.0, 3.2, 3.6), (.5, -.7, -.5)), ((1.0, 3.2, 3.6), (-.5, -.7, -.5)), nod=.14); v = f / 45; d = hh(f, .9, 1); C.set(Vector((-2.0 + .9 * v, -4.0, 3.5)) + d, Vector((0, 2.2, 1.45)) + d * .5, Vector((0, 1.4, .9)), .05)
     return up
 
 
@@ -251,8 +254,8 @@ def k_pile():
     return up
 
 
-def m_brick(sc=1.0):
-    k = M("brick", Roughness=.9); x = k.n("ShaderNodeTexBrick"); q = k.n("ShaderNodeSeparateXYZ"); k.put(q, 0, k.co); k.put(x, "Vector", vec3(k, k.math("MULTIPLY", k.math("ADD", q.outputs[0], q.outputs[1]), sc), k.math("MULTIPLY", q.outputs[2], sc), 0.0)); x.inputs["Color1"].default_value = (.42, .16, .075, 1); x.inputs["Color2"].default_value = (.30, .11, .055, 1); x.inputs["Mortar"].default_value = (.36, .30, .24, 1); x.inputs["Scale"].default_value = 1.0; x.inputs["Mortar Size"].default_value = .025; x.inputs["Brick Width"].default_value = .9; x.inputs["Row Height"].default_value = .36; k.set("Base Color", k.mix(k.math("MULTIPLY", k.noise(3, 6), .5), x.outputs[0], (.10, .05, .03))); k.bump(k.noise(8, 6, .7), .5, .05); return k.m
+def m_brick(sc=1.0, d=1.0):
+    k = M("brick", Roughness=.9); x = k.n("ShaderNodeTexBrick"); q = k.n("ShaderNodeSeparateXYZ"); k.put(q, 0, k.co); k.put(x, "Vector", vec3(k, k.math("MULTIPLY", k.math("ADD", q.outputs[0], q.outputs[1]), sc), k.math("MULTIPLY", q.outputs[2], sc), 0.0)); x.inputs["Color1"].default_value = (.42 * d, .16 * d, .075 * d, 1); x.inputs["Color2"].default_value = (.30 * d, .11 * d, .055 * d, 1); x.inputs["Mortar"].default_value = (.36 * d, .30 * d, .24 * d, 1); x.inputs["Scale"].default_value = 1.0; x.inputs["Mortar Size"].default_value = .025; x.inputs["Brick Width"].default_value = .9; x.inputs["Row Height"].default_value = .36; k.set("Base Color", k.mix(k.math("MULTIPLY", k.noise(3, 6), .5), x.outputs[0], (.10, .05, .03))); k.bump(k.noise(8, 6, .7), .5, .05); return k.m
 
 
 def peel(e=None):
@@ -283,10 +286,10 @@ def k_garden():  # 夜の庭。石窯へ運ぶ
 
 def inoven():
     """窯の中から外を見る舞台"""
-    br = m_brick(1.0); k = M("ofl", Roughness=.8); k.set("Base Color", k.mix(k.ramp(k.voro(1.0, out="Distance", feature="DISTANCE_TO_EDGE"), [(.01, 0.0), (.03, 1.0)]), (.03, .015, .01), (.30, .17, .10))); k.bump(k.noise(6, 6), .4, .04); box("of", (14, 14, .2), (0, 2, -.1), k.m); n = 40; A = [math.pi * i / n for i in range(n + 1)]
+    br = m_brick(1.0, .22); k = M("ofl", Roughness=.8); k.set("Base Color", k.mix(k.ramp(k.voro(1.0, out="Distance", feature="DISTANCE_TO_EDGE"), [(.01, 0.0), (.03, 1.0)]), (.015, .008, .005), (.13, .075, .045))); k.bump(k.noise(6, 6), .4, .04); box("of", (14, 14, .2), (0, 2, -.1), k.m); n = 40; A = [math.pi * i / n for i in range(n + 1)]
     mesh("wall", [(2.35 * math.cos(a), 4.6, 2.25 * math.sin(a)) for a in A] + [(9 * math.cos(a), 4.6, 8 * math.sin(a)) for a in A], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], br); mesh("tun", [(2.35 * math.cos(a), y, 2.25 * math.sin(a)) for y in (4.6, 5.5) for a in A], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], br, True); mesh("dome", [(5.2 * math.cos(a), y, 4.6 * math.sin(a)) for y in (-6, 4.6) for a in A], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], br, True)
     mesh("nsky", [(-30, 24, -20), (30, 24, -20), (30, 24, 30), (-30, 24, 30)], [(0, 1, 2, 3)], M("nsky", Base_Color=(0, 0, 0), Emission_Color=(.022, .045, .13), Emission_Strength=1.0).m); world((.10, .16, .36), .10)
-    F = [fire((s * 3.0, 3.1 - .4 * (s > 0), 0), .85, 2.5, 7, 3 + s, 2.0) for s in (-1, 1)]; L = [area((-2.6, -1.5, 3.2), (0, 1.8, .3), 1.4, 95, (1, .62, .34)), area((2.8, .5, 2.6), (0, 1.8, .4), 1.2, 75, (1, .52, .24)), area((0, 1.0, 4.0), (0, 7.5, 1.0), 1.5, 130, (1, .60, .36))]
+    F = [fire((s * 2.05, 3.9 - .3 * (s > 0), 0), .55, 2.3, 8, 3 + s, 3.6) for s in (-1, 1)]; L = [area((-2.6, -1.5, 3.2), (0, 1.8, .3), 1.4, 95, (1, .62, .34)), area((2.8, .5, 2.6), (0, 1.8, .4), 1.2, 75, (1, .52, .24)), area((0, 1.0, 4.0), (0, 7.5, 1.0), 1.5, 45, (1, .60, .36))]
     for l in L: l.visible_camera = l.visible_glossy = False
     E = [l.data.energy for l in L]
     def up(f):
@@ -307,7 +310,7 @@ def k_bake():  # 焼き色がついて、チーズがとける
     fl = inoven(); R = Robot((0, 8.2, -2.35)); b = Boat((0, 1.7, .02)); b.set(1); q = b.pile(); q.scale = (1.36, .70, 1); b.melt(.40, 0); C = Cam(46, 2.4); rng = random.Random(4); Z = [(ball((0, 0, 0), 1, b.cm, b.e, seg=16), .9 * rng.uniform(-1, 1), .42 * rng.uniform(-1, 1), rng.uniform(0, 30), rng.uniform(.05, .12)) for _ in range(16)]
     def up(f):
         fl(f); t = lin(f, 4, 66); b.bake.default_value = 1.05 * sm(t); m = sm(lin(f, 2, 34)); q.scale = (1.36, .70, max(.02, 1.0 * (1 - m))); q.location.z = .18 - .10 * m; b.ch.location.z = -.22 * (1 - m); b.cb.default_value = sm(lin(f, 26, 70)); s = 1 + .07 * sm(t); b.e.scale = (s, s, 1 + .16 * sm(t))
-        for o, x, y, t0, r in Z: k = (f + t0) % 30 / 30; g = r * math.sin(math.pi * k) * (m > .8) + .001; o.location = (x, y, .46 + .04 * k); o.scale = (g, g, g * .7)
+        for o, x, y, t0, r in Z: k = (f + t0) % 30 / 30; g = r * math.sin(math.pi * k) * (m > .8) + .001; o.location = (x, y, .45 + .01 * k); o.scale = (g, g, g * .28)
         R.pose(eyes="serious", mouth="flat", serious=True, steam=False, nod=.02, lid=.05 * abs(math.sin(f * .7))); v = f / 75; d = hh(f, .8, 5); C.set(Vector((1.5 - 1.5 * v, -3.0 + .5 * v, 2.35 - .25 * v)) + d, Vector((0, 2.2, .72)) + d * .5, Vector((0, 1.4, .5)), .04)
     return up
 
@@ -325,7 +328,7 @@ def served(z=0.0, egg_=True, butter_=True, cut=False, rot=-.30, s=1.0):
 
 
 def k_crack():  # 片手で割る。黄身がゆっくり落ちる
-    kitchen(mood="serious"); b = served(0, False, False); S1.spot(); smoke((0, 1.8, .7), 1.0, 2.6, seed=6, power=.7, col=(1, .95, .88), alpha=.20); R = Robot((0, 6.3, .35)); h = [shellhalf(False), shellhalf(True)]; y = ball((0, 0, 0), .27, m_yolk()); w = M("wh2", Base_Color=(.98, .96, .88), Roughness=.03, Coat_Weight=1.0, Alpha=.20).m; al = ball((0, 0, 0), (.3, .3, .3), w); tl = tube([(0, 0, 0), (0, 0, 1)], [.10, .03], w); C = Cam(52, 2.0); area((-3, .5, 5), (0, 1.6, 2), 1.0, 300, (1, .86, .7))
+    kitchen(mood="serious"); b = served(0, False, False); S1.spot(); smoke((0, 1.8, .7), 1.0, 2.6, seed=6, power=.7, col=(1, .95, .88), alpha=.20); R = Robot((0, 6.3, .35)); h = [shellhalf(False), shellhalf(True)]; y = ball((0, 0, 0), .27, M("yk2", Base_Color=(.96, .34, .008), Roughness=.12, Coat_Weight=.6, Emission_Color=(1, .32, .01), Emission_Strength=.18).m); w = M("wh2", Base_Color=(.98, .96, .88), Roughness=.03, Alpha=.07).m; al = ball((0, 0, 0), (.3, .3, .3), w); tl = tube([(0, 0, 0), (0, 0, 1)], [.10, .03], w); C = Cam(52, 2.0); area((-3, .5, 5), (0, 1.6, 2), 1.0, 300, (1, .86, .7))
     def up(f):
         o = sm(lin(f, 10, 20)); c = (0, 1.6, 2.85 - .10 * math.sin(math.pi * lin(f, 4, 10)))
         for q, s in zip(h, (-1, 1)): q.location = (c[0] + s * (.02 + .42 * o), c[1], c[2] + .14 * o); q.rotation_euler = (0, s * -math.pi / 2 + s * .75 * o, 0)
