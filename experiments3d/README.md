@@ -57,8 +57,27 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 - 出典カードのクレジットは自動で切り替わる。キャプションの「音声: …」の行は `tts.py` が最後に表示する内容に合わせる（Google の声なら消す）
 - 声を変える: 台本に `"gvoice": "ja-JP-Neural2-C"` など（無料枠を知っている種類だけ: Standard / Wavenet 月400万、Neural2 / Chirp3-HD / Studio 月100万）。知らない種類は使わない
 - 強制: `TTS_ENGINE=voicevox ./build.sh <名前>` / `TTS_ENGINE=google`（枠を見ないので料金に注意）
+- VOICEVOX の読みは、聞かなくても文字で確かめられる: `/audio_query?speaker=13&text=…` の返事の `kana`。「1.2人」がイッテンフタリ、「何の音」がナニノオト、「行った」がイッタになりやすい。直すときは台本の場面に `yomi` を書く（字幕は `say` のまま）
 - 割合を変える: `GOOGLE_TTS_MARGIN=0.8`
 - 同じ請求先アカウントで、このリポジトリ以外から Text-to-Speech を使うと、その分は数えられない。Google Cloud 側でも予算アラート（例: 1円）を付けておく
+
+## 横長（YouTube の長尺）
+
+`script.json` に `"wide": true` を書くと 1920×1080 になる（書かなければ今までどおり縦）。偽手術の横動画（2026-12-11）で作った仕組み。
+
+- `"chapter": "章の名前"` を場面に書くと、次の章まで左上に出る。
+- `scene.js` が `panel(id,u,t,s)` を返すと、画面中央に図解パネル（HTML）を出せる。`{html,op,blur,anim}`。
+- 縦と同じ場面を使うときも、左右が広いのでカメラは横長用に決め直す。3Dのラベルは画面の 275〜880px の高さに収まるよう自動で寄る。
+- `JOBS=4 ./build.sh <名前>` で並列に描く。
+
+## 答えを先に見せない（見出し・図をナレーションに合わせる）
+
+`tts.py` が、音声の息つぎの位置から「その言葉を言い始める時刻」を見積もる（Google の声でも VOICEVOX でも使える。ずれは0.2〜0.3秒ほど）。
+
+- `"at": [null, "逆でした"]` … `head` と同じ並びで、その言葉を言うときに行を出す。`null` は場面の頭。横長では、`at` が無い行に数字があれば自動でその数字に合わせる。
+- `"cues": {"rp": "準備電位"}` … `scene.js` で `s.cue.rp`（場面の頭からの秒）として使える。ラベルや棒グラフを出す時刻は、手で秒を書かずにこれを使う。
+- 言葉が `say` に無いと `tts.py` が止まる。
+- 効果音（`sfx` の `pops` / `buzz` / `thumps` など）の時刻にも、秒のかわりに `cues` の名前を書ける。例: `["wall1","a",0.9]`
 
 ## 表紙（サムネイル）
 
@@ -83,6 +102,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 |---|---|---|
 | libet | リベットの実験 | Libet et al. (1983) Brain 106(3) 623–642 |
 | milgram | ミルグラムの服従実験 | Milgram (1963) J Abnorm Soc Psychol 67(4) 371–378 |
+| milgramlong | ミルグラムの服従実験 完全解説（横長・約10分、YouTube用） | Milgram (1963) ／ (1965) ／ (1974) ／ Perry et al. (2020) ／ Burger (2009) ほか |
 | pigeon | ハトの「迷信」（反論つき） | Skinner (1948) J Exp Psychol 38(2) 168–172 ／ 反論 Staddon & Simmelhag (1971) Psychol Rev 78(1) 3–43 |
 | asch | アッシュの同調実験 | Asch (1956) Psychol Monogr 70(9) 1–70 |
 | asch_room | アッシュの同調実験「この部屋では」版（一人称・ブロック人形。asch の作り替え） | Asch (1956) Psychol Monogr 70(9) 1–70 ／ 味方の条件 Asch (1955) Sci Am 193(5) 31–35 |

@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.
 (async()=>{
  const [ep,out,fps,list]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
  const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+ const WD=JSON.parse(fs.readFileSync(path.join(root,'eps',ep,'out','timed.json'))).wide;const p=await b.newPage({viewport:WD?{width:1920,height:1080}:{width:1080,height:1920},deviceScaleFactor:1});
  p.on('console',m=>console.log('[page]',m.text()));p.on('pageerror',e=>console.log('[err]',e.message));
  await p.goto('http://localhost:'+srv.address().port+'/engine.html?ep='+ep);await p.waitForFunction('window.READY',null,{timeout:120000});
  const total=await p.evaluate('window.TOTAL');
