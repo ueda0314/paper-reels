@@ -118,5 +118,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
-| agonist | 薬でギャンブルが止まらない（パーキンソン病の薬。注意書きを最初から最後まで画面に出す） | Weintraub et al. (2010) Arch Neurol 67(5) 589–595 ／ 症例 Dodd et al. (2005) Arch Neurol 62(9) 1377–1381 ／ 薬を飲む前 Weintraub et al. (2013) Neurology 80(2) 176–180 |
 | sinewave | 暗号に聞こえる声（サイン波音声。同じ音が、答えを知ると言葉に聞こえてくる） | Remez et al. (1981) Science 212(4497) 947–950 |
