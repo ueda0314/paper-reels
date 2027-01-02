@@ -38,6 +38,11 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 台本に `"capStyle": "pop"` と書くと、字幕を短いまとまりごとに1つずつ、大きく弾ませて出す（「この町では」型など、カットの速い動画向け）。書かなければ今までどおり。
 場面に `"capAt": [0, 1.15, …]`（場面の頭からの秒、まとまりの数と同じ個数）を書くと、字幕を声にぴったり合わせられる。
 
+### 暗号に聞こえる声の場面（`sws`）
+
+声を3本の純音に変えた音（サイン波音声）と、そのもとの声を流す場面。書き方は `sws.py` の頭にある（`pip install praat-parselmouth scipy`）。見本は `eps/sinewave`。
+音そのものを聞かせる場面は、台本の `sfx.quiet` に場面の id を書くと、BGM と効果音が消える。
+
 ### 会話の場面（`dialog` / `replay`）
 
 ナレーションの代わりに、何人かの声（VOICEVOX）を重ねた場面を作れる。書き方は `dialog.py` の頭にある。見本は `eps/eargorilla`。
@@ -114,3 +119,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
 | agonist | 薬でギャンブルが止まらない（パーキンソン病の薬。注意書きを最初から最後まで画面に出す） | Weintraub et al. (2010) Arch Neurol 67(5) 589–595 ／ 症例 Dodd et al. (2005) Arch Neurol 62(9) 1377–1381 ／ 薬を飲む前 Weintraub et al. (2013) Neurology 80(2) 176–180 |
+| sinewave | 暗号に聞こえる声（サイン波音声。同じ音が、答えを知ると言葉に聞こえてくる） | Remez et al. (1981) Science 212(4497) 947–950 |
