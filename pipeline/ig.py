@@ -47,7 +47,25 @@ def check():
     print("アカウント:", me.get("username"), "/ 投稿数:", me.get("media_count"))
     lim = call("GET", f"{USER}/content_publishing_limit", fields="quota_usage,config")
     print("投稿枠:", json.dumps(lim.get("data", lim), ensure_ascii=False))
+    check_token()
     print("OK: 接続できました（投稿はしていません）")
+
+
+def check_token():
+    """トークンに付いている権限を出す。投稿の権限が無ければ失敗にする（Facebookログインのトークンだけ）"""
+    if HOST != "graph.facebook.com":
+        return
+    try:
+        data = call("GET", "me/permissions").get("data", [])
+    except SystemExit as e:
+        print("WARNING: 権限は確かめられませんでした:", str(e)[:300])
+        return
+    scopes = {d["permission"] for d in data if d.get("status") == "granted"}
+    print("権限:", ", ".join(sorted(scopes)))
+    if "instagram_manage_insights" not in scopes:
+        print("WARNING: instagram_manage_insights が無いので、再生・保存・シェアは取れません")
+    if "instagram_content_publish" not in scopes:
+        raise SystemExit("instagram_content_publish が無いので、投稿できません。権限を足してトークンを作り直してください")
 
 
 def publish(video_url, caption_file, cover_url=""):
