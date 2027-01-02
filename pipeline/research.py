@@ -76,19 +76,20 @@ def main(path):
         out.append("取得できませんでした。")
     else:
         out += ["| 日付 | 1行目 | いいね | コメント | 再生 | 保存 | シェア |", "|---|---|---:|---:|---:|---:|---:|"]
-        no_ins = False
+        no_ins = None
         for m in mine.get("data", []):
             ins = {}
             if not no_ins:
                 r, e = soft(ig.call, "GET", f"{m['id']}/insights", metric="views,saved,shares")
                 if e:
-                    no_ins = True
+                    no_ins = e
                 else:
                     ins = {d["name"]: d["values"][0]["value"] for d in r.get("data", [])}
             out.append(f"| {m.get('timestamp','')[:10]} | [{esc(first_line(m.get('caption'))) or '(本文なし)'}]({m.get('permalink','')}) | "
                        f"{m.get('like_count','-')} | {m.get('comments_count','-')} | {ins.get('views','-')} | {ins.get('saved','-')} | {ins.get('shares','-')} |")
         if no_ins:
-            out += ["", "※ 再生・保存・シェアは、Metaアプリに `instagram_manage_insights` の権限を足すと表示されます。"]
+            out += ["", f"※ 今のトークンでは取れませんでした。{ig.INSIGHTS_HINT}", "",
+                    f"<details><summary>APIの返事</summary>\n\n```\n{no_ins[:400]}\n```\n</details>"]
     print("\n".join(out))
 
 
