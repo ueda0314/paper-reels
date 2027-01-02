@@ -89,8 +89,8 @@ function update(id,u,t,s){
   const a=u<2.2;mouth(spk,a?Math.abs(Math.sin(t*9)*Math.sin(t*3.1+1)):0);
   if(u<3.15)L.b=['Where were you a year ago?','',V(0.0,2.5,0),...on(u,0.69),true];
   if(u>=3.15){waves((u-3.2)*(T1/2.0),2.56,0.0,1)}}
- if(id==='result'){show(crowdG,true);const k=eio((u-7.3)/0.4);
-  F.forEach((f,i)=>{const d=f.q.userData;f.q.position.set(d.x,d.ok?0.18*k+0.03*k*Math.sin(t*5+i):0,d.z);f.m.color.copy(cG).lerp(cT,d.ok?k:0);if(d.ring)d.ring.scale.setScalar(Math.max(0.001,back((u-7.5)/0.3)))});
+ if(id==='result'){show(crowdG,true);const k=eio((u-6.95)/0.4);
+  F.forEach((f,i)=>{const d=f.q.userData;f.q.position.set(d.x,d.ok?0.18*k+0.03*k*Math.sin(t*5+i):0,d.z);f.m.color.copy(cG).lerp(cT,d.ok?k:0);if(d.ring)d.ring.scale.setScalar(Math.max(0.001,back((u-7.15)/0.3)))});
   const off=1-eout((u-4.7)/0.3);const A=on(u,1.31),B=on(u,3.04);
   L.a=['SF映画の効果音？','',V(-0.45,0.85,-0.5),A[0]*off,0,A[2],true];L.b=['コンピュータの音？','',V(0.5,0.75,0.62),B[0]*off,0,B[2],true];}
  if(id==='twist'){me();waves(0,2.56,0)}
