@@ -113,3 +113,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
+| dogs | 逃げない犬（学習性無力感。約50年後に著者自身が説明を見直し） | Seligman & Maier (1967) J Exp Psychol 74(1) 1–9 ／ 見直し Maier & Seligman (2016) Psychol Rev 123(4) 349–367 ／ Seligman, Maier & Geer (1968) J Abnorm Psychol 73(3) 256–262 |
