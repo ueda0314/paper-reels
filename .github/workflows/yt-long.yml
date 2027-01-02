@@ -1,0 +1,85 @@
+name: yt-long
+
+# 横長の長尺動画（10分ほどの完全解説など）を YouTube だけに投稿する。ショートの毎日キューとは別。
+# 【確認・長尺】Issue（ラベル long-review）へのオーナーのコメントで動く。
+#   /approve … すぐに YouTube へ投稿し、サムネを設定して、リンクを返して Issue を閉じる
+#   /reject  … 投稿せずに閉じる
+# Issue の本文に <!-- long: slug=<slug> tag=<Release のタグ> --> があり、その Release に
+#   <slug>.mp4（横長）/ <slug>.description.txt（1行目がタイトル、全文が概要欄）/ <slug>.thumb.jpg（任意）
+# が置いてあること。Issue と Release は制作スレッドが作る。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: yt-long-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.issue.labels.*.name, 'long-review') &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      COMMENT: ${{ github.event.comment.body }}
+      BODY: ${{ github.event.issue.body }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read issue
+        id: meta
+        run: |
+          m=$(printf '%s' "$BODY" | grep -oE '<!-- long: slug=[a-z0-9_-]+ tag=[A-Za-z0-9._-]+ -->' | head -1)
+          [ -n "$m" ] || { echo "Issue から動画情報を読めません"; exit 1; }
+          echo "slug=$(echo "$m" | sed -E 's/.*slug=([^ ]+).*/\1/')" >> "$GITHUB_OUTPUT"
+          echo "tag=$(echo "$m" | sed -E 's/.*tag=([^ ]+).*/\1/')" >> "$GITHUB_OUTPUT"
+          case "$COMMENT" in /approve*) echo "action=upload" ;; *) echo "action=reject" ;; esac >> "$GITHUB_OUTPUT"
+
+      - name: Reject
+        if: steps.meta.outputs.action == 'reject'
+        run: |
+          gh issue comment "$ISSUE" --body "🛑 投稿せずに閉じました。"
+          gh issue close "$ISSUE" --reason "not planned"
+
+      - name: Upload to YouTube
+        if: steps.meta.outputs.action == 'upload'
+        env:
+          SLUG: ${{ steps.meta.outputs.slug }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+        run: |
+          gh issue comment "$ISSUE" --body "⏳ YouTube に投稿しています（10分ほどの動画は数分かかります）…"
+          mkdir -p dl
+          gh release download "$TAG" --dir dl --pattern "$SLUG.*"
+          thumb=""; [ -f "dl/$SLUG.thumb.jpg" ] && thumb="dl/$SLUG.thumb.jpg"
+          if python3 -I pipeline/yt.py publish-long "dl/$SLUG.mp4" "dl/$SLUG.description.txt" $thumb 2>&1 | tee yt.log; then
+            link=$(grep -oE 'https://youtu\.be/[A-Za-z0-9_-]+' yt.log | tail -1)
+            {
+              echo "✅ YouTube に投稿しました: $link"
+              grep -E '^(privacy|thumbnail|WARNING)' yt.log | sed 's/^/- /' || true
+              echo
+              echo "あとでやること: 元のショートの「関連動画」にこの動画を設定すると、ショートからタップで飛べます。"
+            } > done.md
+            gh label create posted --color 0E8A16 --description "投稿済み" --force >/dev/null
+            gh issue edit "$ISSUE" --add-label posted --remove-label long-review
+            gh issue comment "$ISSUE" --body-file done.md
+            gh issue close "$ISSUE"
+          else
+            tail -5 yt.log | sed 's/^/    /' > err.md
+            gh issue comment "$ISSUE" --body "❌ 投稿に失敗しました。もう一度 \`/approve\` とコメントするとやり直します。
+          $(cat err.md)"
+            exit 1
+          fi
