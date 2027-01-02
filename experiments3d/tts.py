@@ -11,7 +11,7 @@ sp=json.load(open(f"{d}/script.json"))
 OUTRO={"id":"outro","say":"このアカウントでは、社会に大きな影響を与えた実験を、紹介していきます。","head":["社会に大きな影響を与えた","実験を紹介していきます"],"hl":1}
 OUTRO=sp.get("outro",OUTRO)  # 実験以外（落語など）は台本で差し替える
 CITE={"id":"cite","say":sp["citation"]["say"],"head":[]}
-if "pad" in sp["citation"]:CITE["pad"]=sp["citation"]["pad"]  # 短い動画で出典カードを出す長さを変える
+CITE.update({k:sp["citation"][k] for k in ("yomi","pad") if k in sp["citation"]})  # 出典の読みと、読み終わったあとの間も台本で変えられる
 scenes=sp["scenes"]+[CITE,OUTRO]
 PAD={"hook":0.5,"hook2":0.35,"cite":2.2,"outro":1.6}
 def item(s):
