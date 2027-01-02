@@ -124,4 +124,5 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
+| social | 薬より仲間を選んだネズミ（olds の続編。1本で完結） | Venniro et al. (2018) Nat Neurosci 21(11) 1520–1529 ／ お酒では逆の結果 Marchant et al. (2023) Neuropsychopharmacology 48 585–593 |
 | sinewave | 暗号に聞こえる声（サイン波音声。同じ音が、答えを知ると言葉に聞こえてくる） | Remez et al. (1981) Science 212(4497) 947–950 |
