@@ -38,6 +38,11 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 台本に `"capStyle": "pop"` と書くと、字幕を短いまとまりごとに1つずつ、大きく弾ませて出す（「この町では」型など、カットの速い動画向け）。書かなければ今までどおり。
 場面に `"capAt": [0, 1.15, …]`（場面の頭からの秒、まとまりの数と同じ個数）を書くと、字幕を声にぴったり合わせられる。
 
+### 暗号に聞こえる声の場面（`sws`）
+
+声を3本の純音に変えた音（サイン波音声）と、そのもとの声を流す場面。書き方は `sws.py` の頭にある（`pip install praat-parselmouth scipy`）。見本は `eps/sinewave`。
+音そのものを聞かせる場面は、台本の `sfx.quiet` に場面の id を書くと、BGM と効果音が消える。
+
 ### 会話の場面（`dialog` / `replay`）
 
 ナレーションの代わりに、何人かの声（VOICEVOX）を重ねた場面を作れる。書き方は `dialog.py` の頭にある。見本は `eps/eargorilla`。
@@ -46,7 +51,7 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 ### 作った音をそのまま流す場面（`wav`）
 
 場面に `"wav": "cough.wav"` と書くと、`eps/<名前>/cough.wav` をナレーションの代わりに流す（字幕は出ない）。
-台本の `"sfx": {"quiet": ["listen"]}` に場面の名前を入れると、その間だけ背景音と効果音を消す（無音の穴を聞かせるときなど）。見本は `eps/cough`（音の作り方は `stim.py`）。
+背景音を消すには `sfx.quiet` を使う（上の説明）。見本は `eps/cough`（音の作り方は `stim.py`）。
 
 ## ナレーションの声（Google の無料枠 → VOICEVOX）
 
@@ -119,3 +124,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | fish | 鏡の自分がわかる魚（反論つき） | Kohda et al. (2019) PLOS Biol 17(2) e3000021 ／ 反論 de Waal (2019) PLOS Biol 17(2) e3000112 |
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
+| sinewave | 暗号に聞こえる声（サイン波音声。同じ音が、答えを知ると言葉に聞こえてくる） | Remez et al. (1981) Science 212(4497) 947–950 |

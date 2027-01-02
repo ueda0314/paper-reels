@@ -63,7 +63,9 @@ for b in (np.arange(h["start"] + 0.2, h["start"] + h["len"], 0.85) if h else [])
     thump(b, .35); thump(b + .22, .22)
 
 # whoosh on every scene change
+QUIET = [S[i] for i in CUE.get("quiet", []) if i in S]  # 音そのものを聞かせる場面: パッドも効果音も消す
 for s in ([] if RK else T["scenes"][1:]):
+    if s in QUIET: continue
     d = .35; w = rng.standard_normal(int(d * SR))
     w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.pi * np.arange(len(w)) / len(w)) ** 2
     add(w, s["start"] - 0.12, 0.25)
@@ -116,10 +118,9 @@ if "outro" in S:
         d = 1.2; k = np.arange(int(d * SR)) / SR
         add(np.sin(2 * np.pi * f * k) * np.exp(-k / .35), S["outro"]["start"] + 1.2 + j * .09, .12)
 
-# 聞き取りの場面（無音の穴を聞かせるなど）は、背景音も効果音も消す
-for sid in CUE.get("quiet", []):
-    if sid in S:
-        a = S[sid]["start"]; b = a + S[sid]["len"]; x *= np.clip(np.maximum(a - t, t - b) / 0.15, 0, 1)
+for s in QUIET:
+    a, b = s["start"], s["start"] + s["len"]
+    x *= 1 - np.clip(np.minimum((t - a + 0.25) / 0.25, (b + 0.1 - t) / 0.25), 0, 1)
 
 # ducking handled in ffmpeg; normalize
 x = x / max(1e-9, np.abs(x).max()) * 0.5
