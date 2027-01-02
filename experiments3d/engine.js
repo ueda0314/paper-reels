@@ -92,7 +92,7 @@ function setHead(i){if(curHead===i)return;curHead=i;const s=SC[i];headEl.innerHT
 function chunks(text,maxc=17){const parts=text.split(/(?<=[、。？！])/).filter(Boolean);const out=[];let cur='';for(const p of parts){if(cur&&cur.length+p.length>maxc){out.push(cur);cur=p}else cur+=p}if(cur)out.push(cur);return out}
 // 文節区切り: budoux の文節(segs)を5文字以上のまとまりにして空白で区切り、1行14文字までで改ページ。句読点の後は必ず区切る
 const GAP='\u2002';
-function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&/^(いう|いった|ような)/.test(p))sg[sg.length-1]+=p;else sg.push(p)}
+function segChunks(segs,maxc=14){const sg=[];for(const p of segs){if(sg.length&&/^(いう|いった|ような|くく)/.test(p))sg[sg.length-1]+=p;else sg.push(p)}
  const groups=[];let cur='',q=0;for(const p of sg){cur+=p;for(const ch of p){if(ch==='「')q++;if(ch==='」')q--}if(q<=0&&(cur.length>=5||/[、。？！]$/.test(cur))){groups.push(cur);cur='';q=0}}if(cur){if(groups.length&&cur.length<3)groups[groups.length-1]+=cur;else groups.push(cur)}
  const out=[];let line=[];let n=0;const flush=()=>{if(line.length)out.push(line);line=[];n=0};
  for(const g of groups){if(n&&n+g.length>maxc)flush();line.push(g);n+=g.length;if(/[。？！]$/.test(g))flush()}flush();
