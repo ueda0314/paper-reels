@@ -116,6 +116,11 @@ if "outro" in S:
         d = 1.2; k = np.arange(int(d * SR)) / SR
         add(np.sin(2 * np.pi * f * k) * np.exp(-k / .35), S["outro"]["start"] + 1.2 + j * .09, .12)
 
+# 聞き取りの場面（無音の穴を聞かせるなど）は、背景音も効果音も消す
+for sid in CUE.get("quiet", []):
+    if sid in S:
+        a = S[sid]["start"]; b = a + S[sid]["len"]; x *= np.clip(np.maximum(a - t, t - b) / 0.15, 0, 1)
+
 # ducking handled in ffmpeg; normalize
 x = x / max(1e-9, np.abs(x).max()) * 0.5
 w = wave.open(sys.argv[2], "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)

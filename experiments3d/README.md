@@ -43,6 +43,11 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 ナレーションの代わりに、何人かの声（VOICEVOX）を重ねた場面を作れる。書き方は `dialog.py` の頭にある。見本は `eps/eargorilla`。
 `replay` は、前の会話の一部を、声ごとに音量を変えて流し直す（種明かし用）。使った声のクレジットは出典カードに自動で入る。
 
+### 作った音をそのまま流す場面（`wav`）
+
+場面に `"wav": "cough.wav"` と書くと、`eps/<名前>/cough.wav` をナレーションの代わりに流す（字幕は出ない）。
+台本の `"sfx": {"quiet": ["listen"]}` に場面の名前を入れると、その間だけ背景音と効果音を消す（無音の穴を聞かせるときなど）。見本は `eps/cough`（音の作り方は `stim.py`）。
+
 ## ナレーションの声（Google の無料枠 → VOICEVOX）
 
 `tts.py` は動画1本ごとに、頭で1回だけ声を決める（`voice.py`）。途中で声が混ざることはない。
@@ -94,6 +99,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | slowcolor | ゆっくり変わる色（「見ている人が試されていた」型。最後に、壁と服の色も変わっていたと明かす） | Simons, Franconeri & Reimer (2000) Perception 29(10) 1143–1154 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | eargorilla | 声のゴリラ（「見ている人が試されていた」型。会話の裏で「私はゴリラ」と言い続け、最後に明かす） | Dalton & Fraenkel (2012) Cognition 124(3) 367–372 |
+| cough | せきで消えた音（「見ている人が試されていた」型。文の「ロ」をせきに替えておき、最後に無音の穴と聞き比べる） | Warren (1970) Science 167(3917) 392–393 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
