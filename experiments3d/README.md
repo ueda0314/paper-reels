@@ -38,10 +38,20 @@ JOBS=4 ./build.sh libet               # 描画を4つ同時に進める（既定
 台本に `"capStyle": "pop"` と書くと、字幕を短いまとまりごとに1つずつ、大きく弾ませて出す（「この町では」型など、カットの速い動画向け）。書かなければ今までどおり。
 場面に `"capAt": [0, 1.15, …]`（場面の頭からの秒、まとまりの数と同じ個数）を書くと、字幕を声にぴったり合わせられる。
 
+### 暗号に聞こえる声の場面（`sws`）
+
+声を3本の純音に変えた音（サイン波音声）と、そのもとの声を流す場面。書き方は `sws.py` の頭にある（`pip install praat-parselmouth scipy`）。見本は `eps/sinewave`。
+音そのものを聞かせる場面は、台本の `sfx.quiet` に場面の id を書くと、BGM と効果音が消える。
+
 ### 会話の場面（`dialog` / `replay`）
 
 ナレーションの代わりに、何人かの声（VOICEVOX）を重ねた場面を作れる。書き方は `dialog.py` の頭にある。見本は `eps/eargorilla`。
 `replay` は、前の会話の一部を、声ごとに音量を変えて流し直す（種明かし用）。使った声のクレジットは出典カードに自動で入る。
+
+### 作った音をそのまま流す場面（`wav`）
+
+場面に `"wav": "cough.wav"` と書くと、`eps/<名前>/cough.wav` をナレーションの代わりに流す（字幕は出ない）。
+背景音を消すには `sfx.quiet` を使う（上の説明）。見本は `eps/cough`（音の作り方は `stim.py`）。
 
 ## ナレーションの声（Google の無料枠 → VOICEVOX）
 
@@ -94,6 +104,7 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | slowcolor | ゆっくり変わる色（「見ている人が試されていた」型。最後に、壁と服の色も変わっていたと明かす） | Simons, Franconeri & Reimer (2000) Perception 29(10) 1143–1154 |
 | gorilla | 見えないゴリラ実験 | Simons & Chabris (1999) Perception 28(9) 1059–1074 ／ Simons (2010) i-Perception 1(1) 3–6 |
 | eargorilla | 声のゴリラ（「見ている人が試されていた」型。会話の裏で「私はゴリラ」と言い続け、最後に明かす） | Dalton & Fraenkel (2012) Cognition 124(3) 367–372 |
+| cough | せきで消えた音（「見ている人が試されていた」型。文の「ロ」をせきに替えておき、最後に無音の穴と聞き比べる） | Warren (1970) Science 167(3917) 392–393 |
 | sham | 偽の手術（膝の関節鏡手術） | Moseley et al. (2002) N Engl J Med 347(2) 81–88 |
 | soon | 脳から決断を予測（リベットの続編） | Soon et al. (2008) Nat Neurosci 11(5) 543–545 |
 | stockings | ストッキングの選択 | Nisbett & Wilson (1977) Psychol Rev 84(3) 231–259 |
@@ -114,3 +125,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
 | social | 薬より仲間を選んだネズミ（olds の続編。1本で完結） | Venniro et al. (2018) Nat Neurosci 21(11) 1520–1529 ／ お酒では逆の結果 Marchant et al. (2023) Neuropsychopharmacology 48 585–593 |
+| sinewave | 暗号に聞こえる声（サイン波音声。同じ音が、答えを知ると言葉に聞こえてくる） | Remez et al. (1981) Science 212(4497) 947–950 |
