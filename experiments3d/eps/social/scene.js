@@ -111,11 +111,11 @@ const F=rat(scene,ME),M=rat(scene,MATE);
 const cam=(x,y,z,az,el,d0,d1,bg,fov=34,daz=-4)=>{const c=V(x,y,z),at=(a,d)=>{a*=Math.PI/180;const e=el*Math.PI/180;return V(x+d*Math.sin(a)*Math.cos(e),y+d*Math.sin(e),z+d*Math.cos(a)*Math.cos(e))};return [at(az,d0),c,at(az+daz,d1),c,bg,fov]};
 const WIDE=[0.42,0.62,0,50,36];
 const SHOTS={
- hook:cam(-0.3,0.48,0,52,18,3.9,3.5,'dark'),
- hook2:cam(...WIDE,7.2,6.8,'dark'),
+ hook:cam(-0.35,0.6,0,64,22,4.3,4.0,'dark'),
  title:cam(...WIDE,7.4,7.1,'cream'),
  alone:cam(0,0.5,0,40,36,7.7,7.4,'mint'),
  drug:cam(-0.25,0.55,0,54,18,4.2,3.9,'rose'),
+ many:cam(-0.2,0.58,0,50,18,4.4,4.1,'rose'),
  mate:cam(...WIDE,7.2,6.8,'sky'),
  either:cam(-0.35,0.6,0,64,22,4.2,4.0,'cream'),
  predict:cam(-0.3,0.6,0,58,22,4.4,4.1,'lav'),
@@ -140,27 +140,33 @@ function update(id,u,t,s){
  box.visible=inBox;cages.visible=id==='alone';gr.visible=graph;pp.visible=ppl;clk.visible=id==='wait';warm.intensity=0;
  F.g.visible=M.g.visible=false;tube.visible=swivel.visible=inBox;drops.forEach(d=>d.visible=false);
  setDoor(0);lvD.pv.rotation.z=lvS.pv.rotation.z=0;lvS.g.scale.setScalar(1);sS.scale.setScalar(1);
- let flow=-1;right.visible=!['hook','drug','either','predict'].includes(id);
+ let flow=-1;right.visible=!['hook','drug','many','either','predict'].includes(id);
+ if(id==='drug'||id==='many'){lvS.g.scale.setScalar(0.001);sS.scale.setScalar(0.001)}
  const mateIdle=(x=1.3)=>{if(right.visible)put(M,x,0.02,0.1*Math.sin(t*1.1),0,t)};
  const meet=()=>{put(M,1.28,0,0,0,t);F.head.rotation.z=0.1*Math.sin(t*6);M.head.rotation.z=0.1*Math.sin(t*6+1.5)};
  const tD=V(LX+0.1,0.74,ZD),tS=V(LX+0.1,0.74,ZS);
- if(id==='hook'){const pr=pressAt(u,0.1);atLever(ZD,pr,t);lvD.pv.rotation.z=-0.35*pr;flow=u;mateIdle();
-  const k=back((u-1.95)/0.4);lvS.g.scale.setScalar(Math.max(0.001,k));sS.scale.setScalar(Math.max(0.001,back((u-2.15)/0.4)));
-  if(u>2.3){atLever(ZD,0,t);lvD.pv.rotation.z=0;F.head.rotation.y=0.75*eio((u-2.3)/0.4)}}
- if(id==='hook2'){atLever(ZS,clamp(u/0.2),t);lvS.pv.rotation.z=-0.35*clamp(u/0.2)*(1-clamp((u-0.5)/0.2));
-  setDoor(eio((u-0.45)/0.5));put(M,lerp(1.35,1.1,eio((u-0.7)/0.6)),0,0,u>0.7&&u<1.3?1:0,t);
-  F.head.rotation.y=-0.3*eio((u-0.6)/0.3);tag('a','仲間','y',V(1.15,0.62,0),0.75,false,1.2)}
+ if(id==='hook'){ // 2つのレバーの前で迷う
+  const w=u<1.9?0.8*eio(u/0.5):u<4.3?lerp(0.8,-0.8,eio((u-1.9)/0.5)):Math.cos((u-4.3)*3.2)*-0.8;
+  put(F,-0.05,0,-0.45*w,0,t);F.head.rotation.y=-0.35*w;
+  tag('a','依存性の強い薬','red',V(LX+0.1,0.77,ZD),-1,false,1);tag('b','仲間','y',tS,1.9,false,1.15);tag('q','どっち？','',V(0.08,0.5,0.02),s.c2,true)}
  if(id==='title'||id==='either'||id==='predict'){mateIdle(1.25)}
  if(id==='title'){put(F,0.05,0.1,0.5+0.3*Math.sin(t*0.9),0,t)}
  if(id==='alone'){put(F,-0.1,0.6,1.75+0.1*Math.sin(t),0,t,0.11);put(M,0.1,-0.62,Math.PI/2*1.25+0.1*Math.sin(t*1.2),0,t,0.11);
   tag('a','仲間','y',V(0.1,0.5,-0.62),0.9);tag('b','1匹で…','',V(-0.1,0.62,0.75),s.c1,true)}
  if(id==='drug'){const a=0.5;if(u<a)atLever(ZD,0,t);else{const pr=u<a+0.35?Math.sin(Math.PI*(u-a)/0.35):0;atLever(ZD,pr,t);lvD.pv.rotation.z=-0.35*pr}
   flow=u-0.9;mateIdle();tag('a','薬','red',V(LX+0.1,0.76,ZD),0.3,false,1.15);tag('b','体に入る','',V(0.12,0.85,-0.1),s.c1)}
- if(id==='mate'){const a=0.4,D=s.c1;if(u<D+0.2){const pr=u>a?clamp((u-a)/0.15)*(1-clamp((u-a-0.4)/0.15)):0;atLever(ZS,pr,t);lvS.pv.rotation.z=-0.35*pr;mateIdle()}
-  else{const k=(u-D-0.2)/1.1;goMate(k<0?0:eio(k),t);if(k>=1)meet();else put(M,1.28,0,0,0,t)}
-  setDoor(eio((u-D)/0.45));tag('a','仲間','y',V(LX+0.1,0.76,ZS),0.3,false,1.1);tag('b','扉が開く','',V(DX,0.95,0),D);tag('c','1分間','y',V(1.0,0.55,0),s.hlAt,false,1.25)}
+ if(id==='many'){const pr=u<0.2?0:Math.max(0,Math.sin(((u-0.2)/0.3%1)*Math.PI*2));atLever(ZD,pr,t);lvD.pv.rotation.z=-0.35*pr;flow=u*1.6+1;
+  tag('b','今日も…','',V(-0.1,0.56,-0.15),s.hlAt,true);tag('c','1日6時間','',V(0.12,0.85,-0.2),0.95,false,1.05)}
+ if(id==='mate'){const a=s.c1-0.55,D=s.c1;
+  for(const o of [lvS.g,sS])o.scale.setScalar(Math.max(0.001,back((u-s.c0)/0.4)));
+  if(u<s.c0+0.5){atLever(ZD,0,t);F.head.rotation.y=0.7*eio((u-s.c0)/0.4)}
+  else if(u<a-0.1){const k=eio((u-s.c0-0.5)/0.7);put(F,-0.3-0.04*k+0.12*Math.sin(Math.PI*k),lerp(ZD,ZS,k),0.9*Math.sin(Math.PI*k),k<1?1:0,t)}
+  else if(u<D+0.2){const pr=clamp((u-a)/0.15)*(1-clamp((u-a-0.4)/0.15));atLever(ZS,pr,t);lvS.pv.rotation.z=-0.35*pr}
+  else{const k=(u-D-0.2)/1.1;goMate(eio(k),t);if(k>=1)meet()}
+  if(u<D+1.3)put(M,1.28,0,0,0,t);
+  setDoor(eio((u-D)/0.45));tag('a','仲間','y',V(LX+0.1,0.76,ZS),s.c0+0.2,false,1.1);tag('b','扉が開く','',V(DX,0.95,0),D);tag('c','1分間','y',V(1.0,0.55,0),s.hlAt+0.4,false,1.25)}
  if(id==='either'){const w=Math.sin(u*2.4);put(F,-0.12,0.1*w,-0.5*w,0,t);
-  tag('a','薬','red',tD,0.5,false,1.1);tag('b','仲間','y',tS,0.8,false,1.1);}
+  tag('a','薬','red',tD,2.2,false,1.1);tag('b','仲間','y',tS,2.5,false,1.1);tag('c','8分に1回','',V(0.35,0.03,0.1),s.c1,false,1.35)}
  if(id==='predict'){const k=eio((u-0.3)/1.2);put(F,lerp(0.1,-0.2,k),lerp(0,ZD*0.8,k),0,k>0.02&&k<0.98?1:0,t);
   tag('a','薬','red',tD,0.4,false,1.1);tag('b','仲間','y',tS,0.4,false,1.1);tag('c','また 薬？','',V(-0.02,0.52,-0.1),s.hlAt,true)}
  if(id==='result'||id==='addict'){const r=id==='result',a=r?s.hlAt:s.hlAt-0.6; // a: 仲間のレバーを押す時刻
