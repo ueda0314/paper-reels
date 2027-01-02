@@ -114,3 +114,4 @@ YouTube でサムネを設定できなかったとき（チャンネル未確認
 | rats | 仲間を助けるネズミ（反論つき） | Ben-Ami Bartal et al. (2011) Science 334(6061) 1427–1430 ／ 反論 Silberberg et al. (2014) Anim Cogn 17 609–618 |
 | drm | 見ていない言葉を思い出す（見る人も試される。最後に「眠る」が0回だったと明かす） | Roediger & McDermott (1995) JEP:LMC 21(4) 803–814 |
 | dogs | 逃げない犬（学習性無力感。約50年後に著者自身が説明を見直し） | Seligman & Maier (1967) J Exp Psychol 74(1) 1–9 ／ 見直し Maier & Seligman (2016) Psychol Rev 123(4) 349–367 ／ Seligman, Maier & Geer (1968) J Abnorm Psychol 73(3) 256–262 |
+| noise | 止められるのに、止めない（学習性無力感を人で確かめた騒音の実験） | Hiroto (1974) J Exp Psychol 102(2) 187–193 ／ 見直し Maier & Seligman (2016) Psychol Rev 123(4) 349–367 |

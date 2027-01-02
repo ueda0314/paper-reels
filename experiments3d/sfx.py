@@ -83,6 +83,11 @@ for sid, at in CUE.get("buzz", []):  # harsh buzzer
     if sid in S:
         d = .5; k = np.arange(int(d * SR)) / SR
         add(np.sign(np.sin(2 * np.pi * 120 * k)) * np.exp(-k / .25) * (k < .45), S[sid]["start"] + at, .12)
+# steady unpleasant tone, kept quiet: [scene, at, dur]（うるさい音の実験。耳に痛くない音量にする）
+for sid, at, du in CUE.get("tones", []):
+    if sid in S:
+        k = np.arange(int(du * SR)) / SR
+        add((np.sin(2*np.pi*1500*k) + .4*np.sin(2*np.pi*1512*k)) * np.minimum(1, k/.02) * np.minimum(1, (du-k)/.02), S[sid]["start"] + at, .05)
 # telephone ring: [scene, at, dur] -> 440+480Hz bursts, 20Hz warble
 for sid, at, du in CUE.get("rings", []):
     if sid not in S: continue
